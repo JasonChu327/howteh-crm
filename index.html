@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HOWTEH CRM · Oracle Redwood</title>
-<meta name="description" content="好德 HOWTEH CRM V1：客戶、組織架構、拜訪報告、End User × 品番產銷追蹤、OCR 交期確認、成本賣價、Request & Check、訂單與毛利分析">
+<meta name="description" content="好德 HOWTEH CRM V2：客戶、組織架構、拜訪報告、End User × 品番產銷追蹤、OCR 交期確認、成本賣價、Request & Check、訂單與毛利分析">
 <meta name="theme-color" content="#161513">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -308,6 +308,54 @@ main{margin-left:var(--rail);padding:calc(var(--top) + var(--sat) + 18px) 24px 4
  .dt td.wrap{min-width:0;white-space:normal;text-align:right}
  .dt td{white-space:normal}
 }
+
+/* ===== V2 ===== */
+.xl{color:var(--teal2);cursor:pointer;font-weight:600;border-bottom:1px dotted rgba(0,117,143,.45)}
+.xl:hover{color:var(--teal);border-bottom-style:solid}
+.xl.pn{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+.rtog{cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none}
+.rtog:hover{color:#D9D3CB}
+.rcar{font-size:10px}
+.ri.rhide{display:none}
+body.collapsed .ri.rhide{display:flex}
+.prog{height:8px;background:#ECE9E4;border-radius:4px;overflow:hidden;min-width:90px;flex:1}
+.prog i{display:block;height:100%;border-radius:4px;background:var(--teal)}
+.prog i.y{background:#D4A017}.prog i.r{background:var(--accent)}.prog i.g{background:var(--green)}
+.pcell{display:flex;align-items:center;gap:8px;min-width:170px}
+.pcell b{font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.photo-box{border:1px dashed #CFC8BE;border-radius:8px;padding:10px;background:var(--soft);display:flex;flex-direction:column;gap:10px}
+.photo-thumb{max-width:100%;max-height:220px;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;align-self:flex-start;background:#fff}
+.photo-empty{color:var(--muted);font-size:13px;padding:6px 2px}
+.photo-btns{display:flex;gap:8px;flex-wrap:wrap}
+.ph-btn{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:12px;cursor:pointer;color:var(--text);white-space:nowrap}
+.ph-btn:hover{border-color:var(--teal2)}
+.lb{position:fixed;inset:0;background:rgba(10,10,9,.92);z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(50px + var(--sat)) 12px calc(16px + var(--sab))}
+.lb-h{position:absolute;top:var(--sat);left:0;right:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 16px;color:#fff;font-weight:600}
+.lb-h .ibtn{color:#fff}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;background:#fff}
+.sheet-back{position:fixed;inset:0;background:rgba(22,21,19,.45);z-index:70;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:8px 14px calc(16px + var(--sab));box-shadow:0 -10px 40px rgba(0,0,0,.25);border-top:3px solid var(--accent)}
+.sheet .grab{width:40px;height:4px;background:#D6D0C7;border-radius:2px;margin:4px auto 10px}
+.sheet h4{margin:0 0 12px;font-size:15px}
+.sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sheet-grid .sbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 4px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:12.5px;font-weight:600;color:var(--text);min-height:80px;cursor:pointer;text-align:center;line-height:1.3}
+.sheet-grid .sbtn:active{background:var(--soft)}
+.sheet-grid .si{width:38px;height:38px;border-radius:10px;background:#E2F1EF;color:var(--teal);display:grid;place-items:center}
+.sheet-grid .sbtn.a .si{background:#FBE9E5;color:var(--accent)}
+.qty-in{color:var(--green);font-weight:700}.qty-out{color:var(--accent);font-weight:700}
+.safety{width:110px;height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;text-align:right;font-variant-numeric:tabular-nums}
+.inp.date{flex:0 0 150px}
+.dt td.c-act .btn.sm{margin-left:4px}
+@media (max-width:899px){
+ .dt td.c-act{flex-wrap:wrap;gap:6px}
+ .dt td.c-act .btn.sm{flex:1 1 auto;min-height:38px;margin:0}
+ .pcell{min-width:0;flex:1;justify-content:flex-end}
+ .prog{max-width:140px}
+ .safety{width:120px;height:38px;font-size:16px}
+ .inp.date{flex:1 1 140px}
+ .photo-thumb{max-height:260px}
+ .photo-btns .btn{flex:1 1 40%;min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -342,14 +390,14 @@ var BCB_URL='https://jasonchu327.github.io/business-card-book/';
 var BCB_LOCAL_KEY='businessCards';
 var MODELS=[['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite（預設・快速）'],['gemini-3.5-flash','Gemini 3.5 Flash（較精準）'],['gemini-3.1-flash-lite','Gemini 3.1 Flash-Lite'],['gemini-2.5-flash','Gemini 2.5 Flash（舊版，可能已下架）']];
 var DEFAULT_MODEL='gemini-3.5-flash-lite';
-var COLS=['customers','contacts','visits','tracking','pricing','requests','orders'];
+var COLS=['customers','contacts','visits','tracking','pricing','requests','orders','shipments','inventoryTx','budgets','stockSettings'];
 var TRANSPORT={'船期':21,'陸運':7,'空運':4};
 var ROLES=['決策者','採購','RD','業務','其他'];
 var ROLE_PILL={'決策者':'o','採購':'t','RD':'b','業務':'y','其他':''};
 var REQ_STATUS=['待確認','備庫存充足可交','需催原廠','已回覆客戶'];
 var REQ_PILL={'待確認':'y','備庫存充足可交':'g','需催原廠':'r','已回覆客戶':'b'};
-var ORDER_STATUS=['已接單','部分出貨','已出貨','已結案','取消'];
-var ORDER_PILL={'已接單':'b','部分出貨':'y','已出貨':'g','已結案':'','取消':'r'};
+var ORDER_STATUS=['待確認','備貨中','部分出貨','已出貨','已結案','取消'];
+var ORDER_PILL={'待確認':'y','備貨中':'b','已接單':'b','部分出貨':'y','已出貨':'g','已結案':'','取消':'r'};
 var TOPICS=['新案開發','報價議價','交期追蹤','品質議題','Forecast 檢討','拜訪問候','其他'];
 var INDUSTRIES=['EMS 代工','車用電子','工業控制','消費電子','機器人／自動化','通訊網通','醫療電子','其他'];
 var CTYPES=['客戶','廠商','合作夥伴','其他'];
@@ -412,10 +460,6 @@ function ic(n,s){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke=
 
 /* ===================== Data ===================== */
 var S=null;
-function emptyData(){var d={version:1,updatedAt:0,deleted:{},sampleDismissed:false};COLS.forEach(function(c){d[c]=[];});return d;}
-function normData(x){var e=emptyData();if(!x||typeof x!=='object')return e;var src=x.collections&&typeof x.collections==='object'?x.collections:x;COLS.forEach(function(c){e[c]=Array.isArray(src[c])?src[c].filter(function(r){return r&&r.id;}):[];});e.deleted=(x.deleted&&typeof x.deleted==='object')?x.deleted:{};e.updatedAt=Number(x.updatedAt)||0;e.sampleDismissed=!!x.sampleDismissed;return e;}
-function loadData(){var t=lsGet(LS_KEY);if(t){try{return normData(JSON.parse(t));}catch(e){}}return sampleData();}
-function persist(){S.updatedAt=Date.now();lsSet(LS_KEY,JSON.stringify(S));}
 function byId(col,id){if(!id)return null;for(var i=0;i<S[col].length;i++)if(S[col][i].id===id)return S[col][i];return null;}
 function upsert(col,rec){rec.updatedAt=Date.now();var a=S[col],i=a.findIndex(function(r){return r.id===rec.id;});if(i>=0)a[i]=rec;else a.push(rec);delete S.deleted[rec.id];persist();scheduleSync();}
 function removeRec(col,id){var r=byId(col,id);S[col]=S[col].filter(function(x){return x.id!==id;});if(r&&!r.sample)S.deleted[id]=Date.now();persist();scheduleSync();}
@@ -424,7 +468,7 @@ function realCount(){return COLS.reduce(function(a,c){return a+S[c].filter(funct
 function custName(id){var c=byId('customers',id);return c?c.name:'';}
 function contactName(id){var c=byId('contacts',id);return c?c.name:'';}
 
-function sampleData(){
+function sampleDataV1(){
  var d=emptyData(),T=Date.now();
  function s(o){o.sample=true;o.updatedAt=T;return o;}
  d.customers=[
@@ -503,10 +547,8 @@ function trackCalc(t){
  var low=num(t.stock)<f*0.2&&f>0;
  return {days:days,auto:auto,est:est,rate:rate,diff:a==null?null:a-f,cls:cls,label:label,low:low};
 }
-function stockOf(pn){pn=String(pn||'').trim().toUpperCase();return S.tracking.reduce(function(a,t){return a+(String(t.partNo||'').trim().toUpperCase()===pn?num(t.stock):0);},0);}
 function nextShipOf(pn){pn=String(pn||'').trim().toUpperCase();var best='';S.tracking.forEach(function(t){if(String(t.partNo||'').trim().toUpperCase()!==pn)return;var c=trackCalc(t);if(c.est&&c.est>=today()&&(!best||c.est<best))best=c.est;});return best;}
 function reqCalc(r){var st=stockOf(r.partNo);return {stock:st,gap:st-num(r.qty),next:nextShipOf(r.partNo)};}
-function orderCalc(o){var pr=priceOf(o.partNo);var uc=o.unitCost!=null&&o.unitCost!==''?num(o.unitCost):(pr?pr.cost*num(pr.rate||1):0);var up=num(o.unitPrice);var q=num(o.qty);var rev=q*up,cost=q*uc;return {unitCost:uc,rev:rev,cost:cost,gp:rev-cost,gm:rev>0?(rev-cost)/rev:null};}
 function priceCalc(p){var c=num(p.cost),pr=num(p.price),rt=num(p.rate)||1;return {um:pr-c,gm:pr>0?(pr-c)/pr:null,costT:c*rt,priceT:pr*rt};}
 function activeOrders(){return S.orders.filter(function(o){return o.status!=='取消';});}
 
@@ -524,26 +566,6 @@ var VIEWS={
 var TABS=[['dashboard','總覽','dash'],['customers','客戶','users'],['tracking','產銷','track'],['pricing','報價','price'],['orders','訂單','order']];
 function isMobile(){return window.matchMedia('(max-width: 899px)').matches;}
 function go(v,opts){R.view=v;opts=opts||{};if(opts.cust!==undefined){R.cust=opts.cust;R.custDetail=!!opts.cust;}if(opts.tab)R.custTab=opts.tab;if(opts.q!==undefined)R.f[v+'.q']=opts.q;try{history.replaceState(null,'','#'+v);}catch(e){}render();window.scrollTo(0,0);}
-function renderRail(){
- var h='',sec='';
- Object.keys(VIEWS).forEach(function(k){var v=VIEWS[k];if(v.sec!==sec){sec=v.sec;h+='<div class="rsec">'+esc(sec)+'</div>';}h+='<div class="ri'+(R.view===k?' on':'')+'" data-act="nav" data-id="'+k+'" title="'+esc(v.t)+'">'+ic(v.ic,20)+'<span class="rl">'+esc(v.t)+'</span></div>';});
- h+='<div class="rsec">整合</div><a class="ri" href="'+BCB_URL+'" target="_blank" rel="noopener" title="名片簿">'+ic('card',20)+'<span class="rl">名片簿 ↗</span></a>';
- h+='<div class="ri" data-act="cardsync" title="從名片簿同步客戶">'+ic('sync',20)+'<span class="rl">從名片簿同步客戶</span></div>';
- h+='<div class="ri" data-act="settings" title="設定">'+ic('gear',20)+'<span class="rl">設定</span></div>';
- h+='<div class="rfoot">HOWTEH CRM V1<br>Oracle Redwood 介面</div>';
- $('rail').innerHTML=h;
- var tb='';var cur=VIEWS[R.view].tab;
- TABS.forEach(function(t){tb+='<button class="'+(cur===t[0]?'on':'')+'" data-act="nav" data-id="'+t[0]+'">'+ic(t[2])+'<span>'+t[1]+'</span></button>';});
- $('tabbar').innerHTML=tb;
-}
-function render(){
- var ae=document.activeElement,aid=ae&&ae.id,ss=null;
- try{if(ae&&ae.selectionStart!=null)ss=ae.selectionStart;}catch(e){}
- renderRail();
- var fn={dashboard:vDashboard,customers:vCustomers,tracking:vTracking,requests:vRequests,pricing:vPricing,orders:vOrders,margin:vMargin}[R.view]||vDashboard;
- $('main').innerHTML=sampleBanner()+fn();
- if(aid&&$(aid)&&aid!=='gq'){var el=$(aid);el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss);}catch(e){}}
-}
 function sampleBanner(){
  if(!hasSample()||S.sampleDismissed)return '';
  return '<div class="banner"><span>💡 目前顯示範例資料，可隨時一鍵清空並從名片簿同步正式資料</span><div class="acts"><button class="btn sm" data-act="cardsync">'+ic('card')+'從名片簿同步</button><button class="btn sm acc" data-act="clear-sample">清空範例資料</button><button class="btn sm ghost" data-act="dismiss-sample" title="隱藏提示">✕</button></div></div>';
@@ -557,45 +579,8 @@ function fselect(k,label,opts){return '<select class="sel" id="fs_'+k.replace('.
 function custOpts(){return S.customers.slice().sort(function(a,b){return a.name.localeCompare(b.name,'zh-Hant');}).map(function(c){return [c.id,c.name];});}
 function match(q,arr){q=String(q||'').trim().toLowerCase();if(!q)return true;return arr.some(function(x){return String(x==null?'':x).toLowerCase().indexOf(q)>=0;});}
 function actBtns(t,id){return '<button class="ibtn" data-act="edit" data-t="'+t+'" data-id="'+esc(id)+'" title="編輯">'+ic('edit')+'</button><button class="ibtn del" data-act="del" data-t="'+t+'" data-id="'+esc(id)+'" title="刪除">'+ic('trash')+'</button>';}
-function table(cols,rows,o){
- o=o||{};
- if(!rows.length)return '<div class="empty">'+esc(o.empty||'目前沒有資料')+'</div>';
- var h='<div class="tbl-wrap"><table class="dt"><thead><tr>'+cols.map(function(c){return '<th class="'+(c.num?'num':'')+'">'+esc(c.l)+'</th>';}).join('')+(o.type?'<th></th>':'')+'</tr></thead><tbody>';
- rows.forEach(function(r){
-  var ra=o.rowAct?' class="clickable" data-act="'+o.rowAct+'" data-t="'+(o.type||'')+'" data-id="'+esc(r.id)+'"':'';
-  h+='<tr'+ra+'>'+cols.map(function(c,i){var v=c.v(r);return '<td data-label="'+esc(c.l)+'" class="'+(c.num?'num ':'')+(i===0?'c-title ':'')+(c.hm?'c-hm ':'')+(c.w?'wrap ':'')+'">'+(v==null?'':v)+'</td>';}).join('')+(o.type?'<td class="c-act">'+actBtns(o.type,r.id)+'</td>':'')+'</tr>';
- });
- return h+'</tbody></table></div>';
-}
 
 /* ===================== Dashboard ===================== */
-function vDashboard(){
- var cm=thisMonth(),fcM=0,fAll=0,aAll=0,stock=0,low=0;
- S.tracking.forEach(function(t){var c=trackCalc(t);if(t.planMonth===cm)fcM+=num(t.forecast);if(t.actualShip!=null&&t.actualShip!==''){fAll+=num(t.forecast);aAll+=num(t.actualShip);}stock+=num(t.stock);if(c.low)low++;});
- var rev=0,gp=0;activeOrders().forEach(function(o){var c=orderCalc(o);rev+=c.rev;gp+=c.gp;});
- var rate=fAll>0?aAll/fAll:null;
- var h=ph('總覽儀表板','HOWTEH CRM · '+cm,'<button class="btn" data-act="sync">'+ic('sync')+'雲端同步</button><button class="btn pri" data-act="new" data-t="customers">'+ic('plus')+'新增客戶</button>');
- h+='<div class="kpis">'+kpi('客戶總數',fmt(S.customers.length),'聯絡人 '+fmt(S.contacts.length)+' 位')+kpi('本月 Forecast 總量',fmt(fcM),cm+' 預計接單')+kpi('實際出貨達成率',pct(rate),'已出貨 '+fmt(aAll)+' / Forecast '+fmt(fAll),rate!=null&&rate<0.9?'y':'')+kpi('備庫存總量',fmt(stock),(low?'<span class="red">⚠ 低庫存預警 '+low+' 項</span>':'低庫存預警 0 項'),low?'a':'')+kpi('總營收',moneyShort(rev),'毛利 '+moneyShort(gp))+kpi('平均毛利率',pct(rev>0?gp/rev:null),'共 '+activeOrders().length+' 筆訂單')+'</div>';
- // follow ups
- var td=today();
- var fu=S.visits.filter(function(v){return v.followUp&&!v.done;}).sort(function(a,b){return a.followUp<b.followUp?-1:1;}).slice(0,6);
- var recent=S.visits.slice().sort(function(a,b){return (b.date||'')<(a.date||'')?-1:1;}).slice(0,5);
- var pend=S.requests.filter(function(r){return r.status==='待確認'||r.status==='需催原廠';});
- h+='<div class="grid2">';
- h+='<div class="panel"><div class="panel-h"><h3>待追蹤提醒</h3><div class="acts"><button class="btn sm" data-act="new" data-t="visits">'+ic('plus')+'新增拜訪報告</button></div></div><div class="list">'+(fu.length?fu.map(function(v){var d=daysBetween(td,v.followUp);var p=d<0?pill('逾期 '+(-d)+' 天','r'):(d===0?pill('今天','y'):pill(d+' 天後','t'));return '<div class="li" data-act="open-cust" data-id="'+v.customerId+'" data-tab="visits"><div><div class="lt">'+esc(custName(v.customerId))+'</div><div class="ls">'+esc(v.nextStep||v.summary||'')+'</div></div><div class="lr">'+p+'<div class="ls">'+esc(v.followUp)+'</div></div></div>';}).join(''):'<div class="empty">目前沒有待追蹤事項 👍</div>')+'</div></div>';
- h+='<div class="panel"><div class="panel-h"><h3>快速操作</h3></div><div class="qa">'+
-  '<button data-act="new" data-t="customers"><span class="qi">'+ic('users')+'</span>新增客戶</button>'+
-  '<button data-act="new" data-t="visits"><span class="qi">'+ic('visit')+'</span>新增拜訪報告</button>'+
-  '<button class="a" data-act="ocr"><span class="qi">'+ic('camera')+'</span>OCR 確認交期單</button>'+
-  '<button class="a" data-act="cardsync"><span class="qi">'+ic('card')+'</span>從名片簿同步</button>'+
-  '<button data-act="new" data-t="requests"><span class="qi">'+ic('check')+'</span>新增 Request</button>'+
-  '<button data-act="new" data-t="orders"><span class="qi">'+ic('order')+'</span>新增訂單</button></div></div>';
- h+='</div><div class="grid2 mt">';
- h+='<div class="panel"><div class="panel-h"><h3>近期拜訪報告</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="customers">查看客戶 →</button></div></div><div class="list">'+(recent.length?recent.map(function(v){return '<div class="li" data-act="open-cust" data-id="'+v.customerId+'" data-tab="visits"><div><div class="lt">'+esc(custName(v.customerId))+' '+pill(v.topic||'拜訪','t')+'</div><div class="ls">'+esc(contactName(v.contactId))+' · '+esc((v.summary||'').slice(0,60))+'</div></div><div class="lr ls">'+esc(v.date)+'</div></div>';}).join(''):'<div class="empty">尚無拜訪報告</div>')+'</div></div>';
- h+='<div class="panel"><div class="panel-h"><h3>客戶 Request & Check 待處理</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="requests">全部 →</button></div></div><div class="list">'+(pend.length?pend.map(function(r){var c=reqCalc(r);return '<div class="li" data-act="edit" data-t="requests" data-id="'+r.id+'"><div><div class="lt">'+esc(custName(r.customerId))+'</div><div class="ls">'+esc(r.partNo)+' · 需求 '+fmt(num(r.qty))+' · 希望 '+esc(r.wantDate||'—')+'</div></div><div class="lr">'+pill(r.status,REQ_PILL[r.status])+'<div class="ls '+(c.gap<0?'red':'green')+'">'+(c.gap<0?'缺口 ':'餘裕 ')+fmt(Math.abs(c.gap))+'</div></div></div>';}).join(''):'<div class="empty">沒有待處理的 Request</div>')+'</div></div>';
- h+='</div>';
- return h;
-}
 
 /* ===================== Customers ===================== */
 function vCustomers(){
@@ -667,23 +652,6 @@ function orgTree(kids){
 }
 
 /* ===================== Tracking ===================== */
-function trackTable(rows){
- return table([
-  {l:'End User',v:function(t){return esc(custName(t.endUserId)||'—');}},
-  {l:'品番',v:function(t){var p=priceOf(t.partNo);return '<b>'+esc(t.partNo)+'</b>'+(p?'<span class="sub">'+esc(p.brand||'')+' '+esc(p.spec||'')+'</span>':'');}},
-  {l:'Forecast',num:1,v:function(t){return fmt(num(t.forecast));}},
-  {l:'預計接單',v:function(t){return esc(t.planMonth||'—');}},
-  {l:'原廠交期',v:function(t){return esc(t.factoryDate||'—');}},
-  {l:'運輸方式',v:function(t){return t.transport?esc(t.transport)+' <span class="muted">+'+trackCalc(t).days+'天</span>':'—';}},
-  {l:'預計出貨',v:function(t){var c=trackCalc(t);return '<b>'+esc(c.est||'—')+'</b>'+(t.estShipManual?' <span class="muted" title="手動微調">✎</span>':'');}},
-  {l:'實際接單',v:function(t){return esc(t.actualMonth||'—');}},
-  {l:'實際出貨',num:1,v:function(t){return t.actualShip==null||t.actualShip===''?'—':fmt(num(t.actualShip));}},
-  {l:'備庫存',num:1,v:function(t){var c=trackCalc(t);return fmt(num(t.stock))+(c.low?' '+pill('低','r'):'');}},
-  {l:'達成率',v:function(t){var c=trackCalc(t);return pill(c.label,c.cls);}},
-  {l:'差異數',num:1,v:function(t){var c=trackCalc(t);return c.diff==null?'—':'<span class="'+(c.diff<0?'red':'green')+'">'+(c.diff>0?'+':'')+fmt(c.diff)+'</span>';}},
-  {l:'OCR',v:function(t){return t.ocr&&t.ocr.confirmed?'<span title="'+esc((t.ocr.at||'')+' '+(t.ocr.note||''))+'">'+pill('OCR 已確認 ✓','g')+'</span>':'<span class="muted">—</span>';}}
- ],rows,{type:'tracking',empty:'尚無產銷追蹤資料'});
-}
 function vTracking(){
  var q=fval('trk.q'),eu=fval('trk.eu'),m=fval('trk.m');
  var months=[];S.tracking.forEach(function(t){if(t.planMonth&&months.indexOf(t.planMonth)<0)months.push(t.planMonth);});months.sort();
@@ -697,19 +665,6 @@ function vTracking(){
  return h;
 }
 /* ===================== Requests ===================== */
-function reqTable(rows){
- return table([
-  {l:'客戶',v:function(r){return esc(custName(r.customerId)||'—');}},
-  {l:'品番',v:function(r){return '<b>'+esc(r.partNo)+'</b>';}},
-  {l:'需求數量',num:1,v:function(r){return fmt(num(r.qty));}},
-  {l:'希望交期',v:function(r){return esc(r.wantDate||'—');}},
-  {l:'目前備庫存',num:1,v:function(r){return fmt(reqCalc(r).stock);}},
-  {l:'缺口/餘裕',num:1,v:function(r){var c=reqCalc(r);return c.gap<0?pill('缺口 '+fmt(-c.gap),'r'):pill('餘裕 '+fmt(c.gap),'g');}},
-  {l:'最近預計出貨',v:function(r){return esc(reqCalc(r).next||'—');}},
-  {l:'狀態',v:function(r){return pill(r.status||'待確認',REQ_PILL[r.status||'待確認']);}},
-  {l:'備註',w:1,v:function(r){return esc(r.note||'');}}
- ],rows,{type:'requests',empty:'尚無客戶 Request'});
-}
 function vRequests(){
  var q=fval('req.q'),st=fval('req.st');
  var rows=S.requests.filter(function(r){if(st&&r.status!==st)return false;return match(q,[r.partNo,custName(r.customerId),r.note]);}).sort(function(a,b){return (a.wantDate||'')<(b.wantDate||'')?-1:1;});
@@ -744,67 +699,6 @@ function vPricing(){
  return h;
 }
 /* ===================== Orders ===================== */
-function orderTable(rows){
- return table([
-  {l:'訂單編號',v:function(o){return '<b>'+esc(o.orderNo||'—')+'</b>';}},
-  {l:'客戶',v:function(o){return esc(custName(o.customerId)||'—');}},
-  {l:'End User',v:function(o){return esc(custName(o.endUserId)||'—');}},
-  {l:'品番',v:function(o){return esc(o.partNo);}},
-  {l:'接單月份',v:function(o){return esc(o.month||'—');}},
-  {l:'實際出貨量',num:1,v:function(o){return fmt(num(o.qty));}},
-  {l:'備庫存扣抵',num:1,v:function(o){return fmt(num(o.stockOffset));}},
-  {l:'成交單價',num:1,v:function(o){return fmtP(num(o.unitPrice));}},
-  {l:'進貨成本',num:1,v:function(o){return fmtP(r4(orderCalc(o).unitCost));}},
-  {l:'營收',num:1,v:function(o){return money(orderCalc(o).rev);}},
-  {l:'總成本',num:1,v:function(o){return money(orderCalc(o).cost);}},
-  {l:'毛利額',num:1,v:function(o){var c=orderCalc(o);return '<b class="'+(c.gp<0?'red':'')+'">'+money(c.gp)+'</b>';}},
-  {l:'毛利率',v:function(o){var g=orderCalc(o).gm;return pill(pct(g),g==null?'':(g>=0.25?'g':(g>=0.15?'y':'r')));}},
-  {l:'狀態',v:function(o){return pill(o.status||'已接單',ORDER_PILL[o.status||'已接單']);}}
- ],rows,{type:'orders',empty:'尚無訂單'});
-}
-function vOrders(){
- var q=fval('ord.q'),m=fval('ord.m'),st=fval('ord.st');
- var months=[];S.orders.forEach(function(o){if(o.month&&months.indexOf(o.month)<0)months.push(o.month);});months.sort().reverse();
- var rows=S.orders.filter(function(o){if(m&&o.month!==m)return false;if(st&&o.status!==st)return false;return match(q,[o.orderNo,o.partNo,custName(o.customerId),custName(o.endUserId)]);}).sort(function(a,b){return (b.month||'')<(a.month||'')?-1:((b.month||'')>(a.month||'')?1:String(b.orderNo).localeCompare(String(a.orderNo)));});
- var rev=0,gp=0;rows.forEach(function(o){if(o.status==='取消')return;var c=orderCalc(o);rev+=c.rev;gp+=c.gp;});
- var h=ph('訂單系統','訂單 → 毛利分析（成交價 × 成本賣價自動帶入）','<button class="btn" data-act="csv-orders">'+ic('download')+'匯出 Excel (CSV)</button><button class="btn pri" data-act="new" data-t="orders">'+ic('plus')+'新增訂單</button>');
- h+=seg([['orders','訂單明細'],['margin','毛利分析']],'orders');
- h+='<div class="mini-kpis"><span class="mk">訂單數<b>'+rows.length+'</b></span><span class="mk">營收<b>'+moneyShort(rev)+'</b></span><span class="mk">毛利額<b>'+moneyShort(gp)+'</b></span><span class="mk">毛利率<b>'+pct(rev>0?gp/rev:null)+'</b></span></div>';
- h+='<div class="panel tblp"><div class="toolbar">'+finput('ord.q','搜尋訂單編號／客戶／品番…')+fselect('ord.m','全部月份',months)+fselect('ord.st','全部狀態',ORDER_STATUS)+'</div>'+orderTable(rows)+'</div><div class="hint mt">金額單位：新台幣（NT$）。進貨成本依成本賣價表「進貨成本 × 匯率」自動帶入，可於訂單內自訂。取消的訂單不計入營收。</div>';
- return h;
-}
-function marginGroups(by){
- var g={};
- activeOrders().forEach(function(o){
-  var k=by==='cust'?(custName(o.customerId)||'（未指定）'):(by==='month'?(o.month||'（未指定）'):(o.partNo||'（未指定）'));
-  var c=orderCalc(o);if(!g[k])g[k]={k:k,rev:0,cost:0,gp:0,qty:0,n:0};
-  g[k].rev+=c.rev;g[k].cost+=c.cost;g[k].gp+=c.gp;g[k].qty+=num(o.qty);g[k].n++;
- });
- var a=Object.keys(g).map(function(k){var x=g[k];x.gm=x.rev>0?x.gp/x.rev:null;return x;});
- if(by==='month')a.sort(function(x,y){return x.k<y.k?-1:1;});else a.sort(function(x,y){return y.rev-x.rev;});
- return a;
-}
-function vMargin(){
- var by=R.marginBy,a=marginGroups(by);
- var h=ph('毛利分析','訂單 → 毛利分析儀表板','<button class="btn" data-act="csv-margin">'+ic('download')+'匯出 Excel (CSV)</button>');
- h+=seg([['orders','訂單明細'],['margin','毛利分析']],'margin');
- var rev=0,gp=0,cost=0;a.forEach(function(x){rev+=x.rev;gp+=x.gp;cost+=x.cost;});
- h+='<div class="kpis">'+kpi('總營收',moneyShort(rev),money(rev))+kpi('總成本',moneyShort(cost),money(cost))+kpi('毛利額',moneyShort(gp),money(gp),'a')+kpi('平均毛利率',pct(rev>0?gp/rev:null),'共 '+activeOrders().length+' 筆訂單')+'</div>';
- var mx=a.reduce(function(m,x){return Math.max(m,x.rev);},0)||1;
- h+='<div class="panel"><div class="panel-h"><h3>彙總圖表</h3><div class="acts"><div class="seg" style="margin:0">'+[['part','依品番'],['cust','依客戶'],['month','依月份']].map(function(i){return '<button class="'+(by===i[0]?'on':'')+'" data-act="margin-by" data-id="'+i[0]+'">'+i[1]+'</button>';}).join('')+'</div></div></div><div class="panel-b">';
- h+='<div class="chart-legend"><span><i style="background:#B8DCD8"></i>營收</span><span><i style="background:var(--accent)"></i>毛利額</span></div>';
- h+=a.length?'<div class="bars">'+a.map(function(x){return '<div class="bar-row"><div class="bar-l" title="'+esc(x.k)+'">'+esc(x.k)+'</div><div class="bar-track"><div class="bar" style="width:'+(x.rev/mx*100).toFixed(1)+'%"></div><div class="bar gp" style="width:'+(Math.max(0,x.gp)/mx*100).toFixed(1)+'%"></div></div><div class="bar-v">'+moneyShort(x.rev)+'<br><span class="muted">毛利 '+pct(x.gm)+'</span></div></div>';}).join('')+'</div>':'<div class="empty">尚無訂單資料</div>';
- h+='</div></div><div class="panel tblp mt">'+table([
-  {l:by==='cust'?'客戶':(by==='month'?'月份':'品番'),v:function(x){return '<b>'+esc(x.k)+'</b>';}},
-  {l:'訂單數',num:1,v:function(x){return fmt(x.n);}},
-  {l:'出貨量',num:1,v:function(x){return fmt(x.qty);}},
-  {l:'營收',num:1,v:function(x){return money(x.rev);}},
-  {l:'成本',num:1,v:function(x){return money(x.cost);}},
-  {l:'毛利額',num:1,v:function(x){return '<b>'+money(x.gp)+'</b>';}},
-  {l:'毛利率',v:function(x){return pill(pct(x.gm),x.gm==null?'':(x.gm>=0.25?'g':(x.gm>=0.15?'y':'r')));}}
- ],a.map(function(x,i){x.id='g'+i;return x;}),{empty:'尚無資料'})+'</div>';
- return h;
-}
 /* ===================== CSV ===================== */
 function csvCell(v){v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function downloadCsv(name,rows){
@@ -814,8 +708,6 @@ function downloadCsv(name,rows){
  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);toast('已匯出 '+name,'ok');
 }
 function stamp(){return today().replace(/-/g,'');}
-function csvOrders(){var rows=[['訂單編號','客戶','End User','品番','接單月份','實際出貨量','備庫存扣抵','成交單價(NT$)','進貨成本(NT$)','營收','總成本','毛利額','毛利率%','狀態']];S.orders.forEach(function(o){var c=orderCalc(o);rows.push([o.orderNo,custName(o.customerId),custName(o.endUserId),o.partNo,o.month,num(o.qty),num(o.stockOffset),num(o.unitPrice),r4(c.unitCost),Math.round(c.rev),Math.round(c.cost),Math.round(c.gp),c.gm==null?'':(c.gm*100).toFixed(2),o.status]);});downloadCsv('HOWTEH_訂單明細_'+stamp()+'.csv',rows);}
-function csvMargin(){var lab={part:'品番',cust:'客戶',month:'月份'}[R.marginBy];var rows=[[lab,'訂單數','出貨量','營收','成本','毛利額','毛利率%']];marginGroups(R.marginBy).forEach(function(x){rows.push([x.k,x.n,x.qty,Math.round(x.rev),Math.round(x.cost),Math.round(x.gp),x.gm==null?'':(x.gm*100).toFixed(2)]);});downloadCsv('HOWTEH_毛利分析_依'+lab+'_'+stamp()+'.csv',rows);}
 function csvTracking(){var rows=[['End User','品番','Forecast','預計接單','原廠交期','運輸方式','運輸天數','預計出貨','實際接單月份','實際出貨','備庫存','達成率%','差異數','OCR 確認']];S.tracking.forEach(function(t){var c=trackCalc(t);rows.push([custName(t.endUserId),t.partNo,num(t.forecast),t.planMonth,t.factoryDate,t.transport,c.days,c.est,t.actualMonth,t.actualShip==null?'':t.actualShip,num(t.stock),c.rate==null?'':(c.rate*100).toFixed(1),c.diff==null?'':c.diff,t.ocr&&t.ocr.confirmed?'是':'']);});downloadCsv('HOWTEH_產銷追蹤_'+stamp()+'.csv',rows);}
 function csvPricing(){var rows=[['品番','原廠品牌','品名規格','幣別','匯率','進貨成本','客戶賣價','單位毛利','毛利率%','生效日','備註']];S.pricing.forEach(function(p){var c=priceCalc(p);rows.push([p.partNo,p.brand,p.spec,p.currency,p.rate,p.cost,p.price,r4(c.um),c.gm==null?'':(c.gm*100).toFixed(2),p.effective,p.note]);});downloadCsv('HOWTEH_成本賣價_'+stamp()+'.csv',rows);}
 
@@ -872,25 +764,6 @@ var FORMS={
 };
 function pad3(n){return ('00'+n).slice(-3);}
 var FORM_CTX=null;
-function fieldHtml(f,v){
- var val=v[f.k];if(val==null)val='';
- var id='fld_'+f.k,lab='<label for="'+id+'">'+esc(f.l)+(f.req?' <span class="req">*</span>':'')+'</label>';
- if(f.type==='check')return '<div class="f chk'+(f.full?' full':'')+'"><input type="checkbox" id="'+id+'" name="'+f.k+'"'+(val?' checked':'')+'><label for="'+id+'">'+esc(f.l)+'</label></div>';
- var inner;
- if(f.type==='select'){var o=typeof f.opts==='function'?f.opts(v):f.opts;inner='<select id="'+id+'" name="'+f.k+'">'+o.map(function(x){var ov=Array.isArray(x)?x[0]:x,ot=Array.isArray(x)?x[1]:x;return '<option value="'+esc(ov)+'"'+(String(val)===String(ov)?' selected':'')+'>'+esc(ot)+'</option>';}).join('')+'</select>';}
- else if(f.type==='textarea')inner='<textarea id="'+id+'" name="'+f.k+'" placeholder="'+esc(f.ph||'')+'">'+esc(val)+'</textarea>';
- else inner='<input id="'+id+'" name="'+f.k+'" type="'+(f.type==='number'?'text':(f.type||'text'))+'"'+(f.type==='number'?' inputmode="decimal"':'')+(f.list?' list="'+f.list+'" autocapitalize="characters"':'')+' placeholder="'+esc(f.ph||'')+'" value="'+esc(val)+'" autocomplete="off">';
- return '<div class="f'+(f.full?' full':'')+'" data-fk="'+f.k+'">'+lab+inner+'</div>';
-}
-function openForm(type,id,preset){
- var F=FORMS[type],rec=id?byId(type,id):null;
- var v=rec?JSON.parse(JSON.stringify(rec)):{};
- if(!rec){F.fields.forEach(function(f){if(f.def!=null)v[f.k]=typeof f.def==='function'?f.def():f.def;});Object.assign(v,preset||{});}
- FORM_CTX={type:type,id:id,v:v};
- var h='<form id="fform" class="fg" onsubmit="return false">'+F.fields.map(function(f){return fieldHtml(f,v);}).join('')+(F.calc?'<div class="calc" id="fcalc"></div>':'')+'</form><datalist id="partList">'+partOpts().map(function(p){return '<option value="'+esc(p)+'">';}).join('')+'</datalist>';
- openModal((rec?'編輯':'新增')+F.t,h,(rec?'<button class="btn danger" data-act="del" data-t="'+type+'" data-id="'+rec.id+'" style="margin-right:auto">'+ic('trash')+'刪除</button>':'')+'<button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="form-save">儲存</button>');
- if(F.calc)F.calc(readForm(),null);
-}
 function readForm(){
  var F=FORMS[FORM_CTX.type],v=Object.assign({},FORM_CTX.v),form=$('fform');
  F.fields.forEach(function(f){var el=form.elements[f.k];if(!el)return;if(f.type==='check')v[f.k]=el.checked;else if(f.type==='number')v[f.k]=numOrNull(el.value);else v[f.k]=String(el.value).trim();});
@@ -922,35 +795,6 @@ function calcRequest(v,ch){
  var c=reqCalc(v);
  if(ch==='partNo'||ch==='qty'){if(FORM_CTX&&!FORM_CTX.id&&v.qty){setField('status',c.gap>=0?'備庫存充足可交':'需催原廠');}}
  $('fcalc').innerHTML='<span>目前備庫存（自動帶入）：<b>'+fmt(c.stock)+'</b></span><span>'+(c.gap<0?'缺口':'餘裕')+'：<b class="'+(c.gap<0?'red':'green')+'">'+fmt(Math.abs(c.gap))+'</b></span><span>最近預計出貨：<b>'+esc(c.next||'—')+'</b></span>'+(c.gap<0?'<span class="red">建議狀態：需催原廠</span>':'<span class="green">建議狀態：備庫存充足可交</span>');
-}
-function calcOrder(v,ch){
- var p=priceOf(v.partNo);
- if(ch==='partNo'&&p){setField('unitCost',r4(p.cost*num(p.rate||1)));if(v.unitPrice==null)setField('unitPrice',r4(p.price*num(p.rate||1)));v=readForm();}
- if(ch==='customerId'&&!v.endUserId){}
- var c=orderCalc(v);
- $('fcalc').innerHTML='<span>營收：<b>'+money(c.rev)+'</b></span><span>總成本：<b>'+money(c.cost)+'</b></span><span>毛利額：<b class="'+(c.gp<0?'red':'')+'">'+money(c.gp)+'</b></span><span>毛利率：<b>'+pct(c.gm)+'</b></span>'+(p?'<span class="muted">成本賣價表：'+esc(p.currency)+' '+fmtP(p.cost)+' / '+fmtP(p.price)+' × '+fmtP(p.rate)+'</span>':(v.partNo?'<span class="red">此品番尚未建立成本賣價，請手動輸入成本</span>':''));
-}
-function saveForm(){
- var F=FORMS[FORM_CTX.type],v=readForm();
- for(var i=0;i<F.fields.length;i++){var f=F.fields[i];if(f.req&&(v[f.k]==null||v[f.k]==='')){toast('請填寫「'+f.l+'」','warn');var el=$('fld_'+f.k);if(el)el.focus();return;}}
- if(FORM_CTX.type==='tracking'){var d=v.transportDays==null?(TRANSPORT[v.transport]||0):v.transportDays;v.transportDays=d;if(!v.estShipManual)v.estShip=addDays(v.factoryDate,d);}
- if(FORM_CTX.type==='orders'){if(!v.endUserId)v.endUserId=v.customerId;var p=priceOf(v.partNo);if(v.unitCost==null&&p)v.unitCost=r4(p.cost*num(p.rate||1));if(v.unitPrice==null&&p)v.unitPrice=r4(p.price*num(p.rate||1));}
- if(FORM_CTX.type==='requests'&&!v.createdAt)v.createdAt=today();
- if(!v.id)v.id=uid(FORM_CTX.type.slice(0,1));
- upsert(FORM_CTX.type,v);
- var t=FORM_CTX.type;closeModal();
- if(t==='customers'){R.cust=v.id;if(R.view!=='customers')go('customers',{cust:v.id,tab:'overview'});else{R.custDetail=true;render();}}else render();
- toast('已儲存'+F.t,'ok');
-}
-function delRec(type,id){
- var r=byId(type,id);if(!r)return;
- var name=r.name||r.partNo||r.orderNo||r.date||'';
- var msg='確定刪除此'+FORMS[type].t+(name?'「'+name+'」':'')+'？';
- if(type==='customers')msg+='\n（同時刪除其聯絡人與拜訪報告；產銷與訂單會保留）';
- if(!confirm(msg))return;
- if(type==='customers'){S.contacts.filter(function(k){return k.customerId===id;}).forEach(function(k){removeRec('contacts',k.id);});S.visits.filter(function(v){return v.customerId===id;}).forEach(function(v){removeRec('visits',v.id);});if(R.cust===id){R.cust=null;R.custDetail=false;}}
- if(type==='contacts'){S.contacts.forEach(function(k){if(k.managerId===id){k.managerId=r.managerId||'';k.updatedAt=Date.now();}});}
- removeRec(type,id);closeModal();render();toast('已刪除','ok');
 }
 
 /* ===================== Toast & network ===================== */
@@ -1008,7 +852,6 @@ function mergeData(local,remote){
  var cut=Date.now()-180*86400000;Object.keys(del).forEach(function(k){if(del[k]<cut)delete del[k];});
  out.deleted=del;return out;
 }
-function cloudPayload(){var col={};COLS.forEach(function(c){col[c]=S[c].filter(function(r){return !r.sample;});});return {app:'HOWTEH CRM',version:1,updatedAt:new Date().toISOString(),deleted:S.deleted,collections:col};}
 function sig(p){return JSON.stringify({d:p.deleted||{},c:p.collections||{}});}
 var syncing=false,syncQueued=false,syncTimer=null,dirty=false;
 function scheduleSync(){dirty=true;if(!ghToken()||!autoSyncOn())return;clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
@@ -1213,18 +1056,6 @@ function importJsonFile(file){var r=new FileReader();r.onload=function(){try{var
 function clearSample(){if(!confirm('確定清空所有範例資料？（你自己新增或從名片簿同步的資料會保留）'))return;COLS.forEach(function(c){S[c]=S[c].filter(function(r){return !r.sample;});});S.sampleDismissed=false;persist();R.cust=null;R.custDetail=false;closeModal();render();toast('已清空範例資料，可按「從名片簿同步客戶」匯入正式資料','ok');}
 
 /* ===================== Global search ===================== */
-function gsearch(q){
- q=String(q||'').trim();var box=$('gres');if(!q){box.className='gres';box.innerHTML='';return;}
- var res=[];
- S.customers.forEach(function(c){if(match(q,[c.name,c.endUserType,c.industry]))res.push(['客戶',c.name,c.industry||'','cust',c.id]);});
- S.contacts.forEach(function(k){if(match(q,[k.name,k.title,k.email,k.phone,k.mobile]))res.push(['聯絡人',k.name+(k.title?' · '+k.title:''),custName(k.customerId),'contact',k.customerId]);});
- var seen={};S.pricing.concat(S.tracking).forEach(function(p){if(p.partNo&&!seen[p.partNo]&&match(q,[p.partNo,p.spec,p.brand])){seen[p.partNo]=1;res.push(['品番',p.partNo,p.spec||'','part',p.partNo]);}});
- S.orders.forEach(function(o){if(match(q,[o.orderNo]))res.push(['訂單',o.orderNo,custName(o.customerId)+' · '+o.partNo,'order',o.orderNo]);});
- box.innerHTML=res.length?res.slice(0,14).map(function(r){return '<div class="gi" data-act="gpick" data-k="'+r[3]+'" data-id="'+esc(r[4])+'"><span class="gk">'+r[0]+'</span><div><div>'+esc(r[1])+'</div><div class="hint">'+esc(r[2])+'</div></div></div>';}).join(''):'<div class="gi muted">找不到「'+esc(q)+'」</div>';
- box.className='gres show';
-}
-function gpick(k,id){$('gres').className='gres';$('gq').value='';document.body.classList.remove('msearch');
- if(k==='cust')go('customers',{cust:id,tab:'overview'});else if(k==='contact')go('customers',{cust:id,tab:'org'});else if(k==='part'){R.f['pr.q']=id;R.f['trk.q']=id;go(byPart(S.pricing,id)?'pricing':'tracking');}else if(k==='order')go('orders',{q:''}),R.f['ord.q']=id,render();}
 
 /* ===================== Events ===================== */
 document.addEventListener('click',function(e){
@@ -1304,8 +1135,795 @@ function init(){
  updateNet();setSyncUi('ok');render();
  if(ghToken()&&navigator.onLine!==false)setTimeout(function(){syncNow(false);},700);
 }
+
+/* =====================================================================
+   V2：預算／進銷存／出貨／訂單管理（拍照 OCR 建單）／客戶拜訪紀錄 + 全模組連動
+   ===================================================================== */
+var SHIP_STATUS=['待出貨','運送中','已簽收'];
+var SHIP_PILL={'待出貨':'y','運送中':'b','已簽收':'g'};
+var TX_TYPES=['進貨入庫','銷貨出庫','庫存調整'];
+var TX_PILL={'進貨入庫':'g','銷貨出庫':'o','庫存調整':'y'};
+var TRANSPORT_LABEL={'船期':'海運船期','陸運':'陸運','空運':'空運'};
+var BUDGET_DIMS=['全公司','指定客戶','產品線'];
+var PERIOD_TYPES=['月','季','年'];
+var VIS_STATUS=['待追蹤','逾期','已完成','已記錄'];
+var VIS_PILL={'待追蹤':'y','逾期':'r','已完成':'g','已記錄':''};
+var INV_PILL={'充足':'g','低庫存預警':'y','缺貨':'r'};
+IC.truck='<path d="M2 6h12v10H2zM14 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>';
+IC.box='<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>';
+IC.target='<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>';
+IC.grid='<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>';
+VIEWS={
+ dashboard:{t:'總覽儀表板',ic:'dash',tab:'dashboard',sec:'總覽'},
+ customers:{t:'客戶與組織架構',ic:'users',tab:'customers',sec:'客戶與業務'},
+ visits:{t:'客戶拜訪紀錄',ic:'visit',tab:'more',sec:'客戶與業務'},
+ tracking:{t:'產銷追蹤 (Forecast)',ic:'track',tab:'more',sec:'客戶與業務'},
+ requests:{t:'客戶 Request & Check',ic:'check',tab:'more',sec:'客戶與業務'},
+ orders:{t:'訂單管理',ic:'order',tab:'orders',sec:'供應鏈與訂單'},
+ shipments:{t:'出貨系統',ic:'truck',tab:'more',sec:'供應鏈與訂單'},
+ inventory:{t:'進銷存系統',ic:'box',tab:'inventory',sec:'供應鏈與訂單'},
+ pricing:{t:'成本賣價系統',ic:'price',tab:'more',sec:'供應鏈與訂單'},
+ budget:{t:'預算系統',ic:'target',tab:'more',sec:'財務與分析'},
+ margin:{t:'毛利分析',ic:'chart',tab:'more',sec:'財務與分析'}
+};
+TABS=[['dashboard','總覽','dash'],['customers','客戶','users'],['orders','訂單','order'],['inventory','進銷存','box'],['more','更多','grid']];
+var SHEET_ITEMS=[['visits','客戶拜訪紀錄','visit'],['tracking','產銷追蹤','track'],['shipments','出貨系統','truck'],['budget','預算系統','target'],['pricing','成本賣價','price'],['requests','Request & Check','check'],['margin','毛利分析','chart']];
+var RAIL_CLOSED={};try{RAIL_CLOSED=JSON.parse(lsGet('crm_rail_closed')||'{}')||{};}catch(e){}
+R.invTab='stock';
+var INV_C=null,ORDER_IMG=null;
+function pkey(pn){return String(pn||'').trim().toUpperCase();}
+function quarterOf(m){return m.slice(0,4)+'-Q'+Math.ceil(+m.slice(5,7)/3);}
+function mdiff(a,b){if(!/^\d{4}-\d{2}/.test(a||'')||!/^\d{4}-\d{2}/.test(b||''))return 99;return (+a.slice(0,4)-+b.slice(0,4))*12+(+a.slice(5,7)-+b.slice(5,7));}
+function nextNo(prefix,list,field){var ym=thisMonth().replace('-','');var base=prefix+'-'+ym+'-';var n=list.filter(function(r){return String(r[field]||'').indexOf(base)===0;}).length+1;while(list.some(function(r){return r[field]===base+pad3(n);}))n++;return base+pad3(n);}
+function lc(id){var n=custName(id);return n?'<span class="xl" role="link" data-act="open-cust" data-id="'+esc(id)+'">'+esc(n)+'</span>':'—';}
+function lo(o){return o?'<span class="xl" role="link" data-act="edit" data-t="orders" data-id="'+esc(o.id)+'">'+esc(o.orderNo||'訂單')+'</span>':'—';}
+function lp(pn){return pn?'<span class="xl pn" role="link" data-act="goto-part" data-id="'+esc(pkey(pn))+'" title="查看進銷存">'+esc(pn)+'</span>':'—';}
+function prog(r){var w=Math.max(0,Math.min(100,(r||0)*100));var c=r==null?'':(r>=1?'g':(r>=0.8?'y':'r'));return '<div class="pcell"><div class="prog"><i class="'+c+'" style="width:'+w.toFixed(1)+'%"></i></div><b>'+pct(r)+'</b></div>';}
+
+/* ---------- Data（向下相容 V1） ---------- */
+function emptyData(){var d={version:2,updatedAt:0,deleted:{},sampleDismissed:false};COLS.forEach(function(c){d[c]=[];});return d;}
+function normData(x){var e=emptyData();e.version=1;if(!x||typeof x!=='object')return e;var src=x.collections&&typeof x.collections==='object'?x.collections:x;COLS.forEach(function(c){e[c]=Array.isArray(src[c])?src[c].filter(function(r){return r&&r.id;}):[];});e.deleted=(x.deleted&&typeof x.deleted==='object')?x.deleted:{};e.updatedAt=Number(x.updatedAt)||0;e.sampleDismissed=!!x.sampleDismissed;e.version=Number(x.version)||1;return e;}
+function loadData(){var t=lsGet(LS_KEY);if(t){try{var d=normData(JSON.parse(t));if(d.version<2){if(COLS.some(function(c){return d[c].some(function(r){return r.sample;});})){var sd=sampleData();COLS.forEach(function(c){d[c]=d[c].filter(function(r){return !r.sample;}).concat(sd[c]);});}d.version=2;}return d;}catch(e){}}return sampleData();}
+function persist(){S.updatedAt=Date.now();S.version=2;INV_C=null;lsSet(LS_KEY,JSON.stringify(S));}
+function cloudPayload(){var col={};COLS.forEach(function(c){col[c]=S[c].filter(function(r){return !r.sample;});});return {app:'HOWTEH CRM',version:2,updatedAt:new Date().toISOString(),deleted:S.deleted,collections:col};}
+
+/* ---------- 全模組連動引擎 ---------- */
+function orderQtyOf(o){return o.orderQty!=null&&o.orderQty!==''?num(o.orderQty):num(o.qty);}
+function orderCalc(o){var pr=priceOf(o.partNo);var uc=o.unitCost!=null&&o.unitCost!==''?num(o.unitCost):(pr?num(pr.cost)*num(pr.rate||1):0);var up=num(o.unitPrice),q=orderQtyOf(o);var rev=q*up,cost=q*uc,sh=num(o.shippedQty);return {unitCost:uc,rev:rev,cost:cost,gp:rev-cost,gm:rev>0?(rev-cost)/rev:null,qty:q,shipped:sh,remain:Math.max(0,q-sh)};}
+function shipConfirmed(s){return s.status==='運送中'||s.status==='已簽收';}
+function isOpenOrder(o){return ['已結案','取消','已出貨'].indexOf(o.status)<0&&orderCalc(o).remain>0;}
+function setIf(r,k,v){if(r[k]!==v&&!(r[k]==null&&v==null)){r[k]=v;r._ch=1;}}
+function relinkAll(){
+ var now=Date.now(),changed=false;
+ S.orders.forEach(function(o){if(o.orderQty==null||o.orderQty===''){o.orderQty=num(o.qty);o.legacyShipped=['已出貨','已結案','部分出貨'].indexOf(o.status)>=0?num(o.qty):0;if(o.status==='已接單')o.status='備貨中';o._ch=1;}});
+ // 出貨 → 訂單已出貨量／狀態
+ S.orders.forEach(function(o){
+  var sh=S.shipments.reduce(function(a,s){return a+(s.orderId===o.id&&shipConfirmed(s)?num(s.qty):0);},0)+num(o.legacyShipped);
+  setIf(o,'shippedQty',sh);
+  var oq=orderQtyOf(o);
+  if(o.status!=='已結案'&&o.status!=='取消'){if(oq>0&&sh>=oq)setIf(o,'status','已出貨');else if(sh>0)setIf(o,'status','部分出貨');else if(o.status==='部分出貨'||o.status==='已出貨')setIf(o,'status','備貨中');}
+ });
+ // 出貨 → 進銷存「銷貨出庫」（以 shipmentId 防重複）
+ var txBy={};S.inventoryTx.forEach(function(x){if(x.shipmentId)txBy[x.shipmentId]=x;});
+ S.shipments.forEach(function(s){
+  var x=txBy[s.id];
+  if(shipConfirmed(s)){
+   var o=byId('orders',s.orderId);
+   var want={date:s.shipDate||today(),docNo:s.shipNo,type:'銷貨出庫',partNo:pkey(s.partNo),qty:-Math.abs(num(s.qty)),unitPrice:o?num(o.unitPrice):null,party:custName(s.customerId),note:'出貨單 '+s.shipNo+' 自動扣庫'};
+   if(!x){x=Object.assign({id:'x_'+s.id,shipmentId:s.id,auto:true},want);if(s.sample)x.sample=true;x.updatedAt=now;S.inventoryTx.push(x);delete S.deleted[x.id];changed=true;}
+   else Object.keys(want).forEach(function(k){setIf(x,k,want[k]);});
+  } else if(x){S.inventoryTx=S.inventoryTx.filter(function(y){return y!==x;});if(!x.sample)S.deleted[x.id]=now;changed=true;}
+ });
+ var before=S.inventoryTx.length;
+ S.inventoryTx=S.inventoryTx.filter(function(x){if(x.shipmentId&&!byId('shipments',x.shipmentId)){if(!x.sample)S.deleted[x.id]=now;return false;}return true;});
+ if(S.inventoryTx.length!==before)changed=true;
+ // 訂單 → 產銷追蹤（End User × 品番，同月優先、±1 個月內）
+ var assign={};
+ S.orders.forEach(function(o){
+  if(o.status==='取消'){setIf(o,'trackingId','');return;}
+  var eu=o.endUserId||o.customerId,pk=pkey(o.partNo);
+  var rows=S.tracking.filter(function(t){return t.endUserId===eu&&pkey(t.partNo)===pk&&Math.abs(mdiff(t.planMonth,o.month))<=1;});
+  if(!rows.length){setIf(o,'trackingId','');return;}
+  var best=rows.filter(function(t){return t.planMonth===o.month;})[0]||rows.sort(function(a,b){return Math.abs(mdiff(a.planMonth,o.month))-Math.abs(mdiff(b.planMonth,o.month));})[0];
+  setIf(o,'trackingId',best.id);(assign[best.id]=assign[best.id]||[]).push(o);
+ });
+ S.tracking.forEach(function(t){
+  var os=assign[t.id];
+  if(os&&os.length){var sh=os.reduce(function(a,o){return a+num(o.shippedQty);},0);setIf(t,'linked',true);setIf(t,'orderedQty',os.reduce(function(a,o){return a+orderQtyOf(o);},0));setIf(t,'actualShip',sh>0?sh:null);setIf(t,'actualMonth',os.map(function(o){return o.month||'';}).sort().pop()||t.actualMonth||'');}
+  else if(t.linked){setIf(t,'linked',false);setIf(t,'orderedQty',null);}
+ });
+ COLS.forEach(function(c){S[c].forEach(function(r){if(r._ch){delete r._ch;r.updatedAt=now;changed=true;}});});
+ if(changed)INV_C=null;
+ return changed;
+}
+function invAll(){
+ if(INV_C)return INV_C;
+ var m={};
+ function g(pn){var k=pkey(pn);if(!k)return null;if(!m[k])m[k]={partNo:k,inQty:0,outQty:0,adj:0,onHand:0,hasTx:false};return m[k];}
+ S.pricing.forEach(function(p){g(p.partNo);});S.tracking.forEach(function(t){g(t.partNo);});S.orders.forEach(function(o){g(o.partNo);});
+ S.inventoryTx.forEach(function(x){var r=g(x.partNo);if(!r)return;var q=num(x.qty);r.hasTx=true;if(x.type==='進貨入庫')r.inQty+=q;else if(x.type==='銷貨出庫')r.outQty+=-q;else r.adj+=q;r.onHand+=q;});
+ Object.keys(m).forEach(function(k){var r=m[k],p=priceOf(k);r.p=p;r.unitCostT=p?num(p.cost)*num(p.rate||1):0;var ss=byId('stockSettings','ss_'+k);r.safety=ss?num(ss.safety):0;
+  if(!r.hasTx){r.onHand=S.tracking.reduce(function(a,t){return a+(pkey(t.partNo)===k?num(t.stock):0);},0);r.fromTracking=true;}
+  r.value=r.onHand*r.unitCostT;r.status=r.onHand<=0?'缺貨':(r.onHand<r.safety?'低庫存預警':'充足');
+  r.openDemand=S.orders.reduce(function(a,o){return a+(pkey(o.partNo)===k&&o.status!=='取消'&&o.status!=='已結案'?orderCalc(o).remain:0);},0);});
+ INV_C=m;return m;
+}
+function stockOf(pn){var r=invAll()[pkey(pn)];return r?r.onHand:0;}
+function stockBadge(pn,need){var r=invAll()[pkey(pn)];if(!r)return '';var c=r.onHand<=0?'r':((need&&r.onHand<need)||r.status!=='充足'?'y':'t');return '<span class="pill '+c+'" title="目前可用庫存">庫存 '+fmt(r.onHand)+'</span>';}
+function inPeriod(m,b){if(!m)return false;var p=String(b.period||'').trim();if(b.periodType==='年')return m.slice(0,4)===p.slice(0,4);if(b.periodType==='季'){var mt=p.match(/^(\d{4})-?Q([1-4])$/i);return !!mt&&m.slice(0,4)===mt[1]&&Math.ceil(+m.slice(5,7)/3)===+mt[2];}return m===p.slice(0,7);}
+function budgetCalc(b){var rev=0,gp=0;activeOrders().forEach(function(o){if(!inPeriod(o.month,b))return;if(b.dim==='指定客戶'&&o.customerId!==b.target)return;if(b.dim==='產品線'){var p=priceOf(o.partNo);if(!p||String(p.brand||'').trim().toLowerCase()!==String(b.target||'').trim().toLowerCase())return;}var c=orderCalc(o);rev+=c.rev;gp+=c.gp;});var br=num(b.revenue),bg=num(b.gp);var rr=br>0?rev/br:null,gr=bg>0?gp/bg:null;return {rev:rev,gp:gp,rr:rr,gr:gr,diff:rev-br,gdiff:gp-bg,st:rr==null?'—':(rr>=1?'達標':(rr>=0.8?'接近':'落後'))};}
+function budgetPill(st){return pill(st,st==='達標'?'g':(st==='接近'?'y':(st==='落後'?'r':'')));}
+function budgetTarget(b){if(b.dim==='指定客戶')return lc(b.target);if(b.dim==='產品線')return esc(b.target||'—');return '全公司';}
+function companyBudget(m){var od={'月':0,'季':1,'年':2};return S.budgets.filter(function(b){return b.dim==='全公司'&&inPeriod(m,b);}).sort(function(a,b){return (od[a.periodType]||0)-(od[b.periodType]||0);})[0]||null;}
+function visitStatus(v){if(v.done)return '已完成';if(v.followUp)return v.followUp<today()?'逾期':'待追蹤';return '已記錄';}
+
+/* ---------- 範例資料 V2 ---------- */
+function sampleData(){
+ var d=sampleDataV1(),T=Date.now();d.version=2;
+ COLS.forEach(function(c){if(!Array.isArray(d[c]))d[c]=[];});
+ function s(o){o.sample=true;o.updatedAt=T;return o;}
+ function P(pn){return byPart(d.pricing,pn);}
+ function o(id,n,m,c,pn,q,st,po,due){var p=P(pn);return s({id:id,orderNo:'SO-'+m.replace('-','')+'-'+pad3(n),poNo:po,customerId:c,endUserId:c,partNo:pn,month:m,orderQty:q,shippedQty:0,dueDate:due,unitPrice:r4(p.price*p.rate),unitCost:r4(p.cost*p.rate),status:st,note:'',orderPhoto:''});}
+ var m2=monOff(-2),m1=monOff(-1),m0=monOff(0);
+ d.orders=[
+  o('o_s1',1,m2,'c_s1','GRM188R71H104KA93D',1500000,'已結案','HY-PO-24061',dayOff(-50)),
+  o('o_s2',2,m1,'c_s1','BD9G341AEFJ-E2',40000,'已出貨','HY-PO-24102',dayOff(-25)),
+  o('o_s3',3,m1,'c_s2','STM32G071RBT6',18000,'已出貨','LW-2411-088',dayOff(-20)),
+  o('o_s4',4,m1,'c_s3','DRV8323RSRTAR',6000,'已出貨','HC-PO-5521',dayOff(-18)),
+  o('o_s5',5,m0,'c_s3','TPS7A2033PDBVR',100000,'部分出貨','HC-PO-5630',dayOff(5)),
+  o('o_s6',6,m0,'c_s1','GRM188R71H104KA93D',1850000,'已出貨','HY-PO-24155',dayOff(-2)),
+  o('o_s7',7,m0,'c_s2','STM32G071RBT6',8000,'待確認','LW-2412-015',dayOff(20)),
+  o('o_s8',8,m0,'c_s3','DRV8323RSRTAR',6000,'備貨中','HC-PO-5702',dayOff(12))
+ ];
+ function sh(id,n,oid,q,dt,tr,st,trk,sg){var od=d.orders.filter(function(x){return x.id===oid;})[0];return s({id:id,shipNo:'SH-'+dt.slice(0,7).replace('-','')+'-'+pad3(n),orderId:oid,customerId:od.customerId,partNo:od.partNo,qty:q,shipDate:dt,transport:tr,trackingNo:trk,eta:addDays(dt,TRANSPORT[tr]),etaManual:false,signedDate:sg||'',status:st,note:''});}
+ d.shipments=[
+  sh('s_s1',1,'o_s1',1500000,dayOff(-55),'船期','已簽收','EGLV-142300551',dayOff(-33)),
+  sh('s_s2',2,'o_s2',40000,dayOff(-28),'空運','已簽收','AWB 297-1234 5675',dayOff(-24)),
+  sh('s_s3',3,'o_s3',18000,dayOff(-22),'陸運','已簽收','黑貓 9031-2210',dayOff(-15)),
+  sh('s_s4',4,'o_s4',6000,dayOff(-20),'空運','已簽收','SF 1028 3345 991',dayOff(-16)),
+  sh('s_s5',5,'o_s5',50000,dayOff(-8),'空運','已簽收','SF 1028 4410 223',dayOff(-4)),
+  sh('s_s6',6,'o_s5',32000,dayOff(-2),'空運','運送中','SF 1028 4555 870'),
+  sh('s_s7',7,'o_s6',1850000,dayOff(-6),'船期','運送中','EGLV-142300987'),
+  sh('s_s8',8,'o_s5',18000,dayOff(3),'空運','待出貨','')
+ ];
+ function tx(id,dt,n,ty,pn,q,party,note){var p=P(pn);return s({id:id,date:dt,docNo:'IV-'+dt.slice(0,7).replace('-','')+'-'+pad3(n),type:ty,partNo:pn,qty:q,unitPrice:ty==='進貨入庫'&&p?r4(p.cost*p.rate):null,party:party,note:note});}
+ d.inventoryTx=[
+  tx('x_s1',dayOff(-75),1,'進貨入庫','GRM188R71H104KA93D',4000000,'Murata','年度備庫'),
+  tx('x_s2',dayOff(-30),2,'進貨入庫','GRM188R71H104KA93D',500000,'Murata','補貨'),
+  tx('x_s3',dayOff(-40),3,'進貨入庫','BD9G341AEFJ-E2',50000,'ROHM',''),
+  tx('x_s4',dayOff(-35),4,'進貨入庫','STM32G071RBT6',30000,'ST','Allocation 配額'),
+  tx('x_s5',dayOff(-25),5,'進貨入庫','TPS7A2033PDBVR',110000,'TI',''),
+  tx('x_s6',dayOff(-30),6,'進貨入庫','DRV8323RSRTAR',9000,'TI',''),
+  tx('x_s7',dayOff(-10),7,'庫存調整','GRM188R71H104KA93D',-2000,'倉庫','盤點差異')
+ ];
+ d.stockSettings=[['GRM188R71H104KA93D',500000],['BD9G341AEFJ-E2',15000],['STM32G071RBT6',8000],['TPS7A2033PDBVR',20000],['DRV8323RSRTAR',5000]].map(function(x){return s({id:'ss_'+x[0],partNo:x[0],safety:x[1]});});
+ function b(id,pt,p,dim,tg,rv,gp,note){return s({id:id,periodType:pt,period:p,dim:dim,target:tg,revenue:rv,gp:gp,note:note||''});}
+ d.budgets=[
+  b('b_s1','月',m2,'全公司','',200000,50000),b('b_s2','月',m1,'全公司','',3000000,700000),
+  b('b_s3','月',m0,'全公司','',2500000,600000,'年底拉貨旺季'),b('b_s4','月',monOff(1),'全公司','',2800000,650000),
+  b('b_s5','月',m0,'指定客戶','c_s3',1200000,280000,'人形機器人量產導入'),b('b_s6','季',quarterOf(m0),'產品線','TI',3000000,700000,'TI 產品線季目標')
+ ];
+ d.requests.forEach(function(r){if(r.id==='r_s3')r.qty=15000;});
+ d.tracking.forEach(function(t){t.actualShip=null;t.actualMonth='';});
+ var prev=S;S=d;try{relinkAll();}finally{S=prev;}
+ return d;
+}
+
+/* ---------- Shell：Rail 分組、手機底部「更多」 ---------- */
+function renderRail(){
+ var groups=[],h='',col=document.body.classList.contains('collapsed');
+ Object.keys(VIEWS).forEach(function(k){var s=VIEWS[k].sec,g=groups.filter(function(x){return x.s===s;})[0];if(!g){g={s:s,items:[]};groups.push(g);}g.items.push(k);});
+ groups.forEach(function(g){var closed=!!RAIL_CLOSED[g.s];h+='<div class="rsec rtog" data-act="rail-sec" data-id="'+esc(g.s)+'"><span>'+esc(g.s)+'</span><span class="rcar">'+(closed?'▸':'▾')+'</span></div>';
+  g.items.forEach(function(k){var v=VIEWS[k];h+='<div class="ri'+(R.view===k?' on':'')+(closed&&R.view!==k?' rhide':'')+'" data-act="nav" data-id="'+k+'" title="'+esc(v.t)+'">'+ic(v.ic,20)+'<span class="rl">'+esc(v.t)+'</span></div>';});});
+ h+='<div class="rsec">整合</div><a class="ri" href="'+BCB_URL+'" target="_blank" rel="noopener" title="名片簿">'+ic('card',20)+'<span class="rl">名片簿 ↗</span></a>';
+ h+='<div class="ri" data-act="cardsync" title="從名片簿同步客戶">'+ic('sync',20)+'<span class="rl">從名片簿同步客戶</span></div>';
+ h+='<div class="ri" data-act="settings" title="設定">'+ic('gear',20)+'<span class="rl">設定</span></div>';
+ h+='<div class="rfoot">HOWTEH CRM V2<br>Oracle Redwood 介面</div>';
+ $('rail').innerHTML=h;
+ var cur=(VIEWS[R.view]||VIEWS.dashboard).tab,tb='';
+ TABS.forEach(function(t){tb+='<button class="'+(cur===t[0]?'on':'')+'" data-act="'+(t[0]==='more'?'more-sheet':'nav')+'" data-id="'+t[0]+'">'+ic(t[2])+'<span>'+t[1]+'</span></button>';});
+ $('tabbar').innerHTML=tb;
+}
+function openSheet(){
+ var h='<div class="sheet-back" data-act="mback"><div class="sheet" role="dialog" aria-label="更多功能"><div class="grab"></div><h4>更多功能</h4><div class="sheet-grid">';
+ SHEET_ITEMS.forEach(function(x){h+='<button class="sbtn" data-act="nav" data-id="'+x[0]+'"><span class="si">'+ic(x[2],20)+'</span>'+esc(x[1])+'</button>';});
+ h+='<a class="sbtn a" href="'+BCB_URL+'" target="_blank" rel="noopener"><span class="si">'+ic('card',20)+'</span>名片簿 ↗</a>';
+ h+='<button class="sbtn" data-act="settings"><span class="si">'+ic('gear',20)+'</span>設定</button></div></div></div>';
+ $('modalRoot').innerHTML=h;document.body.style.overflow='hidden';
+}
+var VIEW_FN=null;
+function render(){
+ var ae=document.activeElement,aid=ae&&ae.id,ss=null;
+ try{if(ae&&ae.selectionStart!=null)ss=ae.selectionStart;}catch(e){}
+ INV_C=null;
+ if(relinkAll()){lsSet(LS_KEY,JSON.stringify(S));scheduleSync();}
+ INV_C=null;
+ if(!VIEWS[R.view])R.view='dashboard';
+ renderRail();
+ VIEW_FN=VIEW_FN||{dashboard:vDashboard,customers:vCustomers,visits:vVisits,tracking:vTracking,requests:vRequests,orders:vOrders,shipments:vShipments,inventory:vInventory,pricing:vPricing,budget:vBudget,margin:vMargin};
+ $('main').innerHTML=sampleBanner()+VIEW_FN[R.view]();
+ if(aid&&$(aid)&&aid!=='gq'){var el=$(aid);el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss);}catch(e){}}
+}
+function table(cols,rows,o){
+ o=o||{};
+ if(!rows.length)return '<div class="empty">'+esc(o.empty||'目前沒有資料')+'</div>';
+ var act=o.type||o.extra;
+ var h='<div class="tbl-wrap"><table class="dt"><thead><tr>'+cols.map(function(c){return '<th class="'+(c.num?'num':'')+'">'+esc(c.l)+'</th>';}).join('')+(act?'<th></th>':'')+'</tr></thead><tbody>';
+ rows.forEach(function(r){
+  h+='<tr>'+cols.map(function(c,i){var v=c.v(r);return '<td data-label="'+esc(c.l)+'" class="'+(c.num?'num ':'')+(i===0?'c-title ':'')+(c.w?'wrap ':'')+'">'+(v==null?'':v)+'</td>';}).join('');
+  if(act){var ed=o.type?((!o.canEdit||o.canEdit(r))?actBtns(o.type,r.id):pill('自動產生','b')):'';h+='<td class="c-act">'+(o.extra?o.extra(r):'')+ed+'</td>';}
+  h+='</tr>';
+ });
+ return h+'</tbody></table></div>';
+}
+function dateFilter(k,ph){return '<input type="date" class="inp date" id="f_'+k.replace('.','_')+'" data-filter="'+k+'" value="'+esc(fval(k))+'" title="'+esc(ph)+'" aria-label="'+esc(ph)+'">';}
+function kpiStrip(arr){return '<div class="mini-kpis">'+arr.map(function(x){return '<span class="mk">'+esc(x[0])+'<b class="'+(x[2]||'')+'">'+x[1]+'</b></span>';}).join('')+'</div>';}
+
+/* ---------- 總覽儀表板（含預算／庫存／出貨） ---------- */
+function vDashboard(){
+ var cm=thisMonth(),fcM=0,fAll=0,aAll=0;
+ S.tracking.forEach(function(t){if(t.planMonth===cm)fcM+=num(t.forecast);if(t.actualShip!=null&&t.actualShip!==''){fAll+=num(t.forecast);aAll+=num(t.actualShip);}});
+ var rate=fAll>0?aAll/fAll:null,rev=0,gp=0,revM=0;
+ activeOrders().forEach(function(o){var c=orderCalc(o);rev+=c.rev;gp+=c.gp;if(o.month===cm)revM+=c.rev;});
+ var inv=invAll(),parts=Object.keys(inv).map(function(k){return inv[k];});
+ var invVal=parts.reduce(function(a,r){return a+Math.max(0,r.value);},0),lows=parts.filter(function(r){return r.status!=='充足';});
+ var pend=S.shipments.filter(function(s){return s.status==='待出貨';}),openO=S.orders.filter(isOpenOrder);
+ var bm=companyBudget(cm),bc=bm?budgetCalc(bm):null;
+ var h=ph('總覽儀表板','HOWTEH CRM · '+cm,'<button class="btn" data-act="sync">'+ic('sync')+'雲端同步</button><button class="btn acc" data-act="new-order-ocr">'+ic('camera')+'拍照建單</button><button class="btn pri" data-act="new" data-t="orders">'+ic('plus')+'新增訂單</button>');
+ h+='<div class="kpis">'+
+  kpi('本月營收',moneyShort(revM),bm?'本月預算 '+moneyShort(num(bm.revenue)):'尚未設定本月預算')+
+  kpi('本月預算達成率',bc?pct(bc.rr):'—',bc?budgetPill(bc.st)+' 毛利達成 '+pct(bc.gr):'<span class="xl" data-act="nav" data-id="budget">前往設定預算 →</span>',bc&&bc.st==='落後'?'a':(bc&&bc.st==='接近'?'y':''))+
+  kpi('平均毛利率',pct(rev>0?gp/rev:null),'累計營收 '+moneyShort(rev)+'・毛利 '+moneyShort(gp))+
+  kpi('實際出貨達成率',pct(rate),'已出貨 '+fmt(aAll)+' / Forecast '+fmt(fAll),rate!=null&&rate<0.9?'y':'')+
+  kpi('庫存總值',moneyShort(invVal),lows.length?'<span class="red">⚠ 低庫存／缺貨 '+lows.length+' 項</span>':'低庫存預警 0 項',lows.length?'a':'')+
+  kpi('待出貨',fmt(pend.length)+' 張','未交訂單 '+openO.length+' 筆',pend.length?'y':'')+
+  kpi('本月 Forecast',fmt(fcM),cm+' 預計接單')+
+  kpi('客戶總數',fmt(S.customers.length),'聯絡人 '+fmt(S.contacts.length)+' 位')+'</div>';
+ var td=today();
+ var fu=S.visits.filter(function(v){return v.followUp&&!v.done;}).sort(function(a,b){return a.followUp<b.followUp?-1:1;}).slice(0,6);
+ h+='<div class="grid2">';
+ h+='<div class="panel"><div class="panel-h"><h3>出貨待辦</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="shipments">出貨系統 →</button></div></div><div class="list">';
+ var sl=pend.map(function(s){return '<div class="li" data-act="edit" data-t="shipments" data-id="'+s.id+'"><div><div class="lt">'+esc(s.shipNo)+' '+pill('待出貨','y')+'</div><div class="ls">'+esc(custName(s.customerId))+' · '+esc(s.partNo)+' · '+fmt(num(s.qty))+' · '+esc(s.shipDate||'')+'</div></div><div class="lr"><button class="btn sm pri" data-act="ship-confirm" data-id="'+s.id+'">確認出貨</button></div></div>';});
+ openO.filter(function(o){return !pend.some(function(s){return s.orderId===o.id;});}).slice(0,6).forEach(function(o){var c=orderCalc(o);sl.push('<div class="li" data-act="edit" data-t="orders" data-id="'+o.id+'"><div><div class="lt">'+esc(o.orderNo)+' '+pill(o.status,ORDER_PILL[o.status])+'</div><div class="ls">'+esc(custName(o.customerId))+' · '+esc(o.partNo)+' · 未交 '+fmt(c.remain)+(o.dueDate?' · 交期 '+esc(o.dueDate):'')+'</div></div><div class="lr"><button class="btn sm" data-act="to-ship" data-id="'+o.id+'">轉出貨單</button></div></div>');});
+ h+=(sl.length?sl.join(''):'<div class="empty">目前沒有待出貨 👍</div>')+'</div></div>';
+ h+='<div class="panel"><div class="panel-h"><h3>快速操作</h3></div><div class="qa">'+
+  '<button class="a" data-act="new-order-ocr"><span class="qi">'+ic('camera')+'</span>拍照／上傳訂單</button>'+
+  '<button data-act="new" data-t="shipments"><span class="qi">'+ic('truck')+'</span>新增出貨單</button>'+
+  '<button data-act="new" data-t="inventoryTx"><span class="qi">'+ic('box')+'</span>進貨入庫</button>'+
+  '<button data-act="new" data-t="visits"><span class="qi">'+ic('visit')+'</span>新增拜訪紀錄</button>'+
+  '<button class="a" data-act="ocr"><span class="qi">'+ic('camera')+'</span>OCR 確認交期單</button>'+
+  '<button data-act="new" data-t="budgets"><span class="qi">'+ic('target')+'</span>新增預算</button>'+
+  '<button class="a" data-act="cardsync"><span class="qi">'+ic('card')+'</span>從名片簿同步</button>'+
+  '<button data-act="new" data-t="customers"><span class="qi">'+ic('users')+'</span>新增客戶</button></div></div>';
+ h+='</div><div class="grid2 mt">';
+ var bl=S.budgets.filter(function(b){return inPeriod(cm,b);});
+ h+='<div class="panel"><div class="panel-h"><h3>本期預算達成</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="budget">預算系統 →</button></div></div><div class="list">'+(bl.length?bl.map(function(b){var c=budgetCalc(b);return '<div class="li" data-act="edit" data-t="budgets" data-id="'+b.id+'"><div style="flex:1;min-width:0"><div class="lt">'+esc(b.dim)+'・'+(b.dim==='全公司'?'全公司':esc(b.dim==='指定客戶'?custName(b.target):b.target))+' <span class="ls">'+esc(b.periodType+' '+b.period)+'</span></div><div class="ls">實際 '+moneyShort(c.rev)+' / 預算 '+moneyShort(num(b.revenue))+'</div>'+prog(c.rr)+'</div><div class="lr">'+budgetPill(c.st)+'</div></div>';}).join(''):'<div class="empty">本期尚無預算</div>')+'</div></div>';
+ h+='<div class="panel"><div class="panel-h"><h3>庫存預警</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="inventory">進銷存 →</button></div></div><div class="list">'+(lows.length?lows.slice(0,8).map(function(r){return '<div class="li" data-act="goto-part" data-id="'+esc(r.partNo)+'"><div><div class="lt">'+esc(r.partNo)+'</div><div class="ls">可用 '+fmt(r.onHand)+' / 安全庫存 '+fmt(r.safety)+(r.openDemand?' · 未交需求 '+fmt(r.openDemand):'')+'</div></div><div class="lr">'+pill(r.status,INV_PILL[r.status])+'</div></div>';}).join(''):'<div class="empty">庫存皆充足 👍</div>')+'</div></div>';
+ h+='</div><div class="grid2 mt">';
+ h+='<div class="panel"><div class="panel-h"><h3>待追蹤提醒</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="visits">拜訪紀錄 →</button></div></div><div class="list">'+(fu.length?fu.map(function(v){var d=daysBetween(td,v.followUp);var p=d<0?pill('逾期 '+(-d)+' 天','r'):(d===0?pill('今天','y'):pill(d+' 天後','t'));return '<div class="li" data-act="open-cust" data-id="'+v.customerId+'" data-tab="visits"><div><div class="lt">'+esc(custName(v.customerId))+'</div><div class="ls">'+esc(v.nextStep||v.summary||'')+'</div></div><div class="lr">'+p+'<div class="ls">'+esc(v.followUp)+'</div></div></div>';}).join(''):'<div class="empty">目前沒有待追蹤事項 👍</div>')+'</div></div>';
+ var pr=S.requests.filter(function(r){return r.status==='待確認'||r.status==='需催原廠';});
+ h+='<div class="panel"><div class="panel-h"><h3>客戶 Request & Check 待處理</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="requests">全部 →</button></div></div><div class="list">'+(pr.length?pr.map(function(r){var c=reqCalc(r);return '<div class="li" data-act="edit" data-t="requests" data-id="'+r.id+'"><div><div class="lt">'+esc(custName(r.customerId))+'</div><div class="ls">'+esc(r.partNo)+' · 需求 '+fmt(num(r.qty))+' · 希望 '+esc(r.wantDate||'—')+'</div></div><div class="lr">'+pill(r.status,REQ_PILL[r.status])+'<div class="ls '+(c.gap<0?'red':'green')+'">'+(c.gap<0?'缺口 ':'餘裕 ')+fmt(Math.abs(c.gap))+'</div></div></div>';}).join(''):'<div class="empty">沒有待處理的 Request</div>')+'</div></div>';
+ h+='</div>';
+ return h;
+}
+
+/* ---------- 客戶拜訪紀錄（與客戶明細共用 visits） ---------- */
+function vVisits(){
+ var q=fval('vis.q'),cu=fval('vis.c'),st=fval('vis.st'),fr=fval('vis.from'),to=fval('vis.to'),cm=thisMonth();
+ var all=S.visits;
+ var rows=all.filter(function(v){if(cu&&v.customerId!==cu)return false;if(st&&visitStatus(v)!==st)return false;if(fr&&(v.date||'')<fr)return false;if(to&&(v.date||'')>to)return false;return match(q,[custName(v.customerId),contactName(v.contactId),v.topic,v.summary,v.nextStep]);}).sort(function(a,b){return (b.date||'')<(a.date||'')?-1:1;});
+ var pendN=all.filter(function(v){var s=visitStatus(v);return s==='待追蹤'||s==='逾期';}).length,odN=all.filter(function(v){return visitStatus(v)==='逾期';}).length;
+ var h=ph('客戶拜訪紀錄','跨客戶拜訪紀錄（與客戶明細「拜訪報告」同步）','<button class="btn" data-act="csv-visits">'+ic('download')+'匯出 CSV</button><button class="btn pri" data-act="new" data-t="visits">'+ic('plus')+'新增拜訪紀錄</button>');
+ h+='<div class="kpis">'+kpi('總拜訪次數',fmt(all.length),'涵蓋 '+all.map(function(v){return v.customerId;}).filter(function(x,i,a){return a.indexOf(x)===i;}).length+' 家客戶')+kpi('本月拜訪數',fmt(all.filter(function(v){return (v.date||'').slice(0,7)===cm;}).length),cm)+kpi('待追蹤案件',fmt(pendN),'含逾期',pendN?'y':'')+kpi('已逾期追蹤',fmt(odN),odN?'<span class="red">請盡快追蹤</span>':'無逾期',odN?'a':'')+'</div>';
+ h+='<div class="panel tblp"><div class="toolbar">'+finput('vis.q','搜尋客戶／對象／重點…')+fselect('vis.c','全部客戶',custOpts())+fselect('vis.st','全部狀態',VIS_STATUS)+dateFilter('vis.from','起始日期')+dateFilter('vis.to','結束日期')+'</div>'+table([
+  {l:'拜訪日期',v:function(v){return '<b>'+esc(v.date||'—')+'</b>';}},
+  {l:'客戶',v:function(v){return lc(v.customerId);}},
+  {l:'拜訪對象',v:function(v){var k=byId('contacts',v.contactId);return k?esc(k.name)+(k.title?' <span class="muted">'+esc(k.title)+'</span>':''):'—';}},
+  {l:'議題',v:function(v){return pill(v.topic||'拜訪','t');}},
+  {l:'拜訪重點',w:1,v:function(v){return esc(v.summary||'');}},
+  {l:'下一步待辦',w:1,v:function(v){return esc(v.nextStep||'');}},
+  {l:'下次追蹤',v:function(v){return esc(v.followUp||'—');}},
+  {l:'狀態',v:function(v){var s=visitStatus(v);return pill(s,VIS_PILL[s]);}}
+ ],rows,{type:'visits',empty:'沒有符合條件的拜訪紀錄',extra:function(v){return v.done?'<button class="btn sm ghost" data-act="visit-done" data-id="'+v.id+'">↺ 改回待追蹤</button>':'<button class="btn sm pri" data-act="visit-done" data-id="'+v.id+'">✓ 標記已完成</button>';}})+'</div>';
+ return h;
+}
+
+/* ---------- 產銷追蹤 / Request 表格（加上連結） ---------- */
+function trackTable(rows){
+ return table([
+  {l:'End User',v:function(t){return lc(t.endUserId);}},
+  {l:'品番',v:function(t){var p=priceOf(t.partNo);return lp(t.partNo)+(p?'<span class="sub">'+esc(p.brand||'')+' '+esc(p.spec||'')+'</span>':'');}},
+  {l:'Forecast',num:1,v:function(t){return fmt(num(t.forecast));}},
+  {l:'已接單量',num:1,v:function(t){return t.linked?fmt(num(t.orderedQty))+' <span class="pill b" title="已連動訂單">🔗</span>':'—';}},
+  {l:'預計接單',v:function(t){return esc(t.planMonth||'—');}},
+  {l:'原廠交期',v:function(t){return esc(t.factoryDate||'—');}},
+  {l:'運輸方式',v:function(t){return t.transport?esc(TRANSPORT_LABEL[t.transport]||t.transport)+' <span class="muted">+'+trackCalc(t).days+'天</span>':'—';}},
+  {l:'預計出貨',v:function(t){var c=trackCalc(t);return '<b>'+esc(c.est||'—')+'</b>'+(t.estShipManual?' <span class="muted" title="手動微調">✎</span>':'');}},
+  {l:'實際接單',v:function(t){return esc(t.actualMonth||'—');}},
+  {l:'實際出貨',num:1,v:function(t){return t.actualShip==null||t.actualShip===''?'—':fmt(num(t.actualShip));}},
+  {l:'目前庫存',num:1,v:function(t){return stockBadge(t.partNo);}},
+  {l:'達成率',v:function(t){var c=trackCalc(t);return pill(c.label,c.cls);}},
+  {l:'差異數',num:1,v:function(t){var c=trackCalc(t);return c.diff==null?'—':'<span class="'+(c.diff<0?'red':'green')+'">'+(c.diff>0?'+':'')+fmt(c.diff)+'</span>';}},
+  {l:'OCR',v:function(t){return t.ocr&&t.ocr.confirmed?'<span title="'+esc((t.ocr.at||'')+' '+(t.ocr.note||''))+'">'+pill('OCR 已確認 ✓','g')+'</span>':'<span class="muted">—</span>';}}
+ ],rows,{type:'tracking',empty:'尚無產銷追蹤資料'});
+}
+function reqTable(rows){
+ return table([
+  {l:'客戶',v:function(r){return lc(r.customerId);}},
+  {l:'品番',v:function(r){return lp(r.partNo);}},
+  {l:'需求數量',num:1,v:function(r){return fmt(num(r.qty));}},
+  {l:'希望交期',v:function(r){return esc(r.wantDate||'—');}},
+  {l:'目前可用庫存',num:1,v:function(r){return fmt(reqCalc(r).stock);}},
+  {l:'缺口/餘裕',num:1,v:function(r){var c=reqCalc(r);return c.gap<0?pill('缺口 '+fmt(-c.gap),'r'):pill('餘裕 '+fmt(c.gap),'g');}},
+  {l:'最近預計出貨',v:function(r){return esc(reqCalc(r).next||'—');}},
+  {l:'狀態',v:function(r){return pill(r.status||'待確認',REQ_PILL[r.status||'待確認']);}},
+  {l:'備註',w:1,v:function(r){return esc(r.note||'');}}
+ ],rows,{type:'requests',empty:'尚無客戶 Request'});
+}
+
+/* ---------- 訂單管理 ---------- */
+var ORDER_SEG=[['orders','訂單管理'],['shipments','出貨系統'],['margin','毛利分析']];
+function orderTable(rows){
+ return table([
+  {l:'訂單編號',v:function(o){return lo(o)+(o.orderPhoto?' <button class="ph-btn" data-act="photo" data-id="'+o.id+'" title="查看訂單原單">📷 原單</button>':'');}},
+  {l:'客戶 PO',v:function(o){return esc(o.poNo||'—');}},
+  {l:'客戶',v:function(o){return lc(o.customerId);}},
+  {l:'End User',v:function(o){return lc(o.endUserId||o.customerId);}},
+  {l:'品番',v:function(o){return lp(o.partNo)+' '+stockBadge(o.partNo,orderCalc(o).remain);}},
+  {l:'接單月份',v:function(o){return esc(o.month||'—');}},
+  {l:'訂購數量',num:1,v:function(o){return fmt(orderCalc(o).qty);}},
+  {l:'已出貨量',num:1,v:function(o){return fmt(num(o.shippedQty));}},
+  {l:'未交餘量',num:1,v:function(o){var c=orderCalc(o);return c.remain>0?'<b class="'+(o.dueDate&&o.dueDate<today()&&o.status!=='已結案'&&o.status!=='取消'?'red':'')+'">'+fmt(c.remain)+'</b>':'0';}},
+  {l:'要求交期',v:function(o){return esc(o.dueDate||'—');}},
+  {l:'訂單狀態',v:function(o){return pill(o.status||'待確認',ORDER_PILL[o.status||'待確認']);}},
+  {l:'成交單價',num:1,v:function(o){return fmtP(num(o.unitPrice));}},
+  {l:'單位成本',num:1,v:function(o){return fmtP(r4(orderCalc(o).unitCost));}},
+  {l:'營收',num:1,v:function(o){return money(orderCalc(o).rev);}},
+  {l:'毛利額',num:1,v:function(o){var c=orderCalc(o);return '<b class="'+(c.gp<0?'red':'')+'">'+money(c.gp)+'</b>';}},
+  {l:'毛利率',v:function(o){var g=orderCalc(o).gm;return pill(pct(g),g==null?'':(g>=0.25?'g':(g>=0.15?'y':'r')));}}
+ ],rows,{type:'orders',empty:'尚無訂單',extra:function(o){return isOpenOrder(o)?'<button class="btn sm pri" data-act="to-ship" data-id="'+o.id+'">'+ic('truck',14)+' 轉出貨單</button>':'';}});
+}
+function vOrders(){
+ var q=fval('ord.q'),m=fval('ord.m'),st=fval('ord.st');
+ var months=[];S.orders.forEach(function(o){if(o.month&&months.indexOf(o.month)<0)months.push(o.month);});months.sort().reverse();
+ var rows=S.orders.filter(function(o){if(m&&o.month!==m)return false;if(st&&o.status!==st)return false;return match(q,[o.orderNo,o.poNo,o.partNo,custName(o.customerId),custName(o.endUserId)]);}).sort(function(a,b){return (b.month||'')<(a.month||'')?-1:((b.month||'')>(a.month||'')?1:String(b.orderNo).localeCompare(String(a.orderNo)));});
+ var rev=0,gp=0,rem=0,open=0;rows.forEach(function(o){if(o.status==='取消')return;var c=orderCalc(o);rev+=c.rev;gp+=c.gp;if(isOpenOrder(o)){open++;rem+=c.remain;}});
+ var h=ph('訂單管理','訂單 → 出貨 → 進銷存 → 產銷追蹤 → 預算／毛利 全連動','<button class="btn acc" data-act="new-order-ocr">'+ic('camera')+'📷 拍照／上傳訂單 OCR 自動建單</button><button class="btn" data-act="csv-orders">'+ic('download')+'匯出 Excel (CSV)</button><button class="btn pri" data-act="new" data-t="orders">'+ic('plus')+'新增訂單</button>');
+ h+=seg(ORDER_SEG,'orders');
+ h+=kpiStrip([['訂單數',rows.length],['未結訂單',open,open?'':''],['未交餘量',fmt(rem)],['營收',moneyShort(rev)],['毛利額',moneyShort(gp)],['毛利率',pct(rev>0?gp/rev:null)]]);
+ h+='<div class="panel tblp"><div class="toolbar">'+finput('ord.q','搜尋訂單／PO／客戶／品番…')+fselect('ord.m','全部月份',months)+fselect('ord.st','全部狀態',ORDER_STATUS)+'</div>'+orderTable(rows)+'</div><div class="hint mt">金額單位 NT$；營收＝訂購數量 × 成交單價，單位成本由成本賣價表自動帶入。出貨單「確認出貨」後自動更新已出貨量、訂單狀態、進銷存扣庫與產銷追蹤實際出貨。</div>';
+ return h;
+}
+
+/* ---------- 出貨系統 ---------- */
+function vShipments(){
+ var q=fval('shp.q'),st=fval('shp.st'),cm=thisMonth();
+ var rows=S.shipments.filter(function(s){if(st&&s.status!==st)return false;var o=byId('orders',s.orderId);return match(q,[s.shipNo,s.partNo,s.trackingNo,custName(s.customerId),o&&o.orderNo,o&&o.poNo]);}).sort(function(a,b){return (b.shipDate||'')<(a.shipDate||'')?-1:1;});
+ var cnt={};SHIP_STATUS.forEach(function(x){cnt[x]=S.shipments.filter(function(s){return s.status===x;}).length;});
+ var mq=S.shipments.filter(function(s){return shipConfirmed(s)&&(s.shipDate||'').slice(0,7)===cm;}).reduce(function(a,s){return a+num(s.qty);},0);
+ var h=ph('出貨系統','出貨單 → 自動扣庫存（銷貨出庫）＋ 更新訂單已出貨量 ＋ 產銷追蹤實際出貨','<button class="btn" data-act="csv-shipments">'+ic('download')+'匯出 CSV</button><button class="btn pri" data-act="new" data-t="shipments">'+ic('plus')+'新增出貨單</button>');
+ h+=seg(ORDER_SEG,'shipments');
+ h+=kpiStrip([['待出貨',cnt['待出貨'],cnt['待出貨']?'red':''],['運送中',cnt['運送中']],['已簽收',cnt['已簽收']],['本月出貨量',fmt(mq)]]);
+ h+='<div class="panel tblp"><div class="toolbar">'+finput('shp.q','搜尋出貨單／訂單／提單號…')+fselect('shp.st','全部狀態',SHIP_STATUS)+'</div>'+table([
+  {l:'出貨單號',v:function(s){return '<b>'+esc(s.shipNo)+'</b>';}},
+  {l:'關聯訂單',v:function(s){return lo(byId('orders',s.orderId));}},
+  {l:'客戶',v:function(s){return lc(s.customerId);}},
+  {l:'品番',v:function(s){return lp(s.partNo);}},
+  {l:'出貨數量',num:1,v:function(s){return fmt(num(s.qty));}},
+  {l:'出貨日期',v:function(s){return esc(s.shipDate||'—');}},
+  {l:'運輸方式',v:function(s){return esc(TRANSPORT_LABEL[s.transport]||s.transport||'—');}},
+  {l:'物流/提單單號',v:function(s){return esc(s.trackingNo||'—');}},
+  {l:'預計到貨',v:function(s){return '<b>'+esc(s.eta||'—')+'</b>';}},
+  {l:'實際簽收',v:function(s){return esc(s.signedDate||'—');}},
+  {l:'狀態',v:function(s){return pill(s.status,SHIP_PILL[s.status])+(shipConfirmed(s)?' <span class="pill t" title="已寫入進銷存">已扣庫</span>':'');}}
+ ],rows,{type:'shipments',empty:'尚無出貨單',extra:function(s){return s.status==='待出貨'?'<button class="btn sm pri" data-act="ship-confirm" data-id="'+s.id+'">✓ 確認出貨</button>':(s.status==='運送中'?'<button class="btn sm" data-act="ship-sign" data-id="'+s.id+'">已簽收</button>':'');}})+'</div>';
+ h+='<div class="hint mt">預計到貨日＝出貨日期＋運輸天數（海運船期 +21、陸運 +7、空運 +4），可手動微調。狀態為「運送中／已簽收」即視為已出貨。</div>';
+ return h;
+}
+
+/* ---------- 進銷存系統 ---------- */
+function vInventory(){
+ var inv=invAll(),list=Object.keys(inv).map(function(k){return inv[k];}).sort(function(a,b){return a.partNo.localeCompare(b.partNo);});
+ var tab=R.invTab==='tx'?'tx':'stock';
+ var val=list.reduce(function(a,r){return a+Math.max(0,r.value);},0),low=list.filter(function(r){return r.status==='低庫存預警';}).length,out=list.filter(function(r){return r.status==='缺貨';}).length;
+ var h=ph('進銷存系統','即時庫存（依品番）＋ 進出貨流水帳','<button class="btn" data-act="'+(tab==='tx'?'csv-tx':'csv-inventory')+'">'+ic('download')+'匯出 CSV</button><button class="btn pri" data-act="new" data-t="inventoryTx">'+ic('plus')+'新增入庫／出庫／調整</button>');
+ h+='<div class="seg"><button class="'+(tab==='stock'?'on':'')+'" data-act="inv-tab" data-id="stock">即時庫存總覽</button><button class="'+(tab==='tx'?'on':'')+'" data-act="inv-tab" data-id="tx">進出貨流水帳</button></div>';
+ h+=kpiStrip([['品番數',list.length],['庫存總值',moneyShort(val)],['低庫存預警',low,low?'red':''],['缺貨',out,out?'red':''],['流水帳筆數',S.inventoryTx.length]]);
+ if(tab==='stock'){
+  var q=fval('inv.q'),st=fval('inv.st');
+  var rows=list.filter(function(r){if(st&&r.status!==st)return false;return match(q,[r.partNo,r.p&&r.p.brand,r.p&&r.p.spec]);}).map(function(r){r.id=r.partNo;return r;});
+  h+='<div class="panel tblp"><div class="toolbar">'+finput('inv.q','搜尋品番／品牌…')+fselect('inv.st','全部狀態',['充足','低庫存預警','缺貨'])+'</div>'+table([
+   {l:'品番',v:function(r){return '<b>'+esc(r.partNo)+'</b>';}},
+   {l:'品牌/品名',v:function(r){return r.p?esc((r.p.brand||'')+' '+(r.p.spec||'')):'<span class="muted">未建成本賣價</span>';}},
+   {l:'累計進貨',num:1,v:function(r){return fmt(r.inQty);}},
+   {l:'累計銷貨',num:1,v:function(r){return fmt(r.outQty);}},
+   {l:'庫存調整',num:1,v:function(r){return r.adj?fmt(r.adj):'—';}},
+   {l:'目前可用庫存',num:1,v:function(r){return '<b>'+fmt(r.onHand)+'</b>'+(r.fromTracking?'<span class="sub">取自產銷備庫存</span>':'');}},
+   {l:'未交訂單需求',num:1,v:function(r){return r.openDemand?fmt(r.openDemand):'—';}},
+   {l:'安全庫存',num:1,v:function(r){return '<input class="safety" inputmode="numeric" data-safety="'+esc(r.partNo)+'" value="'+(r.safety||'')+'" placeholder="0" aria-label="安全庫存">';}},
+   {l:'庫存總值',num:1,v:function(r){return money(r.value);}},
+   {l:'狀態',v:function(r){return pill(r.status,INV_PILL[r.status]);}}
+  ],rows,{empty:'尚無品番',extra:function(r){return '<button class="btn sm" data-act="inv-in" data-id="'+esc(r.partNo)+'">＋入庫</button><button class="btn sm ghost" data-act="part-pricing" data-id="'+esc(r.partNo)+'">成本賣價</button>';}})+'</div>';
+  h+='<div class="hint mt">目前可用庫存＝進貨入庫 − 銷貨出庫 ± 庫存調整（尚無流水帳的品番暫以產銷追蹤表「備庫存」計）。庫存總值以成本賣價表的台幣成本計。安全庫存可直接修改。</div>';
+ } else {
+  var q2=fval('tx.q'),ty=fval('tx.ty');
+  var rows2=S.inventoryTx.filter(function(x){if(ty&&x.type!==ty)return false;return match(q2,[x.partNo,x.docNo,x.party,x.note]);}).sort(function(a,b){return (b.date||'')<(a.date||'')?-1:((b.date||'')>(a.date||'')?1:0);});
+  h+='<div class="panel tblp"><div class="toolbar">'+finput('tx.q','搜尋品番／單號／對象…')+fselect('tx.ty','全部類型',TX_TYPES)+'</div>'+table([
+   {l:'日期',v:function(x){return '<b>'+esc(x.date||'—')+'</b>';}},
+   {l:'單號',v:function(x){return esc(x.docNo||'—');}},
+   {l:'類型',v:function(x){return pill(x.type,TX_PILL[x.type]);}},
+   {l:'品番',v:function(x){return lp(x.partNo);}},
+   {l:'數量 (+/-)',num:1,v:function(x){var q=num(x.qty);return '<span class="'+(q>=0?'qty-in':'qty-out')+'">'+(q>0?'+':'')+fmt(q)+'</span>';}},
+   {l:'單價',num:1,v:function(x){return x.unitPrice==null||x.unitPrice===''?'—':fmtP(num(x.unitPrice));}},
+   {l:'關聯客戶/原廠',v:function(x){return esc(x.party||'—');}},
+   {l:'備註',w:1,v:function(x){var s=x.shipmentId?byId('shipments',x.shipmentId):null;return esc(x.note||'')+(s?' <span class="xl" data-act="edit" data-t="shipments" data-id="'+s.id+'">'+esc(s.shipNo)+'</span>':'');}}
+  ],rows2,{type:'inventoryTx',empty:'尚無進出貨紀錄',canEdit:function(x){return !x.shipmentId;}})+'</div>';
+ }
+ return h;
+}
+
+/* ---------- 預算系統 ---------- */
+function vBudget(){
+ var dim=fval('bud.d'),pt=fval('bud.p'),q=fval('bud.q');
+ var rows=S.budgets.filter(function(b){if(dim&&b.dim!==dim)return false;if(pt&&b.periodType!==pt)return false;return match(q,[b.period,b.target,custName(b.target),b.note]);}).sort(function(a,b){return String(b.period).localeCompare(String(a.period));});
+ var br=0,ar=0,bg=0,ag=0;rows.forEach(function(b){var c=budgetCalc(b);br+=num(b.revenue);ar+=c.rev;bg+=num(b.gp);ag+=c.gp;});
+ var cb=companyBudget(thisMonth()),cc=cb?budgetCalc(cb):null;
+ var h=ph('預算系統','預算 vs. 實際（自動彙總訂單營收與毛利）','<button class="btn" data-act="csv-budget">'+ic('download')+'匯出 CSV</button><button class="btn pri" data-act="new" data-t="budgets">'+ic('plus')+'新增預算</button>');
+ h+='<div class="kpis">'+kpi('本月全公司達成率',cc?pct(cc.rr):'—',cc?budgetPill(cc.st)+' 實際 '+moneyShort(cc.rev)+' / '+moneyShort(num(cb.revenue)):'尚未設定本月預算',cc&&cc.st==='落後'?'a':'')+kpi('預算營收（篩選）',moneyShort(br),'實際 '+moneyShort(ar))+kpi('營收達成率',pct(br>0?ar/br:null),'差異 '+moneyShort(ar-br),br>0&&ar/br<0.8?'a':'')+kpi('預算毛利（篩選）',moneyShort(bg),'實際 '+moneyShort(ag))+kpi('毛利達成率',pct(bg>0?ag/bg:null),'差異 '+moneyShort(ag-bg))+'</div>';
+ h+='<div class="panel tblp"><div class="toolbar">'+finput('bud.q','搜尋期間／對象…')+fselect('bud.d','全部維度',BUDGET_DIMS)+fselect('bud.p','全部期間類型',PERIOD_TYPES)+'</div>'+table([
+  {l:'期間',v:function(b){return '<b>'+esc(b.period)+'</b> <span class="muted">'+esc(b.periodType||'月')+'</span>';}},
+  {l:'維度',v:function(b){return pill(b.dim,b.dim==='全公司'?'o':(b.dim==='指定客戶'?'t':'b'));}},
+  {l:'目標對象',v:function(b){return budgetTarget(b);}},
+  {l:'預算營收',num:1,v:function(b){return money(num(b.revenue));}},
+  {l:'實際營收',num:1,v:function(b){return money(budgetCalc(b).rev);}},
+  {l:'營收達成率',v:function(b){return prog(budgetCalc(b).rr);}},
+  {l:'預算毛利',num:1,v:function(b){return money(num(b.gp));}},
+  {l:'實際毛利',num:1,v:function(b){return money(budgetCalc(b).gp);}},
+  {l:'毛利達成率',v:function(b){return prog(budgetCalc(b).gr);}},
+  {l:'營收差異額',num:1,v:function(b){var d=budgetCalc(b).diff;return '<span class="'+(d<0?'red':'green')+'">'+(d>0?'+':'')+money(d)+'</span>';}},
+  {l:'狀態',v:function(b){return budgetPill(budgetCalc(b).st);}},
+  {l:'備註',w:1,v:function(b){return esc(b.note||'');}}
+ ],rows,{type:'budgets',empty:'尚無預算，按「新增預算」開始規劃'})+'</div><div class="hint mt">實際營收／毛利即時彙總自訂單管理（排除取消訂單）：全公司＝期間內全部訂單；指定客戶＝該客戶訂單；產品線＝成本賣價表「原廠品牌」相符的品番。達標 ≥100%、接近 ≥80%、落後 &lt;80%。</div>';
+ return h;
+}
+
+/* ---------- 毛利分析 ---------- */
+function marginGroups(by){
+ var g={};
+ activeOrders().forEach(function(o){
+  var k=by==='cust'?(custName(o.customerId)||'（未指定）'):(by==='month'?(o.month||'（未指定）'):(o.partNo||'（未指定）'));
+  var c=orderCalc(o);if(!g[k])g[k]={k:k,rev:0,cost:0,gp:0,qty:0,n:0};
+  g[k].rev+=c.rev;g[k].cost+=c.cost;g[k].gp+=c.gp;g[k].qty+=c.qty;g[k].n++;
+ });
+ var a=Object.keys(g).map(function(k){var x=g[k];x.gm=x.rev>0?x.gp/x.rev:null;return x;});
+ if(by==='month')a.sort(function(x,y){return x.k<y.k?-1:1;});else a.sort(function(x,y){return y.rev-x.rev;});
+ return a;
+}
+function vMargin(){
+ var by=R.marginBy,a=marginGroups(by);
+ var h=ph('毛利分析','訂單 → 毛利分析儀表板（即時連動訂單與成本賣價）','<button class="btn" data-act="csv-margin">'+ic('download')+'匯出 Excel (CSV)</button>');
+ h+=seg(ORDER_SEG,'margin');
+ var rev=0,gp=0,cost=0;a.forEach(function(x){rev+=x.rev;gp+=x.gp;cost+=x.cost;});
+ h+='<div class="kpis">'+kpi('總營收',moneyShort(rev),money(rev))+kpi('總成本',moneyShort(cost),money(cost))+kpi('毛利額',moneyShort(gp),money(gp),'a')+kpi('平均毛利率',pct(rev>0?gp/rev:null),'共 '+activeOrders().length+' 筆訂單')+'</div>';
+ var mx=a.reduce(function(m,x){return Math.max(m,x.rev);},0)||1;
+ h+='<div class="panel"><div class="panel-h"><h3>彙總圖表</h3><div class="acts"><div class="seg" style="margin:0">'+[['part','依品番'],['cust','依客戶'],['month','依月份']].map(function(i){return '<button class="'+(by===i[0]?'on':'')+'" data-act="margin-by" data-id="'+i[0]+'">'+i[1]+'</button>';}).join('')+'</div></div></div><div class="panel-b">';
+ h+='<div class="chart-legend"><span><i style="background:#B8DCD8"></i>營收</span><span><i style="background:var(--accent)"></i>毛利額</span></div>';
+ h+=a.length?'<div class="bars">'+a.map(function(x){return '<div class="bar-row"><div class="bar-l" title="'+esc(x.k)+'">'+esc(x.k)+'</div><div class="bar-track"><div class="bar" style="width:'+(x.rev/mx*100).toFixed(1)+'%"></div><div class="bar gp" style="width:'+(Math.max(0,x.gp)/mx*100).toFixed(1)+'%"></div></div><div class="bar-v">'+moneyShort(x.rev)+'<br><span class="muted">毛利 '+pct(x.gm)+'</span></div></div>';}).join('')+'</div>':'<div class="empty">尚無訂單資料</div>';
+ h+='</div></div><div class="panel tblp mt">'+table([
+  {l:by==='cust'?'客戶':(by==='month'?'月份':'品番'),v:function(x){return '<b>'+esc(x.k)+'</b>';}},
+  {l:'訂單數',num:1,v:function(x){return fmt(x.n);}},{l:'訂購量',num:1,v:function(x){return fmt(x.qty);}},
+  {l:'營收',num:1,v:function(x){return money(x.rev);}},{l:'成本',num:1,v:function(x){return money(x.cost);}},
+  {l:'毛利額',num:1,v:function(x){return '<b>'+money(x.gp)+'</b>';}},
+  {l:'毛利率',v:function(x){return pill(pct(x.gm),x.gm==null?'':(x.gm>=0.25?'g':(x.gm>=0.15?'y':'r')));}}
+ ],a.map(function(x,i){x.id='g'+i;return x;}),{empty:'尚無資料'})+'</div>';
+ return h;
+}
+
+/* ---------- 表單：訂單（拍照 OCR）／出貨／進銷存／預算 ---------- */
+function orderOpts(curId){return S.orders.filter(function(o){return o.status!=='取消'&&(isOpenOrder(o)||o.id===curId);}).map(function(o){return [o.id,o.orderNo+' · '+custName(o.customerId)+' · '+o.partNo+' · 未交 '+fmt(orderCalc(o).remain)];});}
+function brandOpts(){var a=[];S.pricing.forEach(function(p){var b=String(p.brand||'').trim();if(b&&a.indexOf(b)<0)a.push(b);});return a.sort();}
+FORMS.orders={t:'訂單',fields:[
+ {k:'orderPhoto',l:'訂單原單照片',type:'photo',full:1},
+ {k:'orderNo',l:'訂單編號',req:1,def:function(){return nextNo('SO',S.orders,'orderNo');}},
+ {k:'poNo',l:'客戶 PO 號'},
+ {k:'customerId',l:'客戶',type:'select',req:1,opts:function(v){var o=[['','（請選擇）']];if(v._newCust)o.push(['__new__','＋ 新增客戶：'+v._newCust]);return o.concat(custOpts());}},
+ {k:'endUserId',l:'End User',type:'select',opts:function(v){var o=[['','（同客戶）']];if(v._newEU)o.push(['__newEU__','＋ 新增 End User：'+v._newEU]);return o.concat(custOpts());}},
+ {k:'partNo',l:'品番',list:'partList',req:1},
+ {k:'status',l:'訂單狀態',type:'select',opts:ORDER_STATUS,def:'待確認'},
+ {k:'orderQty',l:'訂購數量',type:'number',req:1},
+ {k:'month',l:'接單月份',type:'month',def:thisMonth},
+ {k:'dueDate',l:'要求交期',type:'date'},
+ {k:'unitPrice',l:'成交單價（NT$）',type:'number'},
+ {k:'unitCost',l:'單位成本（NT$，自動帶入）',type:'number'},
+ {k:'autoPricing',l:'自動同步新增品番至成本賣價表',type:'check',def:true,full:1},
+ {k:'autoTracking',l:'自動同步至產銷追蹤（End User × 品番）',type:'check',def:true,full:1},
+ {k:'note',l:'備註／單據摘要',type:'textarea',full:1}],calc:calcOrder};
+FORMS.shipments={t:'出貨單',fields:[
+ {k:'shipNo',l:'出貨單號',req:1,def:function(){return nextNo('SH',S.shipments,'shipNo');}},
+ {k:'status',l:'狀態',type:'select',opts:SHIP_STATUS,def:'待出貨'},
+ {k:'orderId',l:'關聯訂單編號',type:'select',full:1,opts:function(v){return [['','（不關聯訂單）']].concat(orderOpts(v.orderId));}},
+ {k:'customerId',l:'客戶',type:'select',req:1,opts:function(){return [['','（請選擇）']].concat(custOpts());}},
+ {k:'partNo',l:'品番',list:'partList',req:1},
+ {k:'qty',l:'出貨數量',type:'number',req:1},
+ {k:'shipDate',l:'出貨日期',type:'date',def:today,req:1},
+ {k:'transport',l:'運輸方式',type:'select',opts:[['船期','海運船期'],['陸運','陸運'],['空運','空運']],def:'空運'},
+ {k:'trackingNo',l:'物流／提單單號'},
+ {k:'eta',l:'預計到貨日（自動推算）',type:'date'},
+ {k:'etaManual',l:'手動微調預計到貨日',type:'check'},
+ {k:'signedDate',l:'實際簽收日',type:'date'},
+ {k:'note',l:'備註',type:'textarea',full:1}],calc:calcShipment};
+FORMS.inventoryTx={t:'進出貨紀錄',fields:[
+ {k:'type',l:'類型',type:'select',opts:TX_TYPES,def:'進貨入庫'},
+ {k:'date',l:'日期',type:'date',def:today,req:1},
+ {k:'docNo',l:'單號',def:function(){return nextNo('IV',S.inventoryTx,'docNo');}},
+ {k:'partNo',l:'品番',list:'partList',req:1},
+ {k:'qtyAbs',l:'數量（庫存調整可輸入負數）',type:'number',req:1},
+ {k:'unitPrice',l:'單價（NT$）',type:'number'},
+ {k:'party',l:'關聯客戶／原廠',list:'partyList'},
+ {k:'note',l:'備註',type:'textarea',full:1}],calc:calcTx};
+FORMS.budgets={t:'預算',fields:[
+ {k:'periodType',l:'期間類型',type:'select',opts:PERIOD_TYPES,def:'月'},
+ {k:'period',l:'期間（月 YYYY-MM／季 YYYY-Q1／年 YYYY）',req:1,def:thisMonth},
+ {k:'dim',l:'維度',type:'select',opts:BUDGET_DIMS,def:'全公司'},
+ {k:'target',l:'目標對象',type:'select',dep:'dim',opts:function(v){if(v.dim==='指定客戶')return [['','（請選擇客戶）']].concat(custOpts());if(v.dim==='產品線')return [['','（請選擇原廠品牌）']].concat(brandOpts().map(function(b){return [b,b];}));return [['','全公司']];}},
+ {k:'revenue',l:'預算營收（TWD）',type:'number',req:1},
+ {k:'gp',l:'預算毛利（TWD）',type:'number'},
+ {k:'note',l:'備註',type:'textarea',full:1}],calc:calcBudget};
+FORMS.visits.t='拜訪紀錄';
+var FORM_MSG='';
+function fieldHtml(f,v){
+ var val=v[f.k];if(val==null)val='';
+ var id='fld_'+f.k;
+ if(f.type==='photo'){
+  return '<div class="f full" data-fk="'+f.k+'"><label>'+esc(f.l)+'（拍照或上傳，可 AI 自動填單）</label><div class="photo-box">'+(val?'<img class="photo-thumb" src="'+val+'" data-act="photo-view-form" alt="訂單原單">':'<div class="photo-empty">尚未附上原單照片（存為壓縮縮圖，方便日後一鍵查看）</div>')+
+   '<div class="photo-btns"><label class="btn acc">'+ic('camera')+'拍照<input type="file" id="ordCam" accept="image/*" capture="environment" hidden></label><label class="btn">'+ic('image')+'上傳圖片<input type="file" id="ordFile" accept="image/*" hidden></label>'+
+   '<button class="btn pri" data-act="order-ocr"'+(ORDER_IMG||val?'':' disabled')+'>✨ AI 辨識自動填單</button>'+(val?'<button class="btn danger" data-act="photo-remove">移除照片</button>':'')+'</div><div id="ordOcrMsg" class="hint">'+FORM_MSG+'</div></div></div>';
+ }
+ var lab='<label for="'+id+'">'+esc(f.l)+(f.req?' <span class="req">*</span>':'')+'</label>';
+ if(f.type==='check'){var on=val===''?f.def===true:!!val;return '<div class="f chk'+(f.full?' full':'')+'" data-fk="'+f.k+'"><input type="checkbox" id="'+id+'" name="'+f.k+'"'+(on?' checked':'')+'><label for="'+id+'">'+esc(f.l)+'</label></div>';}
+ var inner;
+ if(f.type==='select'){var o=typeof f.opts==='function'?f.opts(v):f.opts;inner='<select id="'+id+'" name="'+f.k+'">'+o.map(function(x){var ov=Array.isArray(x)?x[0]:x,ot=Array.isArray(x)?x[1]:x;return '<option value="'+esc(ov)+'"'+(String(val)===String(ov)?' selected':'')+'>'+esc(ot)+'</option>';}).join('')+'</select>';}
+ else if(f.type==='textarea')inner='<textarea id="'+id+'" name="'+f.k+'" placeholder="'+esc(f.ph||'')+'">'+esc(val)+'</textarea>';
+ else inner='<input id="'+id+'" name="'+f.k+'" type="'+(f.type==='number'?'text':(f.type||'text'))+'"'+(f.type==='number'?' inputmode="decimal"':'')+(f.list?' list="'+f.list+'"'+(f.list==='partList'?' autocapitalize="characters"':''):'')+' placeholder="'+esc(f.ph||'')+'" value="'+esc(val)+'" autocomplete="off">';
+ return '<div class="f'+(f.full?' full':'')+'" data-fk="'+f.k+'">'+lab+inner+'</div>';
+}
+function openForm(type,id,preset,vOverride,extra){
+ var F=FORMS[type],rec=id?byId(type,id):null,v;
+ if(vOverride)v=vOverride;
+ else{
+  v=rec?JSON.parse(JSON.stringify(rec)):{};
+  if(!rec){F.fields.forEach(function(f){if(f.def!=null&&f.def!==true)v[f.k]=typeof f.def==='function'?f.def():f.def;});Object.assign(v,preset||{});}
+  if(type==='inventoryTx'&&rec)v.qtyAbs=rec.type==='庫存調整'?num(rec.qty):Math.abs(num(rec.qty));
+  if(type==='orders'){ORDER_IMG=null;FORM_MSG='';}
+ }
+ FORM_CTX=Object.assign({type:type,id:id,v:v},extra||{});
+ var parts=partOpts().concat(Object.keys(invAll())).filter(function(x,i,a){return a.indexOf(x)===i;}).sort();
+ var h='<form id="fform" class="fg" onsubmit="return false">'+F.fields.map(function(f){return fieldHtml(f,v);}).join('')+(F.calc?'<div class="calc" id="fcalc"></div>':'')+'</form>'+
+  '<datalist id="partList">'+parts.map(function(p){return '<option value="'+esc(p)+'">';}).join('')+'</datalist>'+
+  '<datalist id="partyList">'+custOpts().map(function(c){return '<option value="'+esc(c[1])+'">';}).concat(brandOpts().map(function(b){return '<option value="'+esc(b)+'">';})).join('')+'</datalist>';
+ var title=(rec?'編輯':'新增')+F.t;
+ if(type==='inventoryTx'&&rec&&rec.shipmentId)title='出貨自動扣庫紀錄（唯讀）';
+ openModal(title,h,(rec?'<button class="btn danger" data-act="del" data-t="'+type+'" data-id="'+rec.id+'" style="margin-right:auto">'+ic('trash')+'刪除</button>':'')+'<button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="form-save">'+(type==='orders'?'儲存並連動':'儲存')+'</button>',type==='orders');
+ if(F.calc)F.calc(readForm(),null);
+}
+function calcOrder(v,ch){
+ var p=priceOf(v.partNo);
+ if(ch==='partNo'&&p){setField('unitCost',r4(num(p.cost)*num(p.rate||1)));if(v.unitPrice==null)setField('unitPrice',r4(num(p.price)*num(p.rate||1)));v=readForm();}
+ var c=orderCalc(v),inv=invAll()[pkey(v.partNo)],stock=inv?inv.onHand:0;
+ var cid=v.customerId,eu=v.endUserId&&v.endUserId.indexOf('__')!==0?v.endUserId:(v.endUserId?'':cid);
+ var trs=S.tracking.filter(function(t){return eu&&t.endUserId===eu&&pkey(t.partNo)===pkey(v.partNo);});
+ var h='<span>目前庫存：'+(v.partNo?'<b class="'+(stock<c.remain?'red':'green')+'">'+fmt(stock)+'</b>'+(stock<c.remain?'（不足未交 '+fmt(c.remain-stock)+'）':''):'—')+'</span>';
+ h+='<span>營收：<b>'+money(c.rev)+'</b></span><span>總成本：<b>'+money(c.cost)+'</b></span><span>毛利額：<b class="'+(c.gp<0?'red':'')+'">'+money(c.gp)+'</b></span><span>毛利率：<b>'+pct(c.gm)+'</b></span>';
+ h+='<span>已出貨 <b>'+fmt(c.shipped)+'</b>／未交 <b>'+fmt(c.remain)+'</b></span>';
+ h+='<span>🔗 成本賣價：'+(p?'<b>已連結</b> '+esc(p.currency)+' '+fmtP(p.cost)+' / '+fmtP(p.price):(v.partNo?(v.autoPricing?'<b>將自動新增品番</b>':'<span class="red">未建立</span>'):'—'))+'</span>';
+ h+='<span>🔗 產銷追蹤：'+(trs.length?'<b>已連結 '+trs.length+' 列</b>':(v.partNo&&(eu||cid)?(v.autoTracking?'<b>將自動建立 End User × 品番</b>':'未連結'):'—'))+'</span>';
+ if(!p&&v.partNo&&(v.unitCost==null||v.unitCost===''))h+='<span class="red">⚠ 新品番尚無成本，請輸入單位成本以正確計算毛利</span>';
+ if(v.customerId==='__new__')h+='<span>🔗 客戶：<b>將自動新增「'+esc(v._newCust)+'」</b></span>';
+ $('fcalc').innerHTML=h;
+}
+function shipRemain(v){var o=byId('orders',v.orderId);if(!o)return null;var c=orderCalc(o);var self=FORM_CTX&&FORM_CTX.id?byId('shipments',FORM_CTX.id):null;return c.remain+(self&&self.orderId===o.id&&shipConfirmed(self)?num(self.qty):0);}
+function calcShipment(v,ch){
+ var o=byId('orders',v.orderId);
+ if(ch==='orderId'&&o){setField('customerId',o.customerId);setField('partNo',o.partNo);setField('qty',shipRemain(v));v=readForm();}
+ var days=TRANSPORT[v.transport]||0,auto=addDays(v.shipDate,days);
+ if(!v.etaManual&&(ch==null||ch==='transport'||ch==='shipDate'||ch==='etaManual'))if(auto)setField('eta',auto);
+ if(ch==='eta'&&v.eta&&v.eta!==auto)setField('etaManual',true);
+ if(ch==='signedDate'&&v.signedDate)setField('status','已簽收');
+ var stock=stockOf(v.partNo),rem=shipRemain(v);
+ var h='<span>預計到貨 = 出貨日 '+esc(v.shipDate||'—')+' + '+esc(TRANSPORT_LABEL[v.transport]||'')+' '+days+' 天 = <b>'+esc(auto||'—')+'</b></span>';
+ if(o)h+='<span>訂單 '+esc(o.orderNo)+'：訂購 <b>'+fmt(orderCalc(o).qty)+'</b>／可出未交 <b>'+fmt(rem)+'</b>'+(num(v.qty)>rem?' <span class="red">（超出未交量）</span>':'')+'</span>';
+ h+='<span>目前庫存：<b class="'+(stock<num(v.qty)?'red':'green')+'">'+fmt(stock)+'</b>，出貨後 <b>'+fmt(stock-(shipConfirmed(v)&&!(FORM_CTX.id&&shipConfirmed(byId('shipments',FORM_CTX.id)||{}))?num(v.qty):0))+'</b></span>';
+ h+='<span class="muted">狀態為「運送中／已簽收」即確認出貨：自動寫入銷貨出庫、更新訂單已出貨量與狀態、產銷追蹤實際出貨。</span>';
+ $('fcalc').innerHTML=h;
+}
+function calcTx(v){var st=stockOf(v.partNo),q=v.type==='庫存調整'?num(v.qtyAbs):Math.abs(num(v.qtyAbs))*(v.type==='銷貨出庫'?-1:1);var old=FORM_CTX.id?num((byId('inventoryTx',FORM_CTX.id)||{}).qty):0;$('fcalc').innerHTML='<span>目前庫存：<b>'+fmt(st)+'</b></span><span>本筆異動：<b class="'+(q>=0?'qty-in':'qty-out')+'">'+(q>0?'+':'')+fmt(q)+'</b></span><span>異動後庫存：<b>'+fmt(st-old+q)+'</b></span>';}
+function periodDefault(t){var m=thisMonth();return t==='年'?m.slice(0,4):(t==='季'?quarterOf(m):m);}
+function calcBudget(v,ch){if(ch==='periodType'){setField('period',periodDefault(v.periodType));v=readForm();}var c=budgetCalc(v);$('fcalc').innerHTML='<span>實際營收（即時彙總訂單）：<b>'+money(c.rev)+'</b></span><span>營收達成率：<b>'+pct(c.rr)+'</b> '+budgetPill(c.st)+'</span><span>實際毛利：<b>'+money(c.gp)+'</b></span><span>毛利達成率：<b>'+pct(c.gr)+'</b></span>';}
+
+/* ---------- 訂單原單照片＋Gemini OCR 自動建單 ---------- */
+function compressImg(file,maxW,q){return new Promise(function(res,rej){var url=URL.createObjectURL(file),im=new Image();im.onload=function(){var s=Math.min(1,maxW/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q));};im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('無法讀取圖片，請改用 JPG／PNG'));};im.src=url;});}
+async function onOrderPhoto(file){
+ if(!file||!FORM_CTX||FORM_CTX.type!=='orders')return;
+ try{
+  var thumb=await compressImg(file,900,0.72),big=await compressImg(file,1600,0.85);
+  ORDER_IMG=big.split(',')[1];
+  var v=readForm();v.orderPhoto=thumb;FORM_MSG='已附上原單照片（壓縮後約 '+Math.round(thumb.length*0.75/1024)+' KB）'+(geminiKey()?'':'。設定 Gemini Key 後可 AI 自動填單');
+  var auto=FORM_CTX.autoOcr;
+  openForm('orders',FORM_CTX.id,null,v,{autoOcr:auto});
+  if(auto&&geminiKey())runOrderOcr();
+ }catch(e){toast(e.message,'err');}
+}
+var ORDER_OCR_PROMPT=['You read customer purchase orders (PO / 訂單 / 採購單) received by HOWTEH (好德), an electronic components distributor in Taiwan/China.',
+'Return STRICT JSON only: {"customerName":"","poNo":"","endUser":"","partNo":"","orderQty":0,"unitPrice":0,"currency":"","dueDate":"","orderMonth":"","note":"","items":[{"partNo":"","orderQty":0,"unitPrice":0,"currency":"","dueDate":""}]}',
+'Rules:','- "customerName": the BUYER company that issued the PO (never HOWTEH / 好德 / the supplier). Keep the printed script (Traditional/Simplified Chinese or English).',
+'- "endUser": end customer / project / brand if printed, else "".','- "partNo": manufacturer part number exactly as printed. If several lines, put the first line in the top-level fields and ALL lines in "items".',
+'- "orderQty": number without commas. "unitPrice": unit price number. "currency": TWD, USD or RMB ("" if unknown; NT$ = TWD, CNY/人民幣 = RMB).',
+'- "dueDate": requested delivery date (交期 / Delivery / Required date) as YYYY-MM-DD. "orderMonth": PO date month as YYYY-MM.','- "note": short summary (PO date, payment / delivery terms, remarks).','- Never invent values; use "" or 0 when not printed.'].join('\n');
+async function geminiJson(prompt,b64){
+ var key=geminiKey();if(!key)throw new Error('尚未設定 Gemini API Key（設定 → Gemini）');
+ if(navigator.onLine===false)throw new Error('目前離線，需連網才能 AI 辨識');
+ var model=geminiModel(),tries=[model].concat(MODELS.map(function(m){return m[0];}).filter(function(m){return m!==model&&m!=='gemini-2.5-flash';})),lastErr='';
+ for(var i=0;i<tries.length;i++){
+  try{
+   var resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(tries[i])+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json',temperature:0}})});
+   var txt=await resp.text();
+   if(!resp.ok){var dm='';try{dm=JSON.parse(txt).error.message;}catch(e){}lastErr='HTTP '+resp.status+(dm?'：'+dm:'');if(resp.status===400&&/api key/i.test(dm))throw new Error('Gemini API Key 無效，請到設定重新貼上');if(resp.status===404||resp.status===429||resp.status>=500||(resp.status===400&&/model/i.test(dm)))continue;throw new Error(lastErr);}
+   var data=JSON.parse(txt),cand=data.candidates&&data.candidates[0];
+   var t=cand&&cand.content&&cand.content.parts?cand.content.parts.map(function(p){return p.text||'';}).join(''):'';
+   t=t.trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');var a=t.indexOf('{'),b=t.lastIndexOf('}');
+   var out=JSON.parse(a>=0?t.slice(a,b+1):t);out._model=tries[i];return out;
+  }catch(e){if(/Key 無效/.test(e.message))throw e;lastErr=(e&&e.message)||String(e);}
+ }
+ throw new Error(lastErr||'AI 辨識失敗');
+}
+function findCustomer(name){var k=normCo(name);if(!k)return null;var ex=S.customers.filter(function(c){return normCo(c.name)===k;})[0];if(ex)return ex;return S.customers.filter(function(c){var n=normCo(c.name);return n&&(n.indexOf(k)>=0||k.indexOf(n)>=0);})[0]||null;}
+function toTwd(price,cur,pn){cur=String(cur||'').toUpperCase().replace('CNY','RMB').replace('NTD','TWD');if(!price)return null;if(!cur||cur==='TWD')return r4(price);var p=priceOf(pn);var rate=p&&p.currency===cur?num(p.rate):(CURRENCY_RATE[cur]||1);return r4(price*rate);}
+function applyOrderOcr(v,r,item){
+ var it=item||r;
+ var cn=String(r.customerName||'').trim();
+ if(cn){var c=findCustomer(cn);if(c){v.customerId=c.id;delete v._newCust;}else{v._newCust=cn;v.customerId='__new__';}}
+ var en=String(r.endUser||'').trim();
+ if(en&&normCo(en)!==normCo(cn)){var e=findCustomer(en);if(e){v.endUserId=e.id;delete v._newEU;}else{v._newEU=en;v.endUserId='__newEU__';}}
+ if(r.poNo)v.poNo=String(r.poNo).trim();
+ if(it.partNo)v.partNo=pkey(it.partNo);
+ if(num(it.orderQty))v.orderQty=num(it.orderQty);
+ var dd=normDate(it.dueDate||r.dueDate);if(dd)v.dueDate=dd;
+ var om=String(r.orderMonth||'').match(/(\d{4})[\/\-.年](\d{1,2})/);if(om)v.month=om[1]+'-'+pad(+om[2]);
+ var p=priceOf(v.partNo),up=toTwd(num(it.unitPrice),it.currency||r.currency,v.partNo);
+ if(up!=null)v.unitPrice=up;else if(p)v.unitPrice=r4(num(p.price)*num(p.rate||1));
+ if(p)v.unitCost=r4(num(p.cost)*num(p.rate||1));
+ var cur=String(it.currency||r.currency||'').toUpperCase();
+ var note=[r.note,cur&&cur!=='TWD'&&num(it.unitPrice)?'原幣單價 '+cur+' '+fmtP(num(it.unitPrice)):''].filter(Boolean).join('；');
+ if(note)v.note=note;
+ return v;
+}
+async function runOrderOcr(){
+ if(!FORM_CTX||FORM_CTX.type!=='orders')return;
+ var b64=ORDER_IMG;if(!b64){var v0=readForm();if(v0.orderPhoto)b64=String(v0.orderPhoto).split(',')[1];}
+ if(!b64){toast('請先拍照或上傳訂單照片','warn');return;}
+ var msg=$('ordOcrMsg');if(msg)msg.innerHTML='✨ Gemini 辨識訂單中…';
+ try{
+  var r=await geminiJson(ORDER_OCR_PROMPT,b64);
+  var items=Array.isArray(r.items)&&r.items.length?r.items.filter(function(x){return x&&x.partNo;}):[];
+  var v=applyOrderOcr(readForm(),r,items[0]);
+  FORM_MSG='✅ AI（'+esc(r._model)+'）已自動填入'+(items.length>1?'第 1 項（此 PO 共 '+items.length+' 項，儲存後自動開啟下一項）':'')+'，請確認後按「儲存並連動」。';
+  openForm('orders',FORM_CTX.id,null,v,{autoOcr:false,ocrRest:items.slice(1),ocrHead:r});
+  toast('AI 已自動填入訂單欄位','ok');
+ }catch(e){FORM_MSG='<span class="red">AI 辨識失敗：'+esc(e.message)+'</span>';if(msg)msg.innerHTML=FORM_MSG;toast('AI 辨識失敗：'+e.message,'err');}
+}
+function lightbox(src,title){closeLightbox();var d=document.createElement('div');d.className='lb';d.id='lb';d.setAttribute('data-act','lb-close');d.innerHTML='<div class="lb-h"><span>'+esc(title||'訂單原單')+'</span><button class="ibtn" data-act="lb-close" aria-label="關閉">'+ic('close',24)+'</button></div><img src="'+src+'" alt="訂單原單照片">';document.body.appendChild(d);}
+function closeLightbox(){var l=$('lb');if(l)l.remove();}
+
+/* ---------- 儲存（全模組連動） ---------- */
+function saveForm(){
+ var type=FORM_CTX.type,F=FORMS[type],v=readForm();
+ for(var i=0;i<F.fields.length;i++){var f=F.fields[i];if(f.req&&(v[f.k]==null||v[f.k]==='')){toast('請填寫「'+f.l+'」','warn');var el=$('fld_'+f.k);if(el)el.focus();return;}}
+ var msg='已儲存'+F.t,links=[];
+ if(type==='tracking'){var d=v.transportDays==null?(TRANSPORT[v.transport]||0):v.transportDays;v.transportDays=d;if(!v.estShipManual)v.estShip=addDays(v.factoryDate,d);}
+ if(type==='budgets'){var okp=v.periodType==='年'?/^\d{4}$/.test(v.period):(v.periodType==='季'?/^\d{4}-?Q[1-4]$/i.test(v.period):/^\d{4}-\d{2}$/.test(v.period));if(!okp){toast('期間格式不正確（月 YYYY-MM／季 YYYY-Q1／年 YYYY）','warn');return;}v.period=String(v.period).toUpperCase();if(v.dim!=='全公司'&&!v.target){toast('請選擇目標對象','warn');return;}if(v.dim==='全公司')v.target='';}
+ if(type==='inventoryTx'){var rec0=FORM_CTX.id?byId('inventoryTx',FORM_CTX.id):null;if(rec0&&rec0.shipmentId){closeModal();toast('此筆由出貨單自動產生，請改編輯出貨單','warn');return;}var q=num(v.qtyAbs);v.qty=v.type==='進貨入庫'?Math.abs(q):(v.type==='銷貨出庫'?-Math.abs(q):q);delete v.qtyAbs;v.partNo=pkey(v.partNo);}
+ if(type==='shipments'){var o=byId('orders',v.orderId);if(o){if(!v.customerId)v.customerId=o.customerId;if(!v.partNo)v.partNo=o.partNo;}if(!v.etaManual)v.eta=addDays(v.shipDate,TRANSPORT[v.transport]||0);if(v.signedDate)v.status='已簽收';if(shipConfirmed(v))links.push('已自動扣庫存並更新訂單／產銷追蹤');}
+ if(type==='requests'&&!v.createdAt)v.createdAt=today();
+ var rest=null,head=null;
+ if(type==='orders'){
+  rest=FORM_CTX.ocrRest;head=FORM_CTX.ocrHead;
+  if(v.customerId==='__new__'){var nc={id:uid('c'),name:v._newCust,type:'客戶',industry:'其他',endUserType:'',owner:'Jason',phone:'',website:'',address:'',note:'由訂單 '+v.orderNo+' 自動建立',source:'訂單'};upsert('customers',nc);v.customerId=nc.id;links.push('新增客戶「'+nc.name+'」');}
+  if(v.endUserId==='__newEU__'){var ne={id:uid('c'),name:v._newEU,type:'客戶',industry:'其他',endUserType:'End User',owner:'Jason',phone:'',website:'',address:'',note:'由訂單 '+v.orderNo+' 自動建立',source:'訂單'};upsert('customers',ne);v.endUserId=ne.id;links.push('新增 End User「'+ne.name+'」');}
+  if(!v.endUserId)v.endUserId=v.customerId;
+  var p=priceOf(v.partNo);
+  if(v.unitCost==null&&p)v.unitCost=r4(num(p.cost)*num(p.rate||1));
+  if(v.unitPrice==null&&p)v.unitPrice=r4(num(p.price)*num(p.rate||1));
+  if(!p&&v.autoPricing&&v.partNo){upsert('pricing',{id:uid('p'),partNo:v.partNo,brand:'',spec:'',currency:'TWD',rate:1,cost:v.unitCost,price:v.unitPrice,effective:today(),note:'由訂單 '+v.orderNo+' 自動建立'});links.push('成本賣價表新增 '+v.partNo);}
+  if(v.autoTracking){var eu=v.endUserId,pk=pkey(v.partNo);if(!S.tracking.some(function(t){return t.endUserId===eu&&pkey(t.partNo)===pk&&Math.abs(mdiff(t.planMonth,v.month))<=1;})){upsert('tracking',{id:uid('t'),endUserId:eu,partNo:v.partNo,forecast:v.orderQty,planMonth:v.month||thisMonth(),factoryDate:'',transport:'船期',transportDays:21,estShip:'',estShipManual:false,actualMonth:v.month||'',actualShip:null,stock:null,note:'由訂單 '+v.orderNo+' 自動建立'});links.push('產銷追蹤新增 End User × 品番');}else links.push('已連動產銷追蹤');}
+  ['_newCust','_newEU','autoPricing','autoTracking'].forEach(function(k){delete v[k];});
+  if(v.shippedQty==null)v.shippedQty=0;
+  msg='已儲存訂單 '+v.orderNo;links.push('預算／毛利／儀表板已即時更新');
+ }
+ if(!v.id)v.id=uid(type.slice(0,1));
+ upsert(type,v);relinkAll();persist();
+ closeModal();
+ if(type==='customers'){R.cust=v.id;if(R.view!=='customers')go('customers',{cust:v.id,tab:'overview'});else{R.custDetail=true;render();}}else render();
+ toast(msg+(links.length?'：'+links.join('、'):''),'ok');
+ if(type==='orders'&&rest&&rest.length){var nv={orderNo:nextNo('SO',S.orders,'orderNo'),status:'待確認',month:v.month,customerId:v.customerId,endUserId:v.endUserId,poNo:v.poNo,orderPhoto:v.orderPhoto,autoPricing:true,autoTracking:true};nv=applyOrderOcr(nv,Object.assign({},head,{customerName:'',endUser:''}),rest[0]);FORM_MSG='✅ 已帶入同一張 PO 的下一項（剩 '+rest.length+' 項），請確認後儲存。';var keep=ORDER_IMG;openForm('orders',null,null,nv,{ocrRest:rest.slice(1),ocrHead:head});ORDER_IMG=keep;}
+}
+function delRec(type,id){
+ var r=byId(type,id);if(!r)return;
+ if(type==='inventoryTx'&&r.shipmentId){toast('此筆由出貨單自動產生，請改刪除或修改出貨單','warn');return;}
+ var name=r.name||r.orderNo||r.shipNo||r.partNo||r.docNo||r.period||r.date||'';
+ var msg='確定刪除此'+FORMS[type].t+(name?'「'+name+'」':'')+'？';
+ var shps=type==='orders'?S.shipments.filter(function(s){return s.orderId===id;}):[];
+ if(type==='customers')msg+='\n（同時刪除其聯絡人與拜訪紀錄；訂單、產銷與出貨會保留）';
+ if(shps.length)msg+='\n（將一併刪除 '+shps.length+' 張關聯出貨單，並回補庫存）';
+ if(type==='shipments'&&shipConfirmed(r))msg+='\n（將自動回補庫存並更新訂單已出貨量）';
+ if(!confirm(msg))return;
+ if(type==='customers'){S.contacts.filter(function(k){return k.customerId===id;}).forEach(function(k){removeRec('contacts',k.id);});S.visits.filter(function(v){return v.customerId===id;}).forEach(function(v){removeRec('visits',v.id);});if(R.cust===id){R.cust=null;R.custDetail=false;}}
+ if(type==='contacts'){S.contacts.forEach(function(k){if(k.managerId===id){k.managerId=r.managerId||'';k.updatedAt=Date.now();}});}
+ shps.forEach(function(s){removeRec('shipments',s.id);});
+ removeRec(type,id);relinkAll();persist();closeModal();render();toast('已刪除','ok');
+}
+
+/* ---------- 全域搜尋 ---------- */
+function gsearch(q){
+ q=String(q||'').trim();var box=$('gres');if(!q){box.className='gres';box.innerHTML='';return;}
+ var res=[];
+ S.customers.forEach(function(c){if(match(q,[c.name,c.endUserType,c.industry]))res.push(['客戶',c.name,c.industry||'','cust',c.id]);});
+ S.contacts.forEach(function(k){if(match(q,[k.name,k.title,k.email,k.phone,k.mobile]))res.push(['聯絡人',k.name+(k.title?' · '+k.title:''),custName(k.customerId),'contact',k.customerId]);});
+ Object.keys(invAll()).forEach(function(pn){var p=priceOf(pn);if(match(q,[pn,p&&p.spec,p&&p.brand]))res.push(['品番',pn,(p?(p.brand||'')+' '+(p.spec||''):'')+' · 庫存 '+fmt(stockOf(pn)),'part',pn]);});
+ S.orders.forEach(function(o){if(match(q,[o.orderNo,o.poNo]))res.push(['訂單',o.orderNo+(o.poNo?' · PO '+o.poNo:''),custName(o.customerId)+' · '+o.partNo,'order',o.id]);});
+ S.shipments.forEach(function(s){if(match(q,[s.shipNo,s.trackingNo]))res.push(['出貨',s.shipNo,custName(s.customerId)+' · '+s.partNo+' · '+s.status,'ship',s.id]);});
+ box.innerHTML=res.length?res.slice(0,16).map(function(r){return '<div class="gi" data-act="gpick" data-k="'+r[3]+'" data-id="'+esc(r[4])+'"><span class="gk">'+r[0]+'</span><div><div>'+esc(r[1])+'</div><div class="hint">'+esc(r[2])+'</div></div></div>';}).join(''):'<div class="gi muted">找不到「'+esc(q)+'」</div>';
+ box.className='gres show';
+}
+function gotoPart(pn){R.f['inv.q']=pn;R.f['inv.st']='';R.invTab='stock';closeModal();go('inventory');}
+function gpick(k,id){$('gres').className='gres';$('gq').value='';document.body.classList.remove('msearch');
+ if(k==='cust')go('customers',{cust:id,tab:'overview'});else if(k==='contact')go('customers',{cust:id,tab:'org'});else if(k==='part')gotoPart(id);else if(k==='order')openForm('orders',id);else if(k==='ship')openForm('shipments',id);}
+
+/* ---------- CSV ---------- */
+function csvOrders(){var rows=[['訂單編號','客戶 PO','客戶','End User','品番','接單月份','訂購數量','已出貨量','未交餘量','要求交期','訂單狀態','成交單價(NT$)','單位成本(NT$)','營收','總成本','毛利額','毛利率%','附原單照片']];S.orders.forEach(function(o){var c=orderCalc(o);rows.push([o.orderNo,o.poNo,custName(o.customerId),custName(o.endUserId||o.customerId),o.partNo,o.month,c.qty,c.shipped,c.remain,o.dueDate,o.status,num(o.unitPrice),r4(c.unitCost),Math.round(c.rev),Math.round(c.cost),Math.round(c.gp),c.gm==null?'':(c.gm*100).toFixed(2),o.orderPhoto?'是':'']);});downloadCsv('HOWTEH_訂單管理_'+stamp()+'.csv',rows);}
+function csvMargin(){var lab={part:'品番',cust:'客戶',month:'月份'}[R.marginBy];var rows=[[lab,'訂單數','訂購量','營收','成本','毛利額','毛利率%']];marginGroups(R.marginBy).forEach(function(x){rows.push([x.k,x.n,x.qty,Math.round(x.rev),Math.round(x.cost),Math.round(x.gp),x.gm==null?'':(x.gm*100).toFixed(2)]);});downloadCsv('HOWTEH_毛利分析_依'+lab+'_'+stamp()+'.csv',rows);}
+function csvShipments(){var rows=[['出貨單號','關聯訂單編號','客戶','品番','出貨數量','出貨日期','運輸方式','物流/提單單號','預計到貨日','實際簽收日','狀態','備註']];S.shipments.forEach(function(s){var o=byId('orders',s.orderId);rows.push([s.shipNo,o?o.orderNo:'',custName(s.customerId),s.partNo,num(s.qty),s.shipDate,TRANSPORT_LABEL[s.transport]||s.transport,s.trackingNo,s.eta,s.signedDate,s.status,s.note]);});downloadCsv('HOWTEH_出貨系統_'+stamp()+'.csv',rows);}
+function csvInventory(){var inv=invAll(),rows=[['品番','品牌','品名規格','累計進貨','累計銷貨','庫存調整','目前可用庫存','未交訂單需求','安全庫存','庫存總值(NT$)','狀態']];Object.keys(inv).sort().forEach(function(k){var r=inv[k];rows.push([k,r.p?r.p.brand:'',r.p?r.p.spec:'',r.inQty,r.outQty,r.adj,r.onHand,r.openDemand,r.safety,Math.round(r.value),r.status]);});downloadCsv('HOWTEH_即時庫存_'+stamp()+'.csv',rows);}
+function csvTx(){var rows=[['日期','單號','類型','品番','數量(+/-)','單價','關聯客戶/原廠','備註']];S.inventoryTx.slice().sort(function(a,b){return (a.date||'')<(b.date||'')?-1:1;}).forEach(function(x){rows.push([x.date,x.docNo,x.type,x.partNo,num(x.qty),x.unitPrice==null?'':x.unitPrice,x.party,x.note]);});downloadCsv('HOWTEH_進出貨流水帳_'+stamp()+'.csv',rows);}
+function csvBudget(){var rows=[['期間類型','期間','維度','目標對象','預算營收','實際營收','營收達成率%','預算毛利','實際毛利','毛利達成率%','營收差異額','狀態','備註']];S.budgets.forEach(function(b){var c=budgetCalc(b);rows.push([b.periodType,b.period,b.dim,b.dim==='指定客戶'?custName(b.target):(b.target||'全公司'),num(b.revenue),Math.round(c.rev),c.rr==null?'':(c.rr*100).toFixed(1),num(b.gp),Math.round(c.gp),c.gr==null?'':(c.gr*100).toFixed(1),Math.round(c.diff),c.st,b.note]);});downloadCsv('HOWTEH_預算系統_'+stamp()+'.csv',rows);}
+function csvVisits(){var rows=[['拜訪日期','客戶','拜訪對象','議題','拜訪重點','下一步待辦','下次追蹤日','狀態']];S.visits.forEach(function(v){rows.push([v.date,custName(v.customerId),contactName(v.contactId),v.topic,v.summary,v.nextStep,v.followUp,visitStatus(v)]);});downloadCsv('HOWTEH_客戶拜訪紀錄_'+stamp()+'.csv',rows);}
+
+/* ---------- V2 事件 ---------- */
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-act]');if(!el)return;
+ var a=el.getAttribute('data-act'),id=el.getAttribute('data-id');
+ if(a==='lb-close'){if(e.target===el||el.tagName==='BUTTON'){e.preventDefault();closeLightbox();}return;}
+ var act={
+  'more-sheet':function(){openSheet();},
+  'rail-sec':function(){RAIL_CLOSED[id]=!RAIL_CLOSED[id];lsSet('crm_rail_closed',JSON.stringify(RAIL_CLOSED));renderRail();},
+  'rail-toggle':function(){renderRail();},
+  'goto-part':function(){gotoPart(id);},
+  'part-pricing':function(){R.f['pr.q']=id;go('pricing');},
+  'inv-tab':function(){R.invTab=id;render();},
+  'inv-in':function(){openForm('inventoryTx',null,{partNo:id,type:'進貨入庫'});},
+  'visit-done':function(){var v=byId('visits',id);if(!v)return;v=Object.assign({},v,{done:!v.done});upsert('visits',v);render();toast(v.done?'已標記完成':'已改回待追蹤','ok');},
+  'to-ship':function(){var o=byId('orders',id);if(!o)return;closeModal();openForm('shipments',null,{orderId:o.id,customerId:o.customerId,partNo:o.partNo,qty:orderCalc(o).remain,status:'待出貨',transport:'空運',note:'由訂單 '+o.orderNo+' 轉出貨'});},
+  'ship-confirm':function(){var s=byId('shipments',id);if(!s)return;s=Object.assign({},s,{status:'運送中',shipDate:s.shipDate||today()});if(!s.etaManual)s.eta=addDays(s.shipDate,TRANSPORT[s.transport]||0);upsert('shipments',s);relinkAll();persist();render();toast('已確認出貨 '+s.shipNo+'：已扣庫存、更新訂單與產銷追蹤','ok');},
+  'ship-sign':function(){var s=byId('shipments',id);if(!s)return;s=Object.assign({},s,{status:'已簽收',signedDate:today()});upsert('shipments',s);relinkAll();persist();render();toast('已簽收 '+s.shipNo,'ok');},
+  'photo':function(){var o=byId('orders',id);if(o&&o.orderPhoto)lightbox(o.orderPhoto,(o.orderNo||'')+(o.poNo?' · PO '+o.poNo:'')+' 原單');},
+  'photo-view-form':function(){var v=readForm();if(v.orderPhoto)lightbox(v.orderPhoto,'訂單原單');},
+  'photo-remove':function(){var v=readForm();v.orderPhoto='';ORDER_IMG=null;FORM_MSG='';openForm('orders',FORM_CTX.id,null,v,{});},
+  'order-ocr':function(){runOrderOcr();},
+  'new-order-ocr':function(){closeModal();openForm('orders',null,{},null,{autoOcr:true});FORM_MSG=geminiKey()?'拍照或上傳訂單後，AI 會自動辨識並填入欄位。':'尚未設定 Gemini Key：照片仍會存為原單縮圖；到設定貼上 Key 即可 AI 自動填單。';var m=$('ordOcrMsg');if(m)m.innerHTML=FORM_MSG;var inp=$(isMobile()?'ordCam':'ordFile');try{if(inp)inp.click();}catch(x){}},
+  'csv-shipments':csvShipments,'csv-inventory':csvInventory,'csv-tx':csvTx,'csv-budget':csvBudget,'csv-visits':csvVisits
+ }[a];
+ if(act){e.preventDefault();act();}
+});
+document.addEventListener('change',function(e){
+ var t=e.target;
+ if((t.id==='ordCam'||t.id==='ordFile')&&t.files&&t.files[0])onOrderPhoto(t.files[0]);
+ var sp=t.getAttribute&&t.getAttribute('data-safety');
+ if(sp){var k=pkey(sp),ex=byId('stockSettings','ss_'+k);upsert('stockSettings',Object.assign({},ex||{id:'ss_'+k,partNo:k},{safety:numOrNull(t.value)||0}));render();toast('已更新 '+k+' 安全庫存','ok');}
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLightbox();});
+
+/* ---------- 啟動 ---------- */
 init();
-window.HOWTEH_CRM={get data(){return S;},version:'1.0.0',clearSample:clearSample,syncNow:syncNow};
+window.HOWTEH_CRM={get data(){return S;},version:'2.0.0',clearSample:clearSample,syncNow:syncNow,relinkAll:relinkAll,invAll:invAll,budgetCalc:budgetCalc};
 
 })();
 </script>
