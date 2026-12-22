@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HOWTEH CRM · Oracle Redwood</title>
+<meta name="description" content="好德 HOWTEH CRM V1：客戶、組織架構、拜訪報告、End User × 品番產銷追蹤、OCR 交期確認、成本賣價、Request & Check、訂單與毛利分析">
+<meta name="theme-color" content="#161513">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HOWTEH CRM">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header class="topbar">
+ <button class="icon-btn rail-toggle" data-act="rail-toggle" title="收合選單" aria-label="收合選單">ICON_MENU</button>
+ <div class="brand" data-act="home"><span class="logo">H</span><span class="brand-t">HOWTEH CRM</span><span class="brand-s">· Oracle Redwood</span></div>
+ <div class="gsearch">ICON_SEARCH<input id="gq" type="search" placeholder="搜尋客戶、聯絡人、品番、訂單…" autocomplete="off"><div id="gres" class="gres"></div></div>
+ <div class="top-actions">
+  <span id="net" class="net on"></span>
+  <button class="icon-btn m-only" data-act="toggle-search" aria-label="搜尋">ICON_SEARCH</button>
+  <a class="tbtn" href="https://jasonchu327.github.io/business-card-book/" target="_blank" rel="noopener" title="開啟名片簿">ICON_CARD<span class="tl">名片簿 ↗</span></a>
+  <button class="tbtn" id="btnSync" data-act="sync" title="雲端同步">ICON_SYNC<span class="tl">同步</span></button>
+  <span class="sync-time" id="syncTime"></span>
+  <button class="icon-btn" data-act="settings" title="設定" aria-label="設定">ICON_GEAR</button>
+ </div>
+</header>
+<nav class="rail" id="rail"></nav>
+<main id="main"></main>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="modalRoot"></div>
+<div id="toast" class="toast" role="status"></div>
+<script>
+/*JS*/
+<\/script>
+</body>
+</html>

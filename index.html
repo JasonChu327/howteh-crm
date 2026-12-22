@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HOWTEH CRM · Oracle Redwood</title>
+<meta name="description" content="好德 HOWTEH CRM V1：客戶、組織架構、拜訪報告、End User × 品番產銷追蹤、OCR 交期確認、成本賣價、Request & Check、訂單與毛利分析">
+<meta name="theme-color" content="#161513">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HOWTEH CRM">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--shell:#161513;--shell2:#22201E;--accent:#C74634;--teal:#0F766E;--teal2:#00758F;--bg:#F5F4F2;--panel:#FFFFFF;--line:#E3DFD8;--text:#161513;--muted:#6F6A64;--soft:#FBFAF8;--green:#2E7D32;--greenbg:#E7F3E8;--yellow:#9A6700;--yellowbg:#FFF4D6;--red:#B3261E;--redbg:#FBE7E5;--bluebg:#E3F1F4;--grey:#5F5A55;--greybg:#EFEDEA;--rail:232px;--top:52px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--teal2);text-decoration:none}
+.num,.tnum,td,.kpi-v{font-variant-numeric:tabular-nums}
+.ic{width:18px;height:18px;flex:none;vertical-align:middle}
+/* top shell */
+.topbar{position:fixed;top:0;left:0;right:0;height:calc(var(--top) + var(--sat));padding:var(--sat) 14px 0;background:var(--shell);color:#fff;display:flex;align-items:center;gap:12px;z-index:40;border-bottom:2px solid var(--accent)}
+.brand{display:flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}
+.logo{width:28px;height:28px;border-radius:6px;background:var(--accent);display:grid;place-items:center;font-weight:700;font-size:15px}
+.brand-t{font-weight:700;letter-spacing:.3px}
+.brand-s{color:#BDB6AD;font-size:13px}
+.gsearch{position:relative;flex:1;max-width:520px;margin-left:12px}
+.gsearch input{width:100%;height:34px;border-radius:17px;border:1px solid #3A3733;background:#2B2926;color:#fff;padding:0 14px 0 36px;outline:none}
+.gsearch input::placeholder{color:#9C958C}
+.gsearch input:focus{border-color:var(--teal2);background:#32302C}
+.gsearch>.ic{position:absolute;left:12px;top:8px;color:#9C958C}
+.gres{position:absolute;top:40px;left:0;right:0;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.gres.show{display:block}
+.gres .gi{padding:9px 14px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:10px;align-items:center}
+.gres .gi:hover{background:var(--soft)}
+.gres .gk{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 6px;flex:none}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-btn{background:transparent;border:0;color:#E8E4DE;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.icon-btn:hover{background:#2E2B28}
+.tbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;border:1px solid #45413C;background:#26231F;color:#F2EFEA;cursor:pointer;white-space:nowrap;font-size:13px}
+.tbtn:hover{border-color:#6B655E}
+.tbtn.spin .ic{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.net{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;font-size:12px;white-space:nowrap}
+.net::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.net.on{background:rgba(46,125,50,.18);color:#8BD18F}
+.net.off{background:rgba(199,70,52,.22);color:#FF9C8E}
+.sync-time{font-size:11px;color:#9C958C;white-space:nowrap}
+/* rail */
+.rail{position:fixed;top:calc(var(--top) + var(--sat));bottom:0;left:0;width:var(--rail);background:var(--shell2);color:#D9D3CB;padding:12px 8px;overflow:auto;z-index:30;transition:width .18s}
+.rail .ri{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;margin-bottom:2px;border-left:3px solid transparent}
+.rail .ri:hover{background:#2E2B28;color:#fff}
+.rail .ri.on{background:#34302C;color:#fff;border-left-color:var(--accent)}
+.rail .rsec{font-size:11px;color:#8E877E;padding:14px 12px 6px;letter-spacing:.5px;white-space:nowrap}
+.rail .rfoot{margin-top:18px;padding:12px;font-size:12px;color:#8E877E;border-top:1px solid #36322E}
+body.collapsed{--rail:64px}
+body.collapsed .rail .rl,body.collapsed .rail .rsec,body.collapsed .rail .rfoot{display:none}
+main{margin-left:var(--rail);padding:calc(var(--top) + var(--sat) + 18px) 24px 40px;min-height:100vh;transition:margin .18s}
+.tabbar{display:none}
+.m-only{display:none!important}
+/* page */
+.ph{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ph h1{font-size:22px;margin:0;font-weight:700;letter-spacing:.2px}
+.ph .crumb{font-size:12px;color:var(--muted);margin-bottom:2px}
+.ph .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer;white-space:nowrap;font-weight:500}
+.btn:hover{border-color:#B9B2A8;background:var(--soft)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.pri:hover{background:#0B5F59}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.acc:hover{background:#A93A2B}
+.btn.ghost{background:transparent}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ibtn{border:0;background:transparent;width:30px;height:30px;border-radius:6px;cursor:pointer;color:var(--muted);display:inline-grid;place-items:center}
+.ibtn:hover{background:var(--greybg);color:var(--text)}
+.ibtn.del:hover{color:var(--red);background:var(--redbg)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.panel-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panel-h h3{margin:0;font-size:15px;font-weight:600}
+.panel-h .acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.panel-b{padding:14px 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mt{margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--teal)}
+.kpi.a::before{background:var(--accent)}
+.kpi.y::before{background:#D4A017}
+.kpi-l{font-size:12px;color:var(--muted)}
+.kpi-v{font-size:24px;font-weight:700;margin-top:4px;letter-spacing:.2px}
+.kpi-s{font-size:12px;color:var(--muted);margin-top:2px}
+.mini-kpis{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.mk{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:12px;color:var(--muted)}
+.mk b{color:var(--text);font-size:15px;margin-left:6px;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--greybg);color:var(--grey)}
+.pill.g{background:var(--greenbg);color:var(--green)}
+.pill.y{background:var(--yellowbg);color:var(--yellow)}
+.pill.r{background:var(--redbg);color:var(--red)}
+.pill.b{background:var(--bluebg);color:var(--teal2)}
+.pill.t{background:#E2F1EF;color:var(--teal)}
+.pill.o{background:#FBE9E5;color:var(--accent)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--soft);border-radius:8px 8px 0 0}
+.toolbar .grow{flex:1}
+.inp,.sel{height:34px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:0 10px;outline:none;min-width:0}
+.inp:focus,.sel:focus,textarea:focus{border-color:var(--teal2);box-shadow:0 0 0 3px rgba(0,117,143,.12)}
+.seg{display:inline-flex;background:#ECE9E4;border-radius:8px;padding:3px;gap:2px;margin-bottom:14px}
+.seg button{border:0;background:transparent;height:30px;padding:0 14px;border-radius:6px;cursor:pointer;color:var(--muted);font-weight:600}
+.seg button.on{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+/* table */
+.tbl-wrap{overflow:auto}
+.dt{width:100%;border-collapse:collapse;font-size:13px}
+.dt th{position:sticky;top:0;background:#FBFAF8;text-align:left;font-weight:600;color:#4A4540;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px}
+.dt td{padding:9px 10px;border-bottom:1px solid #EFECE7;vertical-align:middle;white-space:nowrap}
+.dt td.wrap{white-space:normal;min-width:180px}
+.dt td.c-title{min-width:120px}
+.clist-tb .inp{flex:1 1 100%}
+.clist-tb .sel{flex:1 1 40%}
+.dt tr:last-child td{border-bottom:0}
+.dt tbody tr:hover td{background:#FAF8F5}
+.dt .num{text-align:right;white-space:nowrap}
+.dt tr.clickable{cursor:pointer}
+.dt td.c-act{white-space:nowrap;text-align:right;width:1%}
+.dt .sub{display:block;font-size:11px;color:var(--muted)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFF8E6;border:1px solid #F0D9A0;color:#6B4F00;border-radius:8px;padding:10px 14px;margin-bottom:14px}
+.banner .acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.warn-box{background:var(--redbg);color:var(--red);border-radius:6px;padding:10px 12px;font-size:13px}
+.info-box{background:var(--bluebg);color:#0B4F5E;border-radius:6px;padding:10px 12px;font-size:13px}
+.list .li{display:flex;gap:10px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid #EFECE7;cursor:pointer}
+.list .li:last-child{border-bottom:0}
+.list .li:hover{background:var(--soft)}
+.li .lt{font-weight:600}
+.li .ls{font-size:12px;color:var(--muted)}
+.li .lr{margin-left:auto;text-align:right;flex:none}
+.qa{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px 16px}
+.qa button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:12px;cursor:pointer;text-align:left;font-weight:600;min-height:52px}
+.qa button:hover{border-color:var(--teal2);background:#F3FAFB}
+.qa .qi{width:32px;height:32px;border-radius:8px;background:#E2F1EF;color:var(--teal);display:grid;place-items:center;flex:none}
+.qa button.a .qi{background:#FBE9E5;color:var(--accent)}
+/* customers */
+.split{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+.clist{max-height:calc(100vh - 210px);overflow:auto}
+.ci{padding:11px 16px;border-bottom:1px solid #EFECE7;cursor:pointer;border-left:3px solid transparent}
+.ci:hover{background:var(--soft)}
+.ci.on{background:#F1F7F7;border-left-color:var(--teal)}
+.ci .cn{font-weight:600}
+.ci .cm{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-top:3px;align-items:center}
+.dh{padding:16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.dh .av{width:46px;height:46px;border-radius:10px;background:var(--shell2);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.dh h2{margin:0;font-size:18px}
+.dh .acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tabs button{border:0;background:transparent;padding:12px 12px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 24px}
+.kv .k{font-size:12px;color:var(--muted)}
+.kv .v{font-weight:500;word-break:break-word}
+.kv .full{grid-column:1/-1}
+/* org tree */
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin-left:22px;padding-left:18px;border-left:1px dashed #CFC8BE}
+.tree li{position:relative;padding:6px 0}
+.tree ul>li::before{content:"";position:absolute;left:-18px;top:30px;width:16px;border-top:1px dashed #CFC8BE}
+.node{display:inline-flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:260px;max-width:100%;border-top:3px solid var(--grey)}
+.node.r-決策者{border-top-color:var(--accent)}
+.node.r-採購{border-top-color:var(--teal)}
+.node.r-RD{border-top-color:var(--teal2)}
+.node.r-業務{border-top-color:#D4A017}
+.node .nm{font-weight:700}
+.node .nt{font-size:12px;color:var(--muted)}
+.node .nc{font-size:12px;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+.node .na{margin-left:auto;display:flex}
+.navatar{width:34px;height:34px;border-radius:50%;background:var(--greybg);display:grid;place-items:center;font-weight:700;flex:none}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:grid;grid-template-columns:180px 1fr 130px;gap:12px;align-items:center}
+.bar-l{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{display:flex;flex-direction:column;gap:3px}
+.bar{height:12px;border-radius:3px;background:#B8DCD8;min-width:2px}
+.bar.gp{background:var(--accent)}
+.bar-v{text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.chart-legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:12px}
+.chart-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+/* modal */
+.mback{position:fixed;inset:0;background:rgba(22,21,19,.5);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:10px;width:100%;max-width:760px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal.wide{max-width:980px}
+.mh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.mh h3{margin:0;font-size:16px}
+.mh .x{margin-left:auto}
+.mb{padding:16px 18px;overflow:auto;-webkit-overflow-scrolling:touch}
+.mf{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);background:var(--soft);border-radius:0 0 10px 10px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.f{display:flex;flex-direction:column;gap:5px}
+.f.full{grid-column:1/-1}
+.f label{font-size:12px;color:#4A4540;font-weight:600}
+.f label .req{color:var(--accent)}
+.f input,.f select,.f textarea{width:100%;min-height:38px;border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:#fff;outline:none}
+.f textarea{min-height:76px;resize:vertical}
+.f.chk{flex-direction:row;align-items:center;gap:8px}
+.f.chk input{width:20px;min-height:20px;height:20px}
+.calc{grid-column:1/-1;background:#F3F8F8;border:1px solid #D5E7E5;border-radius:8px;padding:10px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.calc b{font-variant-numeric:tabular-nums}
+.sec-t{font-weight:700;margin:16px 0 8px;font-size:14px}
+.sec-t:first-child{margin-top:0}
+.hint{font-size:12px;color:var(--muted)}
+.ocr-prev{max-width:100%;max-height:280px;border-radius:8px;border:1px solid var(--line);display:block;margin:10px 0}
+.ocr-item{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--soft)}
+.ocr-item .fg{grid-template-columns:repeat(3,1fr)}
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--sab));transform:translateX(-50%) translateY(20px);background:#22201E;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:all .2s;z-index:90;max-width:calc(100vw - 32px);font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--red)}
+.toast.warn{background:#8A5A00}
+.toast.ok{background:var(--teal)}
+.nowrap{white-space:nowrap}
+.muted{color:var(--muted)}
+.red{color:var(--red)}.green{color:var(--green)}
+@media (max-width:1180px){.grid3{grid-template-columns:1fr 1fr}.split{grid-template-columns:300px 1fr}}
+/* ============ Mobile first-class ============ */
+@media (max-width:899px){
+ @media (max-width:374px){.net{display:none}}
+ :root{--top:50px}
+ body{font-size:15px}
+ .rail,.rail-toggle,.brand-s,.d-only{display:none!important}
+ .m-only{display:inline-grid!important}
+ .topbar{gap:6px;padding:var(--sat) 8px 0 12px}
+ .gsearch{display:none;position:fixed;top:calc(var(--top) + var(--sat));left:0;right:0;max-width:none;margin:0;padding:8px 10px;background:var(--shell);border-bottom:1px solid #3A3733}
+ body.msearch .gsearch{display:block}
+ .gsearch>.ic{left:22px;top:16px}
+ .gsearch input{height:40px;font-size:16px}
+ .gres{top:52px;left:10px;right:10px}
+ .net .nt{display:none}
+ .net{padding:0 8px;height:24px}
+ .net::after{content:attr(data-s);font-size:11px}
+ .tbtn{height:34px;padding:0 9px}
+ .tbtn .tl,.sync-time{display:none}
+ main{margin-left:0;padding:calc(var(--top) + var(--sat) + 12px) 12px calc(84px + var(--sab))}
+ .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:4px 4px var(--sab);z-index:40}
+ .tabbar button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;font-size:11px;color:var(--muted);cursor:pointer;font-weight:600;position:relative}
+ .tabbar button .ic{width:22px;height:22px}
+ .tabbar button.on{color:var(--accent)}
+ .tabbar button.on::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+ .ph h1{font-size:20px}
+ .ph .acts{width:100%;margin-left:0}
+ .ph .acts .btn{flex:1;min-height:44px}
+ .btn{min-height:40px}
+ .btn.sm{min-height:34px}
+ .ibtn{width:40px;height:40px}
+ .grid2,.grid3,.split{grid-template-columns:1fr}
+ .kpis{grid-template-columns:1fr 1fr;gap:8px}
+ .kpi{padding:12px}
+ .kpi-v{font-size:19px}
+ .qa{grid-template-columns:1fr 1fr;padding:12px}
+ .toolbar{padding:10px;background:transparent;border:0}
+ .toolbar .inp,.toolbar .sel{height:42px;font-size:16px;flex:1 1 140px}
+ .toolbar .btn{flex:1 1 auto;min-height:42px}
+ .panel.tblp{background:transparent;border:0}
+ .panel.tblp>.tbl-wrap,.panel.tblp .tbl-wrap{padding:0}
+ .seg{display:flex}
+ .seg button{flex:1;height:38px}
+ /* tables -> cards */
+ .tbl-wrap{overflow:visible}
+ .dt thead{display:none}
+ .dt,.dt tbody,.dt tr,.dt td{display:block;width:100%}
+ .dt tr{background:#fff;border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:10px 14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+ .dt tbody tr:hover td{background:transparent}
+ .dt td{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:5px 0;border:0;text-align:right;font-size:14px;min-height:28px}
+ .dt td::before{content:attr(data-label);color:var(--muted);font-size:12px;text-align:left;flex:none;font-weight:500}
+ .dt td.num{text-align:right}
+ .dt td.c-title{font-weight:700;font-size:16px;justify-content:flex-start;text-align:left;border-bottom:1px solid #EFECE7;padding-bottom:8px;margin-bottom:4px}
+ .dt td.c-title::before,.dt td.c-act::before{display:none}
+ .dt td.c-act{justify-content:flex-end;width:100%;border-top:1px solid #EFECE7;margin-top:4px;padding-top:6px}
+ .dt td.c-hm{display:none}
+ .dt td:empty{display:none}
+ .clist{max-height:none}
+ .dh .acts{width:100%;margin-left:0}
+ .dh .acts .btn{flex:1}
+ .kv{grid-template-columns:1fr}
+ .node{min-width:0;width:100%}
+ .tree ul{margin-left:8px;padding-left:12px}
+ .tree ul>li::before{left:-12px;width:10px}
+ .bar-row{grid-template-columns:1fr;gap:4px}
+ .bar-v{text-align:left}
+ .mback{padding:0;align-items:stretch}
+ .modal,.modal.wide{max-width:none;max-height:none;height:100%;border-radius:0}
+ .mh{padding:calc(12px + var(--sat)) 14px 12px;position:sticky;top:0;background:#fff}
+ .mb{flex:1;padding:14px}
+ .mf{padding:10px 14px calc(10px + var(--sab));border-radius:0}
+ .mf .btn{flex:1;min-height:46px}
+ .fg,.ocr-item .fg{grid-template-columns:1fr}
+ .f input,.f select,.f textarea{min-height:46px;font-size:16px}
+ .banner .acts{width:100%;margin-left:0}
+ .banner .acts .btn{flex:1}
+ .banner .acts .btn.ghost{flex:none;width:44px}
+ .brand-t{font-size:15px}
+ .icon-btn{width:34px;height:34px}
+ .top-actions{gap:4px}
+ .tbtn{padding:0 8px}
+ .dt td.wrap{min-width:0;white-space:normal;text-align:right}
+ .dt td{white-space:normal}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <button class="icon-btn rail-toggle" data-act="rail-toggle" title="收合選單" aria-label="收合選單"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+ <div class="brand" data-act="home"><span class="logo">H</span><span class="brand-t">HOWTEH CRM</span><span class="brand-s">· Oracle Redwood</span></div>
+ <div class="gsearch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gq" type="search" placeholder="搜尋客戶、聯絡人、品番、訂單…" autocomplete="off"><div id="gres" class="gres"></div></div>
+ <div class="top-actions">
+  <span id="net" class="net on"></span>
+  <button class="icon-btn m-only" data-act="toggle-search" aria-label="搜尋"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+  <a class="tbtn" href="https://jasonchu327.github.io/business-card-book/" target="_blank" rel="noopener" title="開啟名片簿"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2M14 10h4M14 13h4"/></svg><span class="tl">名片簿 ↗</span></a>
+  <button class="tbtn" id="btnSync" data-act="sync" title="雲端同步"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 01-15.5 6.2M3 12a9 9 0 0115.5-6.2"/><path d="M21 4v5h-5M3 20v-5h5"/></svg><span class="tl">同步</span></button>
+  <span class="sync-time" id="syncTime"></span>
+  <button class="icon-btn" data-act="settings" title="設定" aria-label="設定"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+ </div>
+</header>
+<nav class="rail" id="rail"></nav>
+<main id="main"></main>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="modalRoot"></div>
+<div id="toast" class="toast" role="status"></div>
+<script>
+(function(){
+
+'use strict';
+var LS_KEY='howteh_crm_v1', LS_UI='howteh_crm_ui';
+var GH_REPO_STORE='bcb_gh_repo', GH_TOKEN_STORE='bcb_gh_token', GH_CARDS_PATH_STORE='bcb_gh_path';
+var CRM_PATH_STORE='crm_gh_path', CRM_LAST_SYNC='crm_gh_last_sync', CRM_AUTOSYNC='crm_autosync';
+var GEMINI_KEY_STORE='bcb_gemini_key', CRM_MODEL_STORE='crm_gemini_model';
+var GH_DEFAULT_REPO='JasonChu327/business-card-data', DEFAULT_CRM_PATH='crm-data.json', DEFAULT_CARDS_PATH='cards.json';
+var BCB_URL='https://jasonchu327.github.io/business-card-book/';
+var BCB_LOCAL_KEY='businessCards';
+var MODELS=[['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite（預設・快速）'],['gemini-3.5-flash','Gemini 3.5 Flash（較精準）'],['gemini-3.1-flash-lite','Gemini 3.1 Flash-Lite'],['gemini-2.5-flash','Gemini 2.5 Flash（舊版，可能已下架）']];
+var DEFAULT_MODEL='gemini-3.5-flash-lite';
+var COLS=['customers','contacts','visits','tracking','pricing','requests','orders'];
+var TRANSPORT={'船期':21,'陸運':7,'空運':4};
+var ROLES=['決策者','採購','RD','業務','其他'];
+var ROLE_PILL={'決策者':'o','採購':'t','RD':'b','業務':'y','其他':''};
+var REQ_STATUS=['待確認','備庫存充足可交','需催原廠','已回覆客戶'];
+var REQ_PILL={'待確認':'y','備庫存充足可交':'g','需催原廠':'r','已回覆客戶':'b'};
+var ORDER_STATUS=['已接單','部分出貨','已出貨','已結案','取消'];
+var ORDER_PILL={'已接單':'b','部分出貨':'y','已出貨':'g','已結案':'','取消':'r'};
+var TOPICS=['新案開發','報價議價','交期追蹤','品質議題','Forecast 檢討','拜訪問候','其他'];
+var INDUSTRIES=['EMS 代工','車用電子','工業控制','消費電子','機器人／自動化','通訊網通','醫療電子','其他'];
+var CTYPES=['客戶','廠商','合作夥伴','其他'];
+var CURRENCY_RATE={USD:32.2,TWD:1,RMB:4.45};
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(p){return (p||'id')+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function pad(n){return (n<10?'0':'')+n;}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function today(){return ymd(new Date());}
+function thisMonth(){return today().slice(0,7);}
+function isDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||'');}
+function addDays(s,n){if(!isDate(s))return '';var d=new Date(s+'T00:00:00');d.setDate(d.getDate()+(Number(n)||0));return ymd(d);}
+function dayOff(n){var d=new Date();d.setDate(d.getDate()+n);return ymd(d);}
+function monOff(n){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1);}
+function daysBetween(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);}
+function num(v){if(v===''||v==null)return 0;var n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0;}
+function numOrNull(v){if(v===''||v==null)return null;var n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:null;}
+function fmt(n,d){if(n==null||!isFinite(n))return '—';d=d||0;return Number(n).toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function fmtP(n){if(n==null||!isFinite(n))return '—';return Number(n).toLocaleString('zh-TW',{maximumFractionDigits:4});}
+function money(n){if(n==null||!isFinite(n))return '—';return 'NT$ '+fmt(Math.round(n));}
+function moneyShort(n){if(!isFinite(n))return '—';var a=Math.abs(n);if(a>=1e8)return 'NT$ '+(n/1e8).toFixed(2)+' 億';if(a>=1e4)return 'NT$ '+(n/1e4).toFixed(1)+' 萬';return money(n);}
+function pct(x){return (x==null||!isFinite(x))?'—':(x*100).toFixed(1)+'%';}
+function r4(x){return Math.round(x*10000)/10000;}
+function lsGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+function pill(t,c){return '<span class="pill '+(c||'')+'">'+esc(t)+'</span>';}
+function initials(s){s=String(s||'').trim();return esc(s?s.charAt(0):'?');}
+
+var IC={
+dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>',
+track:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/>',
+check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/>',
+price:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+order:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+sync:'<path d="M21 12a9 9 0 01-15.5 6.2M3 12a9 9 0 0115.5-6.2"/><path d="M21 4v5h-5M3 20v-5h5"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+camera:'<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
+image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+close:'<path d="M6 6l12 12M18 6L6 18"/>',
+back:'<path d="M15 5l-7 7 7 7"/>',
+edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+upload:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+card:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2M14 10h4M14 13h4"/>',
+visit:'<path d="M8 2v4M16 2v4M3 9h18"/><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 14h5"/>',
+phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A17 17 0 013 5a2 2 0 012-2z"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'
+};
+function ic(n,s){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'+(s?' style="width:'+s+'px;height:'+s+'px"':'')+'>'+(IC[n]||'')+'</svg>';}
+
+/* ===================== Data ===================== */
+var S=null;
+function emptyData(){var d={version:1,updatedAt:0,deleted:{},sampleDismissed:false};COLS.forEach(function(c){d[c]=[];});return d;}
+function normData(x){var e=emptyData();if(!x||typeof x!=='object')return e;var src=x.collections&&typeof x.collections==='object'?x.collections:x;COLS.forEach(function(c){e[c]=Array.isArray(src[c])?src[c].filter(function(r){return r&&r.id;}):[];});e.deleted=(x.deleted&&typeof x.deleted==='object')?x.deleted:{};e.updatedAt=Number(x.updatedAt)||0;e.sampleDismissed=!!x.sampleDismissed;return e;}
+function loadData(){var t=lsGet(LS_KEY);if(t){try{return normData(JSON.parse(t));}catch(e){}}return sampleData();}
+function persist(){S.updatedAt=Date.now();lsSet(LS_KEY,JSON.stringify(S));}
+function byId(col,id){if(!id)return null;for(var i=0;i<S[col].length;i++)if(S[col][i].id===id)return S[col][i];return null;}
+function upsert(col,rec){rec.updatedAt=Date.now();var a=S[col],i=a.findIndex(function(r){return r.id===rec.id;});if(i>=0)a[i]=rec;else a.push(rec);delete S.deleted[rec.id];persist();scheduleSync();}
+function removeRec(col,id){var r=byId(col,id);S[col]=S[col].filter(function(x){return x.id!==id;});if(r&&!r.sample)S.deleted[id]=Date.now();persist();scheduleSync();}
+function hasSample(){return COLS.some(function(c){return S[c].some(function(r){return r.sample;});});}
+function realCount(){return COLS.reduce(function(a,c){return a+S[c].filter(function(r){return !r.sample;}).length;},0);}
+function custName(id){var c=byId('customers',id);return c?c.name:'';}
+function contactName(id){var c=byId('contacts',id);return c?c.name:'';}
+
+function sampleData(){
+ var d=emptyData(),T=Date.now();
+ function s(o){o.sample=true;o.updatedAt=T;return o;}
+ d.customers=[
+  s({id:'c_s1',name:'鴻遠電子科技股份有限公司',type:'客戶',industry:'車用電子',endUserType:'車用 Tier 1（BMS／車燈模組）',owner:'Jason',phone:'02-2268-5566',website:'www.example-hy.com.tw',address:'新北市土城區中央路三段 88 號',note:'2027 新平台 BMS 案進入 DV 階段，主推 MLCC 與 DC/DC。'}),
+  s({id:'c_s2',name:'立崴精密工業股份有限公司',type:'客戶',industry:'工業控制',endUserType:'工控 PLC／伺服驅動',owner:'Jason',phone:'04-2358-7788',website:'www.example-lw.com.tw',address:'台中市西屯區工業區一路 120 號',note:'伺服驅動器改版，MCU 需求穩定，關注交期。'}),
+  s({id:'c_s3',name:'深圳華創智能科技有限公司',type:'客戶',industry:'機器人／自動化',endUserType:'服務型／人形機器人',owner:'Jason',phone:'+86-755-8666-1234',website:'www.example-hc.cn',address:'深圳市南山區科技園南區 6 棟',note:'人形機器人關節驅動板量產導入中，拉貨頻繁。'})
+ ];
+ function k(id,c,n,t,dept,role,m,ph,em){return s({id:id,customerId:c,name:n,title:t,dept:dept,role:role,managerId:m||'',phone:ph||'',mobile:'',email:em||'',note:''});}
+ d.contacts=[
+  k('k_s1','c_s1','陳志明','總經理','經營管理','決策者','','02-2268-5566 #100','cm.chen@example-hy.com.tw'),
+  k('k_s2','c_s1','林佩君','採購經理','資材部','採購','k_s1','02-2268-5566 #321','pj.lin@example-hy.com.tw'),
+  k('k_s3','c_s1','王建宏','研發處長','研發處','RD','k_s1','02-2268-5566 #501','jh.wang@example-hy.com.tw'),
+  k('k_s4','c_s1','張雅婷','採購專員','資材部','採購','k_s2','02-2268-5566 #325','yt.chang@example-hy.com.tw'),
+  k('k_s5','c_s1','李俊賢','資深硬體工程師','研發處','RD','k_s3','02-2268-5566 #518','jx.li@example-hy.com.tw'),
+  k('k_s6','c_s2','黃國峰','副總經理','經營管理','決策者','','04-2358-7788 #200','gf.huang@example-lw.com.tw'),
+  k('k_s7','c_s2','吳淑芬','資材課長','資材課','採購','k_s6','04-2358-7788 #230','sf.wu@example-lw.com.tw'),
+  k('k_s8','c_s2','蔡明哲','RD 經理','研發部','RD','k_s6','04-2358-7788 #260','mz.tsai@example-lw.com.tw'),
+  k('k_s9','c_s3','劉偉','CEO','總經辦','決策者','','+86-138-0000-1111','liuwei@example-hc.cn'),
+  k('k_s10','c_s3','周婷','採購總監','供應鏈','採購','k_s9','+86-139-0000-2222','zhouting@example-hc.cn'),
+  k('k_s11','c_s3','趙磊','硬件總監','研發中心','RD','k_s9','+86-137-0000-3333','zhaolei@example-hc.cn'),
+  k('k_s12','c_s3','孫曉','產品 PM','產品部','業務','k_s11','+86-136-0000-4444','sunxiao@example-hc.cn')
+ ];
+ function p(id,pn,b,sp,cur,c,pr){return s({id:id,partNo:pn,brand:b,spec:sp,currency:cur,rate:CURRENCY_RATE[cur],cost:c,price:pr,effective:dayOff(-60),note:''});}
+ d.pricing=[
+  p('p_s1','GRM188R71H104KA93D','Murata','MLCC 0603 0.1µF 50V X7R','USD',0.0021,0.0032),
+  p('p_s2','BD9G341AEFJ-E2','ROHM','降壓 DC/DC 3A 76V HTSOP-J8','USD',0.86,1.18),
+  p('p_s3','STM32G071RBT6','ST','MCU Cortex-M0+ 128KB LQFP64','USD',1.62,2.08),
+  p('p_s4','TPS7A2033PDBVR','TI','LDO 300mA 3.3V SOT-23-5','USD',0.18,0.26),
+  p('p_s5','DRV8323RSRTAR','TI','三相 BLDC 閘極驅動 WQFN-40','USD',2.35,3.05)
+ ];
+ function t(id,eu,pn,fc,pm,fd,tr,am,as,st,ocr){var r={id:id,endUserId:eu,partNo:pn,forecast:fc,planMonth:pm,factoryDate:fd,transport:tr,transportDays:TRANSPORT[tr],estShipManual:false,actualMonth:am||'',actualShip:as,stock:st,note:''};r.estShip=addDays(fd,r.transportDays);if(ocr)r.ocr={confirmed:true,at:dayOff(-35),note:'原廠交期回覆單 #CF-2290'};return s(r);}
+ d.tracking=[
+  t('t_s1','c_s1','GRM188R71H104KA93D',2000000,monOff(0),dayOff(-18),'船期',monOff(0),1850000,300000),
+  t('t_s2','c_s1','BD9G341AEFJ-E2',60000,monOff(0),dayOff(10),'空運','',null,8000),
+  t('t_s3','c_s2','STM32G071RBT6',25000,monOff(-1),dayOff(-40),'陸運',monOff(-1),18000,6000,true),
+  t('t_s4','c_s3','DRV8323RSRTAR',12000,monOff(1),dayOff(25),'船期','',null,3000),
+  t('t_s5','c_s3','TPS7A2033PDBVR',80000,monOff(0),dayOff(-5),'空運',monOff(0),82000,15000)
+ ];
+ d.requests=[
+  s({id:'r_s1',customerId:'c_s3',partNo:'DRV8323RSRTAR',qty:5000,wantDate:dayOff(7),status:'待確認',note:'客戶要求 Pull-in 一週，配合機器人展示機',createdAt:dayOff(-1)}),
+  s({id:'r_s2',customerId:'c_s1',partNo:'GRM188R71H104KA93D',qty:200000,wantDate:dayOff(3),status:'備庫存充足可交',note:'BMS 產線臨時加開',createdAt:dayOff(-2)}),
+  s({id:'r_s3',customerId:'c_s2',partNo:'STM32G071RBT6',qty:8000,wantDate:dayOff(10),status:'需催原廠',note:'伺服驅動改版提前試產',createdAt:dayOff(-3)})
+ ];
+ function o(id,no,c,eu,pn,m,q,so,st){var pr=byPart(d.pricing,pn);return s({id:id,orderNo:no,customerId:c,endUserId:eu,partNo:pn,month:m,qty:q,stockOffset:so,unitPrice:r4(pr.price*pr.rate),unitCost:r4(pr.cost*pr.rate),status:st,note:''});}
+ var ym=monOff(0).replace('-','');
+ d.orders=[
+  o('o_s1','SO-'+monOff(-2).replace('-','')+'-001','c_s1','c_s1','GRM188R71H104KA93D',monOff(-2),1500000,0,'已結案'),
+  o('o_s2','SO-'+monOff(-1).replace('-','')+'-002','c_s1','c_s1','BD9G341AEFJ-E2',monOff(-1),40000,0,'已出貨'),
+  o('o_s3','SO-'+monOff(-1).replace('-','')+'-003','c_s2','c_s2','STM32G071RBT6',monOff(-1),18000,2000,'已出貨'),
+  o('o_s4','SO-'+monOff(-1).replace('-','')+'-004','c_s3','c_s3','DRV8323RSRTAR',monOff(-1),6000,0,'已出貨'),
+  o('o_s5','SO-'+ym+'-005','c_s3','c_s3','TPS7A2033PDBVR',monOff(0),82000,10000,'部分出貨'),
+  o('o_s6','SO-'+ym+'-006','c_s1','c_s1','GRM188R71H104KA93D',monOff(0),1850000,0,'已出貨')
+ ];
+ function v(id,c,dt,ct,tp,sm,ns,fu,dn){return s({id:id,customerId:c,date:dt,contactId:ct,topic:tp,summary:sm,nextStep:ns,followUp:fu,done:!!dn});}
+ d.visits=[
+  v('v_s1','c_s1',dayOff(-6),'k_s2','報價議價','討論 2027 年度 MLCC 年度議價，客戶希望再降 5%；DC/DC 新案需提供 EVB。','提供 Murata 年度價格方案與 ROHM EVB 申請','',false),
+  v('v_s2','c_s3',dayOff(-3),'k_s11','新案開發','人形機器人關節驅動板 V2 改版，評估 DRV8323 替代方案與散熱設計。','安排 TI FAE 線上會議，提供參考設計',dayOff(5),false),
+  v('v_s3','c_s2',dayOff(-12),'k_s7','交期追蹤','STM32G071 交期延長至 16 週，客戶擔心 Q1 斷料。','向 ST 申請 Allocation 並回覆客戶備庫存方案',dayOff(-1),false),
+  v('v_s4','c_s1',dayOff(-20),'k_s3','Forecast 檢討','檢視 Q1 Forecast，BMS 平台用量上修 10%。','已更新產銷追蹤表',dayOff(-10),true)
+ ];
+ d.visits[0].followUp=dayOff(2);
+ return d;
+}
+function byPart(list,pn){pn=String(pn||'').trim().toUpperCase();if(!pn)return null;var best=null;list.forEach(function(r){if(String(r.partNo||'').trim().toUpperCase()===pn){if(!best||String(r.effective||'')>=String(best.effective||''))best=r;}});return best;}
+function priceOf(pn){return byPart(S.pricing,pn);}
+
+/* ===================== Calculations ===================== */
+function trackCalc(t){
+ var days=t.transportDays!=null&&t.transportDays!==''?num(t.transportDays):(TRANSPORT[t.transport]||0);
+ var auto=addDays(t.factoryDate,days);
+ var est=t.estShipManual&&t.estShip?t.estShip:auto;
+ var f=num(t.forecast),a=t.actualShip==null||t.actualShip===''?null:num(t.actualShip);
+ var rate=f>0&&a!=null?a/f:null;
+ var cls='',label='未出貨';
+ if(rate!=null){label=pct(rate);cls=rate>=0.9?'g':(rate>=0.6?'y':'r');}
+ var low=num(t.stock)<f*0.2&&f>0;
+ return {days:days,auto:auto,est:est,rate:rate,diff:a==null?null:a-f,cls:cls,label:label,low:low};
+}
+function stockOf(pn){pn=String(pn||'').trim().toUpperCase();return S.tracking.reduce(function(a,t){return a+(String(t.partNo||'').trim().toUpperCase()===pn?num(t.stock):0);},0);}
+function nextShipOf(pn){pn=String(pn||'').trim().toUpperCase();var best='';S.tracking.forEach(function(t){if(String(t.partNo||'').trim().toUpperCase()!==pn)return;var c=trackCalc(t);if(c.est&&c.est>=today()&&(!best||c.est<best))best=c.est;});return best;}
+function reqCalc(r){var st=stockOf(r.partNo);return {stock:st,gap:st-num(r.qty),next:nextShipOf(r.partNo)};}
+function orderCalc(o){var pr=priceOf(o.partNo);var uc=o.unitCost!=null&&o.unitCost!==''?num(o.unitCost):(pr?pr.cost*num(pr.rate||1):0);var up=num(o.unitPrice);var q=num(o.qty);var rev=q*up,cost=q*uc;return {unitCost:uc,rev:rev,cost:cost,gp:rev-cost,gm:rev>0?(rev-cost)/rev:null};}
+function priceCalc(p){var c=num(p.cost),pr=num(p.price),rt=num(p.rate)||1;return {um:pr-c,gm:pr>0?(pr-c)/pr:null,costT:c*rt,priceT:pr*rt};}
+function activeOrders(){return S.orders.filter(function(o){return o.status!=='取消';});}
+
+/* ===================== UI State & Router ===================== */
+var R={view:'dashboard',cust:null,custTab:'overview',custDetail:false,f:{},marginBy:'part'};
+var VIEWS={
+ dashboard:{t:'總覽儀表板',ic:'dash',tab:'dashboard',sec:'工作台'},
+ customers:{t:'客戶管理',ic:'users',tab:'customers',sec:'客戶'},
+ tracking:{t:'產銷追蹤',ic:'track',tab:'tracking',sec:'產銷'},
+ requests:{t:'客戶 Request & Check',ic:'check',tab:'tracking',sec:'產銷'},
+ pricing:{t:'成本賣價',ic:'price',tab:'pricing',sec:'價格與訂單'},
+ orders:{t:'訂單系統',ic:'order',tab:'orders',sec:'價格與訂單'},
+ margin:{t:'毛利分析',ic:'chart',tab:'orders',sec:'價格與訂單'}
+};
+var TABS=[['dashboard','總覽','dash'],['customers','客戶','users'],['tracking','產銷','track'],['pricing','報價','price'],['orders','訂單','order']];
+function isMobile(){return window.matchMedia('(max-width: 899px)').matches;}
+function go(v,opts){R.view=v;opts=opts||{};if(opts.cust!==undefined){R.cust=opts.cust;R.custDetail=!!opts.cust;}if(opts.tab)R.custTab=opts.tab;if(opts.q!==undefined)R.f[v+'.q']=opts.q;try{history.replaceState(null,'','#'+v);}catch(e){}render();window.scrollTo(0,0);}
+function renderRail(){
+ var h='',sec='';
+ Object.keys(VIEWS).forEach(function(k){var v=VIEWS[k];if(v.sec!==sec){sec=v.sec;h+='<div class="rsec">'+esc(sec)+'</div>';}h+='<div class="ri'+(R.view===k?' on':'')+'" data-act="nav" data-id="'+k+'" title="'+esc(v.t)+'">'+ic(v.ic,20)+'<span class="rl">'+esc(v.t)+'</span></div>';});
+ h+='<div class="rsec">整合</div><a class="ri" href="'+BCB_URL+'" target="_blank" rel="noopener" title="名片簿">'+ic('card',20)+'<span class="rl">名片簿 ↗</span></a>';
+ h+='<div class="ri" data-act="cardsync" title="從名片簿同步客戶">'+ic('sync',20)+'<span class="rl">從名片簿同步客戶</span></div>';
+ h+='<div class="ri" data-act="settings" title="設定">'+ic('gear',20)+'<span class="rl">設定</span></div>';
+ h+='<div class="rfoot">HOWTEH CRM V1<br>Oracle Redwood 介面</div>';
+ $('rail').innerHTML=h;
+ var tb='';var cur=VIEWS[R.view].tab;
+ TABS.forEach(function(t){tb+='<button class="'+(cur===t[0]?'on':'')+'" data-act="nav" data-id="'+t[0]+'">'+ic(t[2])+'<span>'+t[1]+'</span></button>';});
+ $('tabbar').innerHTML=tb;
+}
+function render(){
+ var ae=document.activeElement,aid=ae&&ae.id,ss=null;
+ try{if(ae&&ae.selectionStart!=null)ss=ae.selectionStart;}catch(e){}
+ renderRail();
+ var fn={dashboard:vDashboard,customers:vCustomers,tracking:vTracking,requests:vRequests,pricing:vPricing,orders:vOrders,margin:vMargin}[R.view]||vDashboard;
+ $('main').innerHTML=sampleBanner()+fn();
+ if(aid&&$(aid)&&aid!=='gq'){var el=$(aid);el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss);}catch(e){}}
+}
+function sampleBanner(){
+ if(!hasSample()||S.sampleDismissed)return '';
+ return '<div class="banner"><span>💡 目前顯示範例資料，可隨時一鍵清空並從名片簿同步正式資料</span><div class="acts"><button class="btn sm" data-act="cardsync">'+ic('card')+'從名片簿同步</button><button class="btn sm acc" data-act="clear-sample">清空範例資料</button><button class="btn sm ghost" data-act="dismiss-sample" title="隱藏提示">✕</button></div></div>';
+}
+function ph(title,crumb,acts){return '<div class="ph"><div><div class="crumb">'+esc(crumb||'HOWTEH CRM')+'</div><h1>'+esc(title)+'</h1></div>'+(acts?'<div class="acts">'+acts+'</div>':'')+'</div>';}
+function seg(items,cur){return '<div class="seg">'+items.map(function(i){return '<button class="'+(cur===i[0]?'on':'')+'" data-act="nav" data-id="'+i[0]+'">'+esc(i[1])+'</button>';}).join('')+'</div>';}
+function kpi(l,v,s,c){return '<div class="kpi '+(c||'')+'"><div class="kpi-l">'+esc(l)+'</div><div class="kpi-v">'+v+'</div>'+(s?'<div class="kpi-s">'+s+'</div>':'')+'</div>';}
+function fval(k){return R.f[k]||'';}
+function finput(k,ph){return '<input class="inp grow" id="f_'+k.replace('.','_')+'" data-filter="'+k+'" placeholder="'+esc(ph)+'" value="'+esc(fval(k))+'" type="search">';}
+function fselect(k,label,opts){return '<select class="sel" id="fs_'+k.replace('.','_')+'" data-fsel="'+k+'"><option value="">'+esc(label)+'</option>'+opts.map(function(o){var v=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(fval(k)===v?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select>';}
+function custOpts(){return S.customers.slice().sort(function(a,b){return a.name.localeCompare(b.name,'zh-Hant');}).map(function(c){return [c.id,c.name];});}
+function match(q,arr){q=String(q||'').trim().toLowerCase();if(!q)return true;return arr.some(function(x){return String(x==null?'':x).toLowerCase().indexOf(q)>=0;});}
+function actBtns(t,id){return '<button class="ibtn" data-act="edit" data-t="'+t+'" data-id="'+esc(id)+'" title="編輯">'+ic('edit')+'</button><button class="ibtn del" data-act="del" data-t="'+t+'" data-id="'+esc(id)+'" title="刪除">'+ic('trash')+'</button>';}
+function table(cols,rows,o){
+ o=o||{};
+ if(!rows.length)return '<div class="empty">'+esc(o.empty||'目前沒有資料')+'</div>';
+ var h='<div class="tbl-wrap"><table class="dt"><thead><tr>'+cols.map(function(c){return '<th class="'+(c.num?'num':'')+'">'+esc(c.l)+'</th>';}).join('')+(o.type?'<th></th>':'')+'</tr></thead><tbody>';
+ rows.forEach(function(r){
+  var ra=o.rowAct?' class="clickable" data-act="'+o.rowAct+'" data-t="'+(o.type||'')+'" data-id="'+esc(r.id)+'"':'';
+  h+='<tr'+ra+'>'+cols.map(function(c,i){var v=c.v(r);return '<td data-label="'+esc(c.l)+'" class="'+(c.num?'num ':'')+(i===0?'c-title ':'')+(c.hm?'c-hm ':'')+(c.w?'wrap ':'')+'">'+(v==null?'':v)+'</td>';}).join('')+(o.type?'<td class="c-act">'+actBtns(o.type,r.id)+'</td>':'')+'</tr>';
+ });
+ return h+'</tbody></table></div>';
+}
+
+/* ===================== Dashboard ===================== */
+function vDashboard(){
+ var cm=thisMonth(),fcM=0,fAll=0,aAll=0,stock=0,low=0;
+ S.tracking.forEach(function(t){var c=trackCalc(t);if(t.planMonth===cm)fcM+=num(t.forecast);if(t.actualShip!=null&&t.actualShip!==''){fAll+=num(t.forecast);aAll+=num(t.actualShip);}stock+=num(t.stock);if(c.low)low++;});
+ var rev=0,gp=0;activeOrders().forEach(function(o){var c=orderCalc(o);rev+=c.rev;gp+=c.gp;});
+ var rate=fAll>0?aAll/fAll:null;
+ var h=ph('總覽儀表板','HOWTEH CRM · '+cm,'<button class="btn" data-act="sync">'+ic('sync')+'雲端同步</button><button class="btn pri" data-act="new" data-t="customers">'+ic('plus')+'新增客戶</button>');
+ h+='<div class="kpis">'+kpi('客戶總數',fmt(S.customers.length),'聯絡人 '+fmt(S.contacts.length)+' 位')+kpi('本月 Forecast 總量',fmt(fcM),cm+' 預計接單')+kpi('實際出貨達成率',pct(rate),'已出貨 '+fmt(aAll)+' / Forecast '+fmt(fAll),rate!=null&&rate<0.9?'y':'')+kpi('備庫存總量',fmt(stock),(low?'<span class="red">⚠ 低庫存預警 '+low+' 項</span>':'低庫存預警 0 項'),low?'a':'')+kpi('總營收',moneyShort(rev),'毛利 '+moneyShort(gp))+kpi('平均毛利率',pct(rev>0?gp/rev:null),'共 '+activeOrders().length+' 筆訂單')+'</div>';
+ // follow ups
+ var td=today();
+ var fu=S.visits.filter(function(v){return v.followUp&&!v.done;}).sort(function(a,b){return a.followUp<b.followUp?-1:1;}).slice(0,6);
+ var recent=S.visits.slice().sort(function(a,b){return (b.date||'')<(a.date||'')?-1:1;}).slice(0,5);
+ var pend=S.requests.filter(function(r){return r.status==='待確認'||r.status==='需催原廠';});
+ h+='<div class="grid2">';
+ h+='<div class="panel"><div class="panel-h"><h3>待追蹤提醒</h3><div class="acts"><button class="btn sm" data-act="new" data-t="visits">'+ic('plus')+'新增拜訪報告</button></div></div><div class="list">'+(fu.length?fu.map(function(v){var d=daysBetween(td,v.followUp);var p=d<0?pill('逾期 '+(-d)+' 天','r'):(d===0?pill('今天','y'):pill(d+' 天後','t'));return '<div class="li" data-act="open-cust" data-id="'+v.customerId+'" data-tab="visits"><div><div class="lt">'+esc(custName(v.customerId))+'</div><div class="ls">'+esc(v.nextStep||v.summary||'')+'</div></div><div class="lr">'+p+'<div class="ls">'+esc(v.followUp)+'</div></div></div>';}).join(''):'<div class="empty">目前沒有待追蹤事項 👍</div>')+'</div></div>';
+ h+='<div class="panel"><div class="panel-h"><h3>快速操作</h3></div><div class="qa">'+
+  '<button data-act="new" data-t="customers"><span class="qi">'+ic('users')+'</span>新增客戶</button>'+
+  '<button data-act="new" data-t="visits"><span class="qi">'+ic('visit')+'</span>新增拜訪報告</button>'+
+  '<button class="a" data-act="ocr"><span class="qi">'+ic('camera')+'</span>OCR 確認交期單</button>'+
+  '<button class="a" data-act="cardsync"><span class="qi">'+ic('card')+'</span>從名片簿同步</button>'+
+  '<button data-act="new" data-t="requests"><span class="qi">'+ic('check')+'</span>新增 Request</button>'+
+  '<button data-act="new" data-t="orders"><span class="qi">'+ic('order')+'</span>新增訂單</button></div></div>';
+ h+='</div><div class="grid2 mt">';
+ h+='<div class="panel"><div class="panel-h"><h3>近期拜訪報告</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="customers">查看客戶 →</button></div></div><div class="list">'+(recent.length?recent.map(function(v){return '<div class="li" data-act="open-cust" data-id="'+v.customerId+'" data-tab="visits"><div><div class="lt">'+esc(custName(v.customerId))+' '+pill(v.topic||'拜訪','t')+'</div><div class="ls">'+esc(contactName(v.contactId))+' · '+esc((v.summary||'').slice(0,60))+'</div></div><div class="lr ls">'+esc(v.date)+'</div></div>';}).join(''):'<div class="empty">尚無拜訪報告</div>')+'</div></div>';
+ h+='<div class="panel"><div class="panel-h"><h3>客戶 Request & Check 待處理</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="requests">全部 →</button></div></div><div class="list">'+(pend.length?pend.map(function(r){var c=reqCalc(r);return '<div class="li" data-act="edit" data-t="requests" data-id="'+r.id+'"><div><div class="lt">'+esc(custName(r.customerId))+'</div><div class="ls">'+esc(r.partNo)+' · 需求 '+fmt(num(r.qty))+' · 希望 '+esc(r.wantDate||'—')+'</div></div><div class="lr">'+pill(r.status,REQ_PILL[r.status])+'<div class="ls '+(c.gap<0?'red':'green')+'">'+(c.gap<0?'缺口 ':'餘裕 ')+fmt(Math.abs(c.gap))+'</div></div></div>';}).join(''):'<div class="empty">沒有待處理的 Request</div>')+'</div></div>';
+ h+='</div>';
+ return h;
+}
+
+/* ===================== Customers ===================== */
+function vCustomers(){
+ var q=fval('cust.q'),ind=fval('cust.ind'),own=fval('cust.own');
+ var owners=[];S.customers.forEach(function(c){if(c.owner&&owners.indexOf(c.owner)<0)owners.push(c.owner);});
+ var list=S.customers.filter(function(c){if(ind&&c.industry!==ind)return false;if(own&&c.owner!==own)return false;var cn=S.contacts.filter(function(k){return k.customerId===c.id;}).map(function(k){return k.name;}).join(' ');return match(q,[c.name,c.industry,c.endUserType,c.owner,c.address,cn]);}).sort(function(a,b){return a.name.localeCompare(b.name,'zh-Hant');});
+ if(R.cust&&!byId('customers',R.cust)){R.cust=null;R.custDetail=false;}
+ if(!R.cust&&list.length&&!isMobile())R.cust=list[0].id;
+ var acts='<a class="btn" href="'+BCB_URL+'" target="_blank" rel="noopener">'+ic('ext')+'開啟名片簿 ↗</a><button class="btn" data-act="cardsync">'+ic('card')+'從名片簿同步客戶</button><button class="btn pri" data-act="new" data-t="customers">'+ic('plus')+'新增客戶</button>';
+ var mobileDetail=isMobile()&&R.custDetail&&R.cust;
+ var h='';
+ if(!mobileDetail)h+=ph('客戶管理','客戶 · 組織架構 · 拜訪報告',acts);
+ var left='<div class="panel"><div class="toolbar clist-tb">'+finput('cust.q','搜尋客戶／聯絡人…')+fselect('cust.ind','全部產業',INDUSTRIES)+fselect('cust.own','全部業務',owners)+'</div><div class="clist">'+(list.length?list.map(function(c){var n=S.contacts.filter(function(k){return k.customerId===c.id;}).length;return '<div class="ci'+(c.id===R.cust&&!isMobile()?' on':'')+'" data-act="open-cust" data-id="'+c.id+'"><div class="cn">'+esc(c.name)+'</div><div class="cm">'+pill(c.industry||'未分類','t')+(c.type&&c.type!=='客戶'?pill(c.type,''):'')+'<span>👤 '+n+'</span><span>業務 '+esc(c.owner||'—')+'</span>'+(c.sample?'<span>範例</span>':'')+'</div></div>';}).join(''):'<div class="empty">找不到客戶。<br>可按「從名片簿同步客戶」匯入。</div>')+'</div></div>';
+ if(isMobile()){h+=mobileDetail?custDetail(byId('customers',R.cust)):left;return h;}
+ h+='<div class="split">'+left+'<div>'+(R.cust?custDetail(byId('customers',R.cust)):'<div class="panel empty">請選擇左側客戶</div>')+'</div></div>';
+ return h;
+}
+function custDetail(c){
+ if(!c)return '';
+ var kids=S.contacts.filter(function(k){return k.customerId===c.id;});
+ var vis=S.visits.filter(function(v){return v.customerId===c.id;});
+ var trk=S.tracking.filter(function(t){return t.endUserId===c.id;});
+ var ords=S.orders.filter(function(o){return o.customerId===c.id||o.endUserId===c.id;});
+ var rev=0,gp=0;ords.forEach(function(o){if(o.status==='取消')return;var x=orderCalc(o);rev+=x.rev;gp+=x.gp;});
+ var fc=trk.reduce(function(a,t){return a+num(t.forecast);},0);
+ var tabs=[['overview','概覽'],['org','組織架構（'+kids.length+'）'],['visits','拜訪報告（'+vis.length+'）'],['related','關聯產銷與訂單']];
+ var h='<div class="panel">';
+ h+='<div class="dh">'+(isMobile()?'<button class="ibtn" data-act="cust-back" title="返回">'+ic('back',22)+'</button>':'')+'<div class="av">'+initials(c.name)+'</div><div style="flex:1;min-width:0"><h2>'+esc(c.name)+'</h2><div class="cm" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+pill(c.type||'客戶','o')+pill(c.industry||'未分類','t')+(c.endUserType?pill(c.endUserType,'b'):'')+'</div></div><div class="acts"><button class="btn sm" data-act="edit" data-t="customers" data-id="'+c.id+'">'+ic('edit')+'編輯</button><button class="btn sm" data-act="new" data-t="visits" data-p="'+c.id+'">'+ic('plus')+'拜訪報告</button><button class="btn sm danger" data-act="del" data-t="customers" data-id="'+c.id+'">'+ic('trash')+'</button></div></div>';
+ h+='<div class="tabs">'+tabs.map(function(t){return '<button class="'+(R.custTab===t[0]?'on':'')+'" data-act="cust-tab" data-id="'+t[0]+'">'+esc(t[1])+'</button>';}).join('')+'</div><div class="panel-b">';
+ if(R.custTab==='overview'){
+  h+='<div class="mini-kpis"><span class="mk">聯絡人<b>'+kids.length+'</b></span><span class="mk">拜訪次數<b>'+vis.length+'</b></span><span class="mk">Forecast 總量<b>'+fmt(fc)+'</b></span><span class="mk">營收<b>'+moneyShort(rev)+'</b></span><span class="mk">毛利率<b>'+pct(rev>0?gp/rev:null)+'</b></span></div>';
+  h+='<div class="kv">'+[['公司名稱',c.name],['類型',c.type],['產業',c.industry],['End User 屬性',c.endUserType],['負責業務',c.owner],['電話',c.phone],['網站',c.website]].map(function(x){return '<div><div class="k">'+x[0]+'</div><div class="v">'+esc(x[1]||'—')+'</div></div>';}).join('')+'<div class="full"><div class="k">地址</div><div class="v">'+esc(c.address||'—')+'</div></div><div class="full"><div class="k">備註</div><div class="v" style="white-space:pre-wrap">'+esc(c.note||'—')+'</div></div>'+(c.source?'<div class="full"><div class="k">資料來源</div><div class="v">'+esc(c.source)+'</div></div>':'')+'</div>';
+ } else if(R.custTab==='org'){
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><div class="legend">'+ROLES.map(function(r){return pill(r+' '+kids.filter(function(k){return (k.role||'其他')===r;}).length,ROLE_PILL[r]);}).join('')+'</div><button class="btn sm pri" style="margin-left:auto" data-act="new" data-t="contacts" data-p="'+c.id+'">'+ic('plus')+'新增聯絡人</button></div>';
+  h+=orgTree(kids);
+ } else if(R.custTab==='visits'){
+  h+='<div style="display:flex;margin-bottom:10px"><button class="btn sm pri" style="margin-left:auto" data-act="new" data-t="visits" data-p="'+c.id+'">'+ic('plus')+'新增拜訪報告</button></div>';
+  h+=table([
+   {l:'拜訪日期',v:function(v){return esc(v.date)+' '+pill(v.topic||'拜訪','t');}},
+   {l:'拜訪對象',v:function(v){return esc(contactName(v.contactId)||v.contactText||'—');}},
+   {l:'拜訪重點',w:1,v:function(v){return '<span style="white-space:pre-wrap">'+esc(v.summary||'')+'</span>';}},
+   {l:'下一步待辦',w:1,v:function(v){return esc(v.nextStep||'');}},
+   {l:'下次追蹤',v:function(v){if(!v.followUp)return '—';if(v.done)return pill('已完成','g');var d=daysBetween(today(),v.followUp);return esc(v.followUp)+' '+(d<0?pill('逾期','r'):pill(d+' 天後','t'));}}
+  ],vis.slice().sort(function(a,b){return (b.date||'')<(a.date||'')?-1:1;}),{type:'visits',empty:'尚無拜訪報告'});
+ } else {
+  h+='<div class="sec-t">產銷追蹤（End User = 此客戶）</div>'+trackTable(trk);
+  h+='<div class="sec-t">訂單</div>'+orderTable(ords);
+  var rq=S.requests.filter(function(r){return r.customerId===c.id;});
+  h+='<div class="sec-t">Request & Check</div>'+reqTable(rq);
+ }
+ return h+'</div></div>';
+}
+function orgTree(kids){
+ if(!kids.length)return '<div class="empty">尚無聯絡人，可新增或從名片簿同步。</div>';
+ var ids={};kids.forEach(function(k){ids[k.id]=1;});
+ var order={'決策者':0,'採購':1,'RD':2,'業務':3,'其他':4};
+ function sorted(a){return a.slice().sort(function(x,y){return (order[x.role]||4)-(order[y.role]||4)||String(x.name).localeCompare(String(y.name),'zh-Hant');});}
+ var seen={};
+ function node(k){
+  if(seen[k.id])return '';seen[k.id]=1;
+  var ch=sorted(kids.filter(function(x){return x.managerId===k.id&&x.id!==k.id;}));
+  var role=k.role||'其他';
+  return '<li><div class="node r-'+esc(role)+'"><div class="navatar">'+initials(k.name)+'</div><div style="min-width:0"><div class="nm">'+esc(k.name)+' '+pill(role,ROLE_PILL[role])+'</div><div class="nt">'+esc([k.title,k.dept].filter(Boolean).join(' · ')||'—')+(k.managerId&&ids[k.managerId]?' ｜ 直屬：'+esc(contactName(k.managerId)):'')+'</div><div class="nc">'+(k.phone||k.mobile?'<a href="tel:'+esc(k.mobile||k.phone)+'">'+ic('phone',14)+' '+esc(k.mobile||k.phone)+'</a>':'')+(k.email?'<a href="mailto:'+esc(k.email)+'">'+ic('mail',14)+' '+esc(k.email)+'</a>':'')+(k.cardId?'<span class="muted">📇 名片簿</span>':'')+'</div></div><div class="na">'+actBtns('contacts',k.id)+'</div></div>'+(ch.length?'<ul>'+ch.map(node).join('')+'</ul>':'')+'</li>';
+ }
+ var roots=sorted(kids.filter(function(k){return !k.managerId||!ids[k.managerId]||k.managerId===k.id;}));
+ var h='<ul class="tree">'+roots.map(node).join('');
+ kids.forEach(function(k){if(!seen[k.id])h+=node(k);});
+ return h+'</ul>';
+}
+
+/* ===================== Tracking ===================== */
+function trackTable(rows){
+ return table([
+  {l:'End User',v:function(t){return esc(custName(t.endUserId)||'—');}},
+  {l:'品番',v:function(t){var p=priceOf(t.partNo);return '<b>'+esc(t.partNo)+'</b>'+(p?'<span class="sub">'+esc(p.brand||'')+' '+esc(p.spec||'')+'</span>':'');}},
+  {l:'Forecast',num:1,v:function(t){return fmt(num(t.forecast));}},
+  {l:'預計接單',v:function(t){return esc(t.planMonth||'—');}},
+  {l:'原廠交期',v:function(t){return esc(t.factoryDate||'—');}},
+  {l:'運輸方式',v:function(t){return t.transport?esc(t.transport)+' <span class="muted">+'+trackCalc(t).days+'天</span>':'—';}},
+  {l:'預計出貨',v:function(t){var c=trackCalc(t);return '<b>'+esc(c.est||'—')+'</b>'+(t.estShipManual?' <span class="muted" title="手動微調">✎</span>':'');}},
+  {l:'實際接單',v:function(t){return esc(t.actualMonth||'—');}},
+  {l:'實際出貨',num:1,v:function(t){return t.actualShip==null||t.actualShip===''?'—':fmt(num(t.actualShip));}},
+  {l:'備庫存',num:1,v:function(t){var c=trackCalc(t);return fmt(num(t.stock))+(c.low?' '+pill('低','r'):'');}},
+  {l:'達成率',v:function(t){var c=trackCalc(t);return pill(c.label,c.cls);}},
+  {l:'差異數',num:1,v:function(t){var c=trackCalc(t);return c.diff==null?'—':'<span class="'+(c.diff<0?'red':'green')+'">'+(c.diff>0?'+':'')+fmt(c.diff)+'</span>';}},
+  {l:'OCR',v:function(t){return t.ocr&&t.ocr.confirmed?'<span title="'+esc((t.ocr.at||'')+' '+(t.ocr.note||''))+'">'+pill('OCR 已確認 ✓','g')+'</span>':'<span class="muted">—</span>';}}
+ ],rows,{type:'tracking',empty:'尚無產銷追蹤資料'});
+}
+function vTracking(){
+ var q=fval('trk.q'),eu=fval('trk.eu'),m=fval('trk.m');
+ var months=[];S.tracking.forEach(function(t){if(t.planMonth&&months.indexOf(t.planMonth)<0)months.push(t.planMonth);});months.sort();
+ var rows=S.tracking.filter(function(t){if(eu&&t.endUserId!==eu)return false;if(m&&t.planMonth!==m)return false;return match(q,[t.partNo,custName(t.endUserId),t.note,t.transport]);}).sort(function(a,b){return (a.planMonth||'')<(b.planMonth||'')?-1:((a.planMonth||'')>(b.planMonth||'')?1:String(a.partNo).localeCompare(String(b.partNo)));});
+ var f=0,a=0,fa=0,ocr=0,low=0;rows.forEach(function(t){f+=num(t.forecast);if(t.actualShip!=null&&t.actualShip!==''){a+=num(t.actualShip);fa+=num(t.forecast);}if(t.ocr&&t.ocr.confirmed)ocr++;if(trackCalc(t).low)low++;});
+ var h=ph('核心產銷追蹤表','End User × 品番 · Forecast & Delivery','<button class="btn acc" data-act="ocr">'+ic('camera')+'📷 OCR 確認交期單</button><button class="btn pri" data-act="new" data-t="tracking">'+ic('plus')+'新增追蹤</button>');
+ h+=seg([['tracking','產銷追蹤表'],['requests','Request & Check']],'tracking');
+ h+='<div class="mini-kpis"><span class="mk">筆數<b>'+rows.length+'</b></span><span class="mk">Forecast<b>'+fmt(f)+'</b></span><span class="mk">已出貨達成率<b>'+pct(fa>0?a/fa:null)+'</b></span><span class="mk">OCR 已確認<b>'+ocr+'</b></span><span class="mk">低庫存<b class="'+(low?'red':'')+'">'+low+'</b></span></div>';
+ h+='<div class="panel tblp"><div class="toolbar">'+finput('trk.q','搜尋品番／End User…')+fselect('trk.eu','全部 End User',custOpts())+fselect('trk.m','全部月份',months)+'<button class="btn" data-act="csv-tracking">'+ic('download')+'匯出 CSV</button></div>'+trackTable(rows)+'</div>';
+ h+='<div class="hint mt">運輸天數預設：船期 +21 天、陸運 +7 天、空運 +4 天（可在每筆自訂）；預計出貨 = 原廠交期 + 運輸天數，可勾選手動微調。達成率 = 實際出貨 ÷ Forecast（≥90% 綠、60–90% 黃、&lt;60% 紅）。低庫存 = 備庫存 &lt; Forecast 20%。</div>';
+ return h;
+}
+/* ===================== Requests ===================== */
+function reqTable(rows){
+ return table([
+  {l:'客戶',v:function(r){return esc(custName(r.customerId)||'—');}},
+  {l:'品番',v:function(r){return '<b>'+esc(r.partNo)+'</b>';}},
+  {l:'需求數量',num:1,v:function(r){return fmt(num(r.qty));}},
+  {l:'希望交期',v:function(r){return esc(r.wantDate||'—');}},
+  {l:'目前備庫存',num:1,v:function(r){return fmt(reqCalc(r).stock);}},
+  {l:'缺口/餘裕',num:1,v:function(r){var c=reqCalc(r);return c.gap<0?pill('缺口 '+fmt(-c.gap),'r'):pill('餘裕 '+fmt(c.gap),'g');}},
+  {l:'最近預計出貨',v:function(r){return esc(reqCalc(r).next||'—');}},
+  {l:'狀態',v:function(r){return pill(r.status||'待確認',REQ_PILL[r.status||'待確認']);}},
+  {l:'備註',w:1,v:function(r){return esc(r.note||'');}}
+ ],rows,{type:'requests',empty:'尚無客戶 Request'});
+}
+function vRequests(){
+ var q=fval('req.q'),st=fval('req.st');
+ var rows=S.requests.filter(function(r){if(st&&r.status!==st)return false;return match(q,[r.partNo,custName(r.customerId),r.note]);}).sort(function(a,b){return (a.wantDate||'')<(b.wantDate||'')?-1:1;});
+ var h=ph('客戶 Request & Check','拉貨與備庫存快查（連動產銷追蹤表的備庫存與預計出貨）','<button class="btn pri" data-act="new" data-t="requests">'+ic('plus')+'新增 Request</button>');
+ h+=seg([['tracking','產銷追蹤表'],['requests','Request & Check']],'requests');
+ var cnt={};REQ_STATUS.forEach(function(s){cnt[s]=0;});S.requests.forEach(function(r){cnt[r.status||'待確認']=(cnt[r.status||'待確認']||0)+1;});
+ h+='<div class="mini-kpis">'+REQ_STATUS.map(function(s){return '<span class="mk">'+esc(s)+'<b>'+cnt[s]+'</b></span>';}).join('')+'</div>';
+ h+='<div class="panel tblp"><div class="toolbar">'+finput('req.q','搜尋客戶／品番…')+fselect('req.st','全部狀態',REQ_STATUS)+'</div>'+reqTable(rows)+'</div>';
+ return h;
+}
+/* ===================== Pricing ===================== */
+function vPricing(){
+ var q=fval('pr.q'),cur=fval('pr.cur');
+ var rows=S.pricing.filter(function(p){if(cur&&p.currency!==cur)return false;return match(q,[p.partNo,p.brand,p.spec,p.note]);}).sort(function(a,b){return String(a.partNo).localeCompare(String(b.partNo));});
+ var h=ph('成本賣價系統','以品番為主鍵 · 連動產銷追蹤與訂單','<button class="btn" data-act="csv-pricing">'+ic('download')+'匯出 CSV</button><button class="btn pri" data-act="new" data-t="pricing">'+ic('plus')+'新增品番</button>');
+ var gmAvg=0,n=0;rows.forEach(function(p){var c=priceCalc(p);if(c.gm!=null){gmAvg+=c.gm;n++;}});
+ h+='<div class="mini-kpis"><span class="mk">品番數<b>'+rows.length+'</b></span><span class="mk">平均單位毛利率<b>'+pct(n?gmAvg/n:null)+'</b></span></div>';
+ h+='<div class="panel tblp"><div class="toolbar">'+finput('pr.q','搜尋品番／品牌／規格…')+fselect('pr.cur','全部幣別',['USD','TWD','RMB'])+'</div>'+table([
+  {l:'品番',v:function(p){return '<b>'+esc(p.partNo)+'</b>';}},
+  {l:'原廠品牌',v:function(p){return esc(p.brand||'—');}},
+  {l:'品名規格',v:function(p){return esc(p.spec||'—');}},
+  {l:'幣別',v:function(p){return esc(p.currency||'USD');}},
+  {l:'匯率',num:1,v:function(p){return fmtP(num(p.rate));}},
+  {l:'進貨成本',num:1,v:function(p){return fmtP(num(p.cost));}},
+  {l:'客戶賣價',num:1,v:function(p){return fmtP(num(p.price));}},
+  {l:'單位毛利',num:1,v:function(p){return fmtP(r4(priceCalc(p).um));}},
+  {l:'毛利率',v:function(p){var g=priceCalc(p).gm;return pill(pct(g),g==null?'':(g>=0.25?'g':(g>=0.15?'y':'r')));}},
+  {l:'台幣成本/賣價',num:1,v:function(p){var c=priceCalc(p);return fmtP(r4(c.costT))+' / '+fmtP(r4(c.priceT));}},
+  {l:'生效日',v:function(p){return esc(p.effective||'—');}},
+  {l:'備註',w:1,v:function(p){return esc(p.note||'');}}
+ ],rows,{type:'pricing',empty:'尚無成本賣價資料'})+'</div>';
+ return h;
+}
+/* ===================== Orders ===================== */
+function orderTable(rows){
+ return table([
+  {l:'訂單編號',v:function(o){return '<b>'+esc(o.orderNo||'—')+'</b>';}},
+  {l:'客戶',v:function(o){return esc(custName(o.customerId)||'—');}},
+  {l:'End User',v:function(o){return esc(custName(o.endUserId)||'—');}},
+  {l:'品番',v:function(o){return esc(o.partNo);}},
+  {l:'接單月份',v:function(o){return esc(o.month||'—');}},
+  {l:'實際出貨量',num:1,v:function(o){return fmt(num(o.qty));}},
+  {l:'備庫存扣抵',num:1,v:function(o){return fmt(num(o.stockOffset));}},
+  {l:'成交單價',num:1,v:function(o){return fmtP(num(o.unitPrice));}},
+  {l:'進貨成本',num:1,v:function(o){return fmtP(r4(orderCalc(o).unitCost));}},
+  {l:'營收',num:1,v:function(o){return money(orderCalc(o).rev);}},
+  {l:'總成本',num:1,v:function(o){return money(orderCalc(o).cost);}},
+  {l:'毛利額',num:1,v:function(o){var c=orderCalc(o);return '<b class="'+(c.gp<0?'red':'')+'">'+money(c.gp)+'</b>';}},
+  {l:'毛利率',v:function(o){var g=orderCalc(o).gm;return pill(pct(g),g==null?'':(g>=0.25?'g':(g>=0.15?'y':'r')));}},
+  {l:'狀態',v:function(o){return pill(o.status||'已接單',ORDER_PILL[o.status||'已接單']);}}
+ ],rows,{type:'orders',empty:'尚無訂單'});
+}
+function vOrders(){
+ var q=fval('ord.q'),m=fval('ord.m'),st=fval('ord.st');
+ var months=[];S.orders.forEach(function(o){if(o.month&&months.indexOf(o.month)<0)months.push(o.month);});months.sort().reverse();
+ var rows=S.orders.filter(function(o){if(m&&o.month!==m)return false;if(st&&o.status!==st)return false;return match(q,[o.orderNo,o.partNo,custName(o.customerId),custName(o.endUserId)]);}).sort(function(a,b){return (b.month||'')<(a.month||'')?-1:((b.month||'')>(a.month||'')?1:String(b.orderNo).localeCompare(String(a.orderNo)));});
+ var rev=0,gp=0;rows.forEach(function(o){if(o.status==='取消')return;var c=orderCalc(o);rev+=c.rev;gp+=c.gp;});
+ var h=ph('訂單系統','訂單 → 毛利分析（成交價 × 成本賣價自動帶入）','<button class="btn" data-act="csv-orders">'+ic('download')+'匯出 Excel (CSV)</button><button class="btn pri" data-act="new" data-t="orders">'+ic('plus')+'新增訂單</button>');
+ h+=seg([['orders','訂單明細'],['margin','毛利分析']],'orders');
+ h+='<div class="mini-kpis"><span class="mk">訂單數<b>'+rows.length+'</b></span><span class="mk">營收<b>'+moneyShort(rev)+'</b></span><span class="mk">毛利額<b>'+moneyShort(gp)+'</b></span><span class="mk">毛利率<b>'+pct(rev>0?gp/rev:null)+'</b></span></div>';
+ h+='<div class="panel tblp"><div class="toolbar">'+finput('ord.q','搜尋訂單編號／客戶／品番…')+fselect('ord.m','全部月份',months)+fselect('ord.st','全部狀態',ORDER_STATUS)+'</div>'+orderTable(rows)+'</div><div class="hint mt">金額單位：新台幣（NT$）。進貨成本依成本賣價表「進貨成本 × 匯率」自動帶入，可於訂單內自訂。取消的訂單不計入營收。</div>';
+ return h;
+}
+function marginGroups(by){
+ var g={};
+ activeOrders().forEach(function(o){
+  var k=by==='cust'?(custName(o.customerId)||'（未指定）'):(by==='month'?(o.month||'（未指定）'):(o.partNo||'（未指定）'));
+  var c=orderCalc(o);if(!g[k])g[k]={k:k,rev:0,cost:0,gp:0,qty:0,n:0};
+  g[k].rev+=c.rev;g[k].cost+=c.cost;g[k].gp+=c.gp;g[k].qty+=num(o.qty);g[k].n++;
+ });
+ var a=Object.keys(g).map(function(k){var x=g[k];x.gm=x.rev>0?x.gp/x.rev:null;return x;});
+ if(by==='month')a.sort(function(x,y){return x.k<y.k?-1:1;});else a.sort(function(x,y){return y.rev-x.rev;});
+ return a;
+}
+function vMargin(){
+ var by=R.marginBy,a=marginGroups(by);
+ var h=ph('毛利分析','訂單 → 毛利分析儀表板','<button class="btn" data-act="csv-margin">'+ic('download')+'匯出 Excel (CSV)</button>');
+ h+=seg([['orders','訂單明細'],['margin','毛利分析']],'margin');
+ var rev=0,gp=0,cost=0;a.forEach(function(x){rev+=x.rev;gp+=x.gp;cost+=x.cost;});
+ h+='<div class="kpis">'+kpi('總營收',moneyShort(rev),money(rev))+kpi('總成本',moneyShort(cost),money(cost))+kpi('毛利額',moneyShort(gp),money(gp),'a')+kpi('平均毛利率',pct(rev>0?gp/rev:null),'共 '+activeOrders().length+' 筆訂單')+'</div>';
+ var mx=a.reduce(function(m,x){return Math.max(m,x.rev);},0)||1;
+ h+='<div class="panel"><div class="panel-h"><h3>彙總圖表</h3><div class="acts"><div class="seg" style="margin:0">'+[['part','依品番'],['cust','依客戶'],['month','依月份']].map(function(i){return '<button class="'+(by===i[0]?'on':'')+'" data-act="margin-by" data-id="'+i[0]+'">'+i[1]+'</button>';}).join('')+'</div></div></div><div class="panel-b">';
+ h+='<div class="chart-legend"><span><i style="background:#B8DCD8"></i>營收</span><span><i style="background:var(--accent)"></i>毛利額</span></div>';
+ h+=a.length?'<div class="bars">'+a.map(function(x){return '<div class="bar-row"><div class="bar-l" title="'+esc(x.k)+'">'+esc(x.k)+'</div><div class="bar-track"><div class="bar" style="width:'+(x.rev/mx*100).toFixed(1)+'%"></div><div class="bar gp" style="width:'+(Math.max(0,x.gp)/mx*100).toFixed(1)+'%"></div></div><div class="bar-v">'+moneyShort(x.rev)+'<br><span class="muted">毛利 '+pct(x.gm)+'</span></div></div>';}).join('')+'</div>':'<div class="empty">尚無訂單資料</div>';
+ h+='</div></div><div class="panel tblp mt">'+table([
+  {l:by==='cust'?'客戶':(by==='month'?'月份':'品番'),v:function(x){return '<b>'+esc(x.k)+'</b>';}},
+  {l:'訂單數',num:1,v:function(x){return fmt(x.n);}},
+  {l:'出貨量',num:1,v:function(x){return fmt(x.qty);}},
+  {l:'營收',num:1,v:function(x){return money(x.rev);}},
+  {l:'成本',num:1,v:function(x){return money(x.cost);}},
+  {l:'毛利額',num:1,v:function(x){return '<b>'+money(x.gp)+'</b>';}},
+  {l:'毛利率',v:function(x){return pill(pct(x.gm),x.gm==null?'':(x.gm>=0.25?'g':(x.gm>=0.15?'y':'r')));}}
+ ],a.map(function(x,i){x.id='g'+i;return x;}),{empty:'尚無資料'})+'</div>';
+ return h;
+}
+/* ===================== CSV ===================== */
+function csvCell(v){v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function downloadCsv(name,rows){
+ var txt='\ufeff'+rows.map(function(r){return r.map(csvCell).join(',');}).join('\r\n');
+ var blob=new Blob([txt],{type:'text/csv;charset=utf-8'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);toast('已匯出 '+name,'ok');
+}
+function stamp(){return today().replace(/-/g,'');}
+function csvOrders(){var rows=[['訂單編號','客戶','End User','品番','接單月份','實際出貨量','備庫存扣抵','成交單價(NT$)','進貨成本(NT$)','營收','總成本','毛利額','毛利率%','狀態']];S.orders.forEach(function(o){var c=orderCalc(o);rows.push([o.orderNo,custName(o.customerId),custName(o.endUserId),o.partNo,o.month,num(o.qty),num(o.stockOffset),num(o.unitPrice),r4(c.unitCost),Math.round(c.rev),Math.round(c.cost),Math.round(c.gp),c.gm==null?'':(c.gm*100).toFixed(2),o.status]);});downloadCsv('HOWTEH_訂單明細_'+stamp()+'.csv',rows);}
+function csvMargin(){var lab={part:'品番',cust:'客戶',month:'月份'}[R.marginBy];var rows=[[lab,'訂單數','出貨量','營收','成本','毛利額','毛利率%']];marginGroups(R.marginBy).forEach(function(x){rows.push([x.k,x.n,x.qty,Math.round(x.rev),Math.round(x.cost),Math.round(x.gp),x.gm==null?'':(x.gm*100).toFixed(2)]);});downloadCsv('HOWTEH_毛利分析_依'+lab+'_'+stamp()+'.csv',rows);}
+function csvTracking(){var rows=[['End User','品番','Forecast','預計接單','原廠交期','運輸方式','運輸天數','預計出貨','實際接單月份','實際出貨','備庫存','達成率%','差異數','OCR 確認']];S.tracking.forEach(function(t){var c=trackCalc(t);rows.push([custName(t.endUserId),t.partNo,num(t.forecast),t.planMonth,t.factoryDate,t.transport,c.days,c.est,t.actualMonth,t.actualShip==null?'':t.actualShip,num(t.stock),c.rate==null?'':(c.rate*100).toFixed(1),c.diff==null?'':c.diff,t.ocr&&t.ocr.confirmed?'是':'']);});downloadCsv('HOWTEH_產銷追蹤_'+stamp()+'.csv',rows);}
+function csvPricing(){var rows=[['品番','原廠品牌','品名規格','幣別','匯率','進貨成本','客戶賣價','單位毛利','毛利率%','生效日','備註']];S.pricing.forEach(function(p){var c=priceCalc(p);rows.push([p.partNo,p.brand,p.spec,p.currency,p.rate,p.cost,p.price,r4(c.um),c.gm==null?'':(c.gm*100).toFixed(2),p.effective,p.note]);});downloadCsv('HOWTEH_成本賣價_'+stamp()+'.csv',rows);}
+
+/* ===================== Modal & Forms ===================== */
+function openModal(title,body,foot,wide){
+ $('modalRoot').innerHTML='<div class="mback" data-act="mback"><div class="modal'+(wide?' wide':'')+'" role="dialog"><div class="mh"><h3>'+esc(title)+'</h3><button class="ibtn x" data-act="modal-close" title="關閉">'+ic('close',22)+'</button></div><div class="mb" id="mbody">'+body+'</div>'+(foot?'<div class="mf">'+foot+'</div>':'')+'</div></div>';
+ document.body.style.overflow='hidden';
+}
+function closeModal(){$('modalRoot').innerHTML='';document.body.style.overflow='';}
+function partOpts(){return S.pricing.map(function(p){return p.partNo;}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).sort();}
+function contactOpts(cid,exclude){return S.contacts.filter(function(k){return k.customerId===cid&&k.id!==exclude;}).map(function(k){return [k.id,k.name+(k.title?'（'+k.title+'）':'')];});}
+var FORMS={
+ customers:{t:'客戶',fields:[
+  {k:'name',l:'公司名稱',req:1,full:1},{k:'type',l:'類型',type:'select',opts:CTYPES,def:'客戶'},{k:'industry',l:'產業',type:'select',opts:INDUSTRIES,def:'其他'},
+  {k:'endUserType',l:'End User 屬性',ph:'例如：車用 Tier 1／品牌商／EMS'},{k:'owner',l:'負責業務',def:'Jason'},{k:'phone',l:'電話',type:'tel'},{k:'website',l:'網站'},
+  {k:'address',l:'地址',full:1},{k:'note',l:'備註',type:'textarea',full:1}]},
+ contacts:{t:'聯絡人',fields:[
+  {k:'customerId',l:'所屬客戶',type:'select',opts:function(){return custOpts();},req:1,full:1},
+  {k:'name',l:'姓名',req:1},{k:'title',l:'職稱'},{k:'dept',l:'部門'},{k:'role',l:'角色層級',type:'select',opts:ROLES,def:'其他'},
+  {k:'managerId',l:'直屬主管',type:'select',opts:function(v){return [['','（無／最上層）']].concat(contactOpts(v.customerId,v.id));},dep:'customerId',full:1},
+  {k:'phone',l:'電話',type:'tel'},{k:'mobile',l:'手機',type:'tel'},{k:'email',l:'Email',type:'email',full:1},{k:'note',l:'備註',type:'textarea',full:1}]},
+ visits:{t:'拜訪報告',fields:[
+  {k:'customerId',l:'客戶',type:'select',opts:function(){return custOpts();},req:1},{k:'date',l:'拜訪日期',type:'date',def:today,req:1},
+  {k:'contactId',l:'拜訪對象',type:'select',opts:function(v){return [['','（未指定）']].concat(contactOpts(v.customerId));},dep:'customerId'},{k:'topic',l:'議題分類',type:'select',opts:TOPICS,def:'新案開發'},
+  {k:'summary',l:'拜訪重點摘要',type:'textarea',full:1,req:1},{k:'nextStep',l:'下一步待辦',type:'textarea',full:1},
+  {k:'followUp',l:'下次追蹤日',type:'date'},{k:'done',l:'追蹤事項已完成',type:'check'}]},
+ tracking:{t:'產銷追蹤',fields:[
+  {k:'endUserId',l:'End User',type:'select',opts:function(){return [['','（請選擇）']].concat(custOpts());},req:1},
+  {k:'partNo',l:'品番',list:'partList',req:1,ph:'可輸入或從成本賣價表選取'},
+  {k:'forecast',l:'Forecast（數量）',type:'number'},{k:'planMonth',l:'預計接單（月份）',type:'month',def:thisMonth},
+  {k:'factoryDate',l:'原廠交期',type:'date'},{k:'transport',l:'運輸方式',type:'select',opts:['船期','陸運','空運'],def:'船期'},
+  {k:'transportDays',l:'運輸天數（可自訂）',type:'number',def:function(){return 21;}},{k:'estShip',l:'預計出貨（自動推算）',type:'date'},
+  {k:'estShipManual',l:'手動微調預計出貨（不自動推算）',type:'check',full:1},
+  {k:'actualMonth',l:'實際接單月份',type:'month'},{k:'actualShip',l:'實際出貨',type:'number'},{k:'stock',l:'備庫存',type:'number'},
+  {k:'note',l:'備註',type:'textarea',full:1}],calc:calcTracking},
+ pricing:{t:'成本賣價',fields:[
+  {k:'partNo',l:'品番',req:1},{k:'brand',l:'原廠品牌'},{k:'spec',l:'品名規格',full:1},
+  {k:'currency',l:'幣別',type:'select',opts:['USD','TWD','RMB'],def:'USD'},{k:'rate',l:'匯率（換算台幣）',type:'number',def:function(){return CURRENCY_RATE.USD;}},
+  {k:'cost',l:'進貨成本',type:'number'},{k:'price',l:'客戶賣價',type:'number'},{k:'effective',l:'生效日',type:'date',def:today},
+  {k:'note',l:'備註',type:'textarea',full:1}],calc:calcPricing},
+ requests:{t:'客戶 Request',fields:[
+  {k:'customerId',l:'客戶',type:'select',opts:function(){return [['','（請選擇）']].concat(custOpts());},req:1},
+  {k:'partNo',l:'品番',list:'partList',req:1},{k:'qty',l:'需求數量',type:'number',req:1},{k:'wantDate',l:'希望交期',type:'date'},
+  {k:'status',l:'狀態',type:'select',opts:REQ_STATUS,def:'待確認'},{k:'note',l:'備註',type:'textarea',full:1}],calc:calcRequest},
+ orders:{t:'訂單',fields:[
+  {k:'orderNo',l:'訂單編號',req:1,def:function(){return 'SO-'+thisMonth().replace('-','')+'-'+pad3(S.orders.length+1);}},
+  {k:'status',l:'狀態',type:'select',opts:ORDER_STATUS,def:'已接單'},
+  {k:'customerId',l:'客戶',type:'select',opts:function(){return [['','（請選擇）']].concat(custOpts());},req:1},
+  {k:'endUserId',l:'End User',type:'select',opts:function(){return [['','（同客戶）']].concat(custOpts());}},
+  {k:'partNo',l:'品番',list:'partList',req:1},{k:'month',l:'接單月份',type:'month',def:thisMonth},
+  {k:'qty',l:'實際出貨量',type:'number'},{k:'stockOffset',l:'備庫存扣抵',type:'number'},
+  {k:'unitPrice',l:'成交單價（NT$）',type:'number'},{k:'unitCost',l:'進貨成本（NT$，自動帶入）',type:'number'},
+  {k:'note',l:'備註',type:'textarea',full:1}],calc:calcOrder}
+};
+function pad3(n){return ('00'+n).slice(-3);}
+var FORM_CTX=null;
+function fieldHtml(f,v){
+ var val=v[f.k];if(val==null)val='';
+ var id='fld_'+f.k,lab='<label for="'+id+'">'+esc(f.l)+(f.req?' <span class="req">*</span>':'')+'</label>';
+ if(f.type==='check')return '<div class="f chk'+(f.full?' full':'')+'"><input type="checkbox" id="'+id+'" name="'+f.k+'"'+(val?' checked':'')+'><label for="'+id+'">'+esc(f.l)+'</label></div>';
+ var inner;
+ if(f.type==='select'){var o=typeof f.opts==='function'?f.opts(v):f.opts;inner='<select id="'+id+'" name="'+f.k+'">'+o.map(function(x){var ov=Array.isArray(x)?x[0]:x,ot=Array.isArray(x)?x[1]:x;return '<option value="'+esc(ov)+'"'+(String(val)===String(ov)?' selected':'')+'>'+esc(ot)+'</option>';}).join('')+'</select>';}
+ else if(f.type==='textarea')inner='<textarea id="'+id+'" name="'+f.k+'" placeholder="'+esc(f.ph||'')+'">'+esc(val)+'</textarea>';
+ else inner='<input id="'+id+'" name="'+f.k+'" type="'+(f.type==='number'?'text':(f.type||'text'))+'"'+(f.type==='number'?' inputmode="decimal"':'')+(f.list?' list="'+f.list+'" autocapitalize="characters"':'')+' placeholder="'+esc(f.ph||'')+'" value="'+esc(val)+'" autocomplete="off">';
+ return '<div class="f'+(f.full?' full':'')+'" data-fk="'+f.k+'">'+lab+inner+'</div>';
+}
+function openForm(type,id,preset){
+ var F=FORMS[type],rec=id?byId(type,id):null;
+ var v=rec?JSON.parse(JSON.stringify(rec)):{};
+ if(!rec){F.fields.forEach(function(f){if(f.def!=null)v[f.k]=typeof f.def==='function'?f.def():f.def;});Object.assign(v,preset||{});}
+ FORM_CTX={type:type,id:id,v:v};
+ var h='<form id="fform" class="fg" onsubmit="return false">'+F.fields.map(function(f){return fieldHtml(f,v);}).join('')+(F.calc?'<div class="calc" id="fcalc"></div>':'')+'</form><datalist id="partList">'+partOpts().map(function(p){return '<option value="'+esc(p)+'">';}).join('')+'</datalist>';
+ openModal((rec?'編輯':'新增')+F.t,h,(rec?'<button class="btn danger" data-act="del" data-t="'+type+'" data-id="'+rec.id+'" style="margin-right:auto">'+ic('trash')+'刪除</button>':'')+'<button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="form-save">儲存</button>');
+ if(F.calc)F.calc(readForm(),null);
+}
+function readForm(){
+ var F=FORMS[FORM_CTX.type],v=Object.assign({},FORM_CTX.v),form=$('fform');
+ F.fields.forEach(function(f){var el=form.elements[f.k];if(!el)return;if(f.type==='check')v[f.k]=el.checked;else if(f.type==='number')v[f.k]=numOrNull(el.value);else v[f.k]=String(el.value).trim();});
+ if(v.partNo)v.partNo=String(v.partNo).toUpperCase();
+ return v;
+}
+function setField(k,val){var el=$('fform')&&$('fform').elements[k];if(!el)return;if(el.type==='checkbox')el.checked=!!val;else el.value=val==null?'':val;}
+function onFormChange(name){
+ if(!FORM_CTX)return;var F=FORMS[FORM_CTX.type],v=readForm();
+ F.fields.forEach(function(f){if(f.dep===name){var w=$('fform').querySelector('[data-fk="'+f.k+'"]');if(w){var tmp=document.createElement('div');v[f.k]='';tmp.innerHTML=fieldHtml(f,v);w.replaceWith(tmp.firstChild);}}});
+ if(F.calc)F.calc(readForm(),name);
+}
+function calcTracking(v,ch){
+ if(ch==='transport'){v.transportDays=TRANSPORT[v.transport]||0;setField('transportDays',v.transportDays);}
+ var days=v.transportDays==null?(TRANSPORT[v.transport]||0):v.transportDays;
+ var auto=addDays(v.factoryDate,days);
+ if(!v.estShipManual&&(ch==='transport'||ch==='transportDays'||ch==='factoryDate'||ch==null||ch==='estShipManual')){if(auto)setField('estShip',auto);}
+ if(ch==='estShip'&&v.estShip&&v.estShip!==auto){setField('estShipManual',true);}
+ var a=v.actualShip,f=num(v.forecast),rate=f>0&&a!=null?a/f:null;
+ var p=priceOf(v.partNo);
+ $('fcalc').innerHTML='<span>預計出貨 = 原廠交期 '+esc(v.factoryDate||'—')+' + '+esc(v.transport||'')+' '+days+' 天 = <b>'+esc(auto||'—')+'</b></span><span>Forecast 達成率：<b>'+pct(rate)+'</b></span><span>差異數：<b>'+(a==null?'—':fmt(a-f))+'</b></span>'+(p?'<span>成本賣價：'+esc(p.brand||'')+' '+esc(p.currency)+' '+fmtP(p.cost)+' / '+fmtP(p.price)+'</span>':(v.partNo?'<span class="muted">此品番尚未建立成本賣價</span>':''));
+}
+function calcPricing(v,ch){
+ if(ch==='currency'){v.rate=CURRENCY_RATE[v.currency]||1;setField('rate',v.rate);}
+ var c=priceCalc(v);
+ $('fcalc').innerHTML='<span>單位毛利：<b>'+esc(v.currency||'')+' '+fmtP(r4(c.um))+'</b></span><span>毛利率：<b>'+pct(c.gm)+'</b></span><span>台幣成本：<b>NT$ '+fmtP(r4(c.costT))+'</b></span><span>台幣賣價：<b>NT$ '+fmtP(r4(c.priceT))+'</b></span>';
+}
+function calcRequest(v,ch){
+ var c=reqCalc(v);
+ if(ch==='partNo'||ch==='qty'){if(FORM_CTX&&!FORM_CTX.id&&v.qty){setField('status',c.gap>=0?'備庫存充足可交':'需催原廠');}}
+ $('fcalc').innerHTML='<span>目前備庫存（自動帶入）：<b>'+fmt(c.stock)+'</b></span><span>'+(c.gap<0?'缺口':'餘裕')+'：<b class="'+(c.gap<0?'red':'green')+'">'+fmt(Math.abs(c.gap))+'</b></span><span>最近預計出貨：<b>'+esc(c.next||'—')+'</b></span>'+(c.gap<0?'<span class="red">建議狀態：需催原廠</span>':'<span class="green">建議狀態：備庫存充足可交</span>');
+}
+function calcOrder(v,ch){
+ var p=priceOf(v.partNo);
+ if(ch==='partNo'&&p){setField('unitCost',r4(p.cost*num(p.rate||1)));if(v.unitPrice==null)setField('unitPrice',r4(p.price*num(p.rate||1)));v=readForm();}
+ if(ch==='customerId'&&!v.endUserId){}
+ var c=orderCalc(v);
+ $('fcalc').innerHTML='<span>營收：<b>'+money(c.rev)+'</b></span><span>總成本：<b>'+money(c.cost)+'</b></span><span>毛利額：<b class="'+(c.gp<0?'red':'')+'">'+money(c.gp)+'</b></span><span>毛利率：<b>'+pct(c.gm)+'</b></span>'+(p?'<span class="muted">成本賣價表：'+esc(p.currency)+' '+fmtP(p.cost)+' / '+fmtP(p.price)+' × '+fmtP(p.rate)+'</span>':(v.partNo?'<span class="red">此品番尚未建立成本賣價，請手動輸入成本</span>':''));
+}
+function saveForm(){
+ var F=FORMS[FORM_CTX.type],v=readForm();
+ for(var i=0;i<F.fields.length;i++){var f=F.fields[i];if(f.req&&(v[f.k]==null||v[f.k]==='')){toast('請填寫「'+f.l+'」','warn');var el=$('fld_'+f.k);if(el)el.focus();return;}}
+ if(FORM_CTX.type==='tracking'){var d=v.transportDays==null?(TRANSPORT[v.transport]||0):v.transportDays;v.transportDays=d;if(!v.estShipManual)v.estShip=addDays(v.factoryDate,d);}
+ if(FORM_CTX.type==='orders'){if(!v.endUserId)v.endUserId=v.customerId;var p=priceOf(v.partNo);if(v.unitCost==null&&p)v.unitCost=r4(p.cost*num(p.rate||1));if(v.unitPrice==null&&p)v.unitPrice=r4(p.price*num(p.rate||1));}
+ if(FORM_CTX.type==='requests'&&!v.createdAt)v.createdAt=today();
+ if(!v.id)v.id=uid(FORM_CTX.type.slice(0,1));
+ upsert(FORM_CTX.type,v);
+ var t=FORM_CTX.type;closeModal();
+ if(t==='customers'){R.cust=v.id;if(R.view!=='customers')go('customers',{cust:v.id,tab:'overview'});else{R.custDetail=true;render();}}else render();
+ toast('已儲存'+F.t,'ok');
+}
+function delRec(type,id){
+ var r=byId(type,id);if(!r)return;
+ var name=r.name||r.partNo||r.orderNo||r.date||'';
+ var msg='確定刪除此'+FORMS[type].t+(name?'「'+name+'」':'')+'？';
+ if(type==='customers')msg+='\n（同時刪除其聯絡人與拜訪報告；產銷與訂單會保留）';
+ if(!confirm(msg))return;
+ if(type==='customers'){S.contacts.filter(function(k){return k.customerId===id;}).forEach(function(k){removeRec('contacts',k.id);});S.visits.filter(function(v){return v.customerId===id;}).forEach(function(v){removeRec('visits',v.id);});if(R.cust===id){R.cust=null;R.custDetail=false;}}
+ if(type==='contacts'){S.contacts.forEach(function(k){if(k.managerId===id){k.managerId=r.managerId||'';k.updatedAt=Date.now();}});}
+ removeRec(type,id);closeModal();render();toast('已刪除','ok');
+}
+
+/* ===================== Toast & network ===================== */
+var toastT=null;
+function toast(msg,kind){var t=$('toast');t.textContent=msg;t.className='toast show '+(kind||'');clearTimeout(toastT);toastT=setTimeout(function(){t.className='toast';},kind==='err'?6000:3000);}
+function updateNet(){var on=navigator.onLine!==false,n=$('net');n.className='net '+(on?'on':'off');n.innerHTML='<span class="nt">'+(on?'雲端連線中':'目前離線，需連網同步')+'</span>';n.setAttribute('data-s',on?'連線中':'離線');if(on&&ghToken()&&dirty)scheduleSync();}
+
+/* ===================== GitHub Cloud Sync（與名片簿相同 PAT 慣例） ===================== */
+function normalizeGhToken(v){v=String(v||'').trim();var m=v.match(/(?:authorization\s*:\s*)?(?:bearer|token)\s+([^\s'"]+)/i);if(m)v=m[1];return v.replace(/^['"]+|['"]+$/g,'').replace(/\s+/g,'');}
+function ghToken(){return normalizeGhToken(lsGet(GH_TOKEN_STORE));}
+function ghRepo(){return (lsGet(GH_REPO_STORE)||GH_DEFAULT_REPO).trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/i,'').replace(/^\/+|\/+$/g,'');}
+function crmPath(){return (lsGet(CRM_PATH_STORE)||DEFAULT_CRM_PATH).trim().replace(/^\/+/,'');}
+function cardsPath(){return (lsGet(GH_CARDS_PATH_STORE)||DEFAULT_CARDS_PATH).trim().replace(/^\/+/,'');}
+function autoSyncOn(){return lsGet(CRM_AUTOSYNC)!=='0';}
+function ghHeaders(token){return {'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};}
+function repoParts(){var r=ghRepo().split('/');if(r.length!==2||!r[0]||!r[1])throw new Error('GitHub Repo 格式不正確，請填「帳號/Repo」，例如 '+GH_DEFAULT_REPO);return r;}
+function contentsUrl(path){var r=repoParts();var p=path.split('/').filter(Boolean).map(encodeURIComponent).join('/');if(!p)throw new Error('檔案路徑不可空白');return 'https://api.github.com/repos/'+encodeURIComponent(r[0])+'/'+encodeURIComponent(r[1])+'/contents/'+p;}
+function utf8ToBase64(str){var bytes=new TextEncoder().encode(String(str==null?'':str));var bin='',C=0x8000;for(var i=0;i<bytes.length;i+=C)bin+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+C,bytes.length)));return btoa(bin);}
+function base64ToUtf8(b64){var bin=atob(String(b64||'').replace(/\s+/g,''));var bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder('utf-8').decode(bytes);}
+function ghErrorText(status,body,remain){var msg=body&&body.message?body.message:'';
+ if(status===401)return 'GitHub Token 無效或已過期（401），請到設定重新貼上 Token。';
+ if(status===403)return remain==='0'?'GitHub API 次數已達上限，請稍後再試（403）。':'Token 權限不足（403）：請確認 Token 對 '+ghRepo()+' 有 Contents「Read and write」權限。';
+ if(status===404)return '找不到 Repo 或檔案（404）：請確認 Repo 名稱正確，且 Token 已授權此 Repo 的 Contents 權限。';
+ if(status===409||status===422)return '雲端檔案版本衝突（'+status+'），請再按一次同步。';
+ return 'GitHub 回應錯誤（'+status+'）'+(msg?'：'+msg:'');}
+async function ghFetch(url,opts){try{return await fetch(url,opts);}catch(e){throw new Error('網路連線失敗，無法連上 GitHub（'+((e&&e.message)||e)+'）。');}}
+async function readErr(res){try{return await res.json();}catch(e){return null;}}
+async function ghGet(path,token){
+ var res=await ghFetch(contentsUrl(path)+'?ref=main&t='+Date.now(),{method:'GET',headers:ghHeaders(token),cache:'no-store'});
+ if(res.status===404)return {exists:false,sha:null,data:null};
+ if(!res.ok)throw new Error(ghErrorText(res.status,await readErr(res),res.headers.get('x-ratelimit-remaining')));
+ var meta=await res.json();if(Array.isArray(meta))throw new Error('檔案路徑指向資料夾，請填檔案名稱');
+ var text='';
+ if(meta.encoding==='base64'&&meta.content)text=base64ToUtf8(meta.content);
+ else if(meta.size>0){var r=repoParts();var b=await ghFetch('https://api.github.com/repos/'+encodeURIComponent(r[0])+'/'+encodeURIComponent(r[1])+'/git/blobs/'+meta.sha,{method:'GET',headers:ghHeaders(token),cache:'no-store'});if(!b.ok)throw new Error(ghErrorText(b.status,await readErr(b),b.headers.get('x-ratelimit-remaining')));var blob=await b.json();text=blob.encoding==='base64'?base64ToUtf8(blob.content):String(blob.content||'');}
+ var data=null;if(text.trim()){try{data=JSON.parse(text);}catch(e){throw new Error('雲端檔案不是有效的 JSON。');}}
+ return {exists:true,sha:meta.sha,data:data};
+}
+async function ghPut(path,token,payload,sha,msg){
+ var body={message:msg,content:utf8ToBase64(JSON.stringify(payload,null,1)+'\n'),branch:'main'};if(sha)body.sha=sha;
+ var h=ghHeaders(token);h['Content-Type']='application/json';
+ return ghFetch(contentsUrl(path),{method:'PUT',headers:h,body:JSON.stringify(body),cache:'no-store'});
+}
+function mergeData(local,remote){
+ var out=emptyData();out.sampleDismissed=local.sampleDismissed;
+ var rd=remote&&remote.deleted&&typeof remote.deleted==='object'?remote.deleted:{},del={};
+ Object.keys(rd).forEach(function(k){del[k]=Number(rd[k])||0;});
+ Object.keys(local.deleted||{}).forEach(function(k){del[k]=Math.max(del[k]||0,Number(local.deleted[k])||0);});
+ var rc=remote?(remote.collections||remote):{};
+ COLS.forEach(function(c){var m={},order=[];
+  (Array.isArray(rc[c])?rc[c]:[]).forEach(function(r){if(r&&r.id){if(!m[r.id])order.push(r.id);m[r.id]=r;}});
+  local[c].forEach(function(r){var x=m[r.id];if(!x){order.push(r.id);m[r.id]=r;}else if((Number(r.updatedAt)||0)>=(Number(x.updatedAt)||0))m[r.id]=r;});
+  out[c]=order.map(function(id){return m[id];}).filter(function(r){return !(del[r.id]&&del[r.id]>=(Number(r.updatedAt)||0));});
+ });
+ var cut=Date.now()-180*86400000;Object.keys(del).forEach(function(k){if(del[k]<cut)delete del[k];});
+ out.deleted=del;return out;
+}
+function cloudPayload(){var col={};COLS.forEach(function(c){col[c]=S[c].filter(function(r){return !r.sample;});});return {app:'HOWTEH CRM',version:1,updatedAt:new Date().toISOString(),deleted:S.deleted,collections:col};}
+function sig(p){return JSON.stringify({d:p.deleted||{},c:p.collections||{}});}
+var syncing=false,syncQueued=false,syncTimer=null,dirty=false;
+function scheduleSync(){dirty=true;if(!ghToken()||!autoSyncOn())return;clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
+function setSyncUi(st){var b=$('btnSync');if(!b)return;b.classList.toggle('spin',st==='busy');var last=Number(lsGet(CRM_LAST_SYNC))||0;var d=last?new Date(last):null;$('syncTime').textContent=st==='err'?'同步失敗':(d?'已同步 '+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()):(ghToken()?'尚未同步':'未設定雲端'));}
+async function syncNow(manual){
+ if(navigator.onLine===false){toast('目前離線，需連網才能雲端同步','warn');return;}
+ var tok=ghToken();
+ if(!tok){if(manual){toast('尚未設定 GitHub Token，請在設定中貼上（與名片簿相同的 Token）','warn');openSettings();}return;}
+ if(syncing){syncQueued=true;return;}
+ syncing=true;setSyncUi('busy');
+ try{
+  var path=crmPath(),done=false;
+  for(var i=0;i<3&&!done;i++){
+   var f=await ghGet(path,tok);
+   var remote=f.data&&typeof f.data==='object'?f.data:null;
+   S=mergeData(S,remote);lsSet(LS_KEY,JSON.stringify(S));
+   var p=cloudPayload();
+   var rp=remote?{deleted:remote.deleted||{},collections:remote.collections||{}}:null;
+   if(rp&&sig(rp)===sig(p)){done=true;break;}
+   var res=await ghPut(path,tok,p,f.sha,'Sync HOWTEH CRM ('+COLS.map(function(c){return p.collections[c].length;}).reduce(function(a,b){return a+b;},0)+' records)');
+   if(res.ok){done=true;break;}
+   if(res.status===409||res.status===422)continue;
+   throw new Error(ghErrorText(res.status,await readErr(res),res.headers.get('x-ratelimit-remaining')));
+  }
+  if(!done)throw new Error('雲端版本衝突，請稍後再同步一次。');
+  dirty=false;lsSet(CRM_LAST_SYNC,String(Date.now()));setSyncUi('ok');render();
+  if(manual)toast('雲端同步完成（'+ghRepo()+' / '+path+'）','ok');
+ }catch(e){setSyncUi('err');toast('雲端同步失敗：'+((e&&e.message)||e),'err');}
+ finally{syncing=false;if(syncQueued){syncQueued=false;setTimeout(function(){syncNow(false);},500);}}
+}
+
+/* ===================== 名片簿 → CRM 客戶同步 ===================== */
+function localCards(){try{var a=JSON.parse(localStorage.getItem(BCB_LOCAL_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function cardsFrom(data){if(Array.isArray(data))return data;if(data&&Array.isArray(data.cards))return data.cards;throw new Error('找不到名片陣列（cards）');}
+function openCardSync(){
+ var lc=localCards().length,tok=!!ghToken();
+ var h='<div class="info-box">將名片依「公司」自動歸戶為 CRM 客戶，名片聯絡人加入組織架構；已存在的客戶與聯絡人不會重複建立（以名片 ID 與公司名稱比對）。</div>';
+ h+='<div class="sec-t" style="margin-top:16px">選擇名片來源</div><div class="qa" style="padding:0">';
+ h+='<button data-act="cards-cloud"'+(tok?'':' disabled')+'><span class="qi">'+ic('sync')+'</span><span>雲端 cards.json<br><span class="hint">'+(tok?esc(ghRepo()+' / '+cardsPath()):'需先在設定貼上 GitHub Token')+'</span></span></button>';
+ h+='<button data-act="cards-local"'+(lc?'':' disabled')+'><span class="qi">'+ic('card')+'</span><span>本機名片簿<br><span class="hint">'+(lc?'此瀏覽器的名片簿有 '+lc+' 張名片':'此瀏覽器未找到名片簿資料')+'</span></span></button>';
+ h+='<label class="btn" style="height:auto;min-height:52px;justify-content:flex-start;padding:12px"><span class="qi" style="width:32px;height:32px;border-radius:8px;background:#E2F1EF;color:var(--teal);display:grid;place-items:center">'+ic('upload')+'</span><span>匯入名片 JSON 備份檔<br><span class="hint">名片簿匯出的 .json</span></span><input type="file" id="cardsFile" accept="application/json,.json" hidden></label>';
+ h+='<a class="btn" style="height:auto;min-height:52px;justify-content:flex-start;padding:12px" href="'+BCB_URL+'" target="_blank" rel="noopener">'+ic('ext')+'<span>開啟名片簿 ↗<br><span class="hint">先在名片簿新增／同步名片</span></span></a>';
+ h+='</div><div id="cardPrev" class="mt"></div>';
+ openModal('從名片簿同步客戶',h,'<button class="btn" data-act="modal-close">關閉</button>');
+}
+var CARD_BUF=[];
+async function loadCloudCards(){
+ if(navigator.onLine===false){toast('目前離線，需連網才能讀取雲端名片','warn');return;}
+ $('cardPrev').innerHTML='<div class="empty">讀取雲端名片中…</div>';
+ try{var f=await ghGet(cardsPath(),ghToken());if(!f.exists)throw new Error('雲端尚無 '+cardsPath()+'，請先在名片簿按雲端同步。');previewCards(cardsFrom(f.data),'雲端 '+cardsPath());}
+ catch(e){$('cardPrev').innerHTML='<div class="warn-box">'+esc((e&&e.message)||e)+'</div>';}
+}
+function previewCards(cards,src){
+ CARD_BUF=cards.filter(function(c){return c&&typeof c==='object';});
+ var cats={},noCo=0,cos={};
+ CARD_BUF.forEach(function(c){var k=String(c.category||'其他').trim()||'其他';cats[k]=(cats[k]||0)+1;var co=String(c.company||'').trim();if(!co)noCo++;else cos[normCo(co)]=1;});
+ var h='<div class="panel"><div class="panel-h"><h3>來源：'+esc(src)+'</h3><span class="hint">共 '+CARD_BUF.length+' 張名片 · '+Object.keys(cos).length+' 家公司'+(noCo?' · '+noCo+' 張無公司名稱將略過':'')+'</span></div><div class="panel-b"><div class="hint" style="margin-bottom:8px">勾選要匯入的名片分類：</div><div style="display:flex;gap:14px;flex-wrap:wrap">';
+ Object.keys(cats).forEach(function(k){h+='<label class="f chk" style="flex-direction:row"><input type="checkbox" class="catck" value="'+esc(k)+'"'+(k==='同事'?'':' checked')+'> '+esc(k)+'（'+cats[k]+'）</label>';});
+ h+='</div><button class="btn pri mt" data-act="cards-import">'+ic('download')+'開始匯入為 CRM 客戶</button></div></div>';
+ $('cardPrev').innerHTML=h;
+}
+function normCo(s){return String(s||'').toLowerCase().replace(/\s+/g,'').replace(/[（）()·.,，、]/g,'').replace(/(股份有限公司|有限公司|有限責任公司|公司|coltd|ltd|inc|corp|corporation|limited)/g,'');}
+function guessRole(t){t=String(t||'').toLowerCase();
+ if(/採購|采购|資材|资材|purchas|buyer|procure|sourcing|scm|供應鏈|供应链/.test(t))return '採購';
+ if(/研發|研发|rd|r&d|工程|engineer|硬體|硬件|fae|設計|设计|技術|技术|cto/.test(t))return 'RD';
+ if(/業務|业务|sales|行銷|市场|marketing|bd|pm|產品|产品/.test(t))return '業務';
+ if(/董事|總經理|总经理|ceo|coo|president|vp|副總|副总|總監|总监|director|負責人|负责人|老闆|老板|owner|founder|gm|協理|处长|處長|經理|经理|manager/.test(t))return '決策者';
+ return '其他';}
+function importCards(){
+ var cats=[].slice.call(document.querySelectorAll('.catck')).filter(function(x){return x.checked;}).map(function(x){return x.value;});
+ var nc=0,nk=0,uk=0,skip=0;
+ CARD_BUF.forEach(function(card){
+  var cat=String(card.category||'其他').trim()||'其他';if(cats.indexOf(cat)<0)return;
+  var co=String(card.company||'').trim();if(!co){skip++;return;}
+  var key=normCo(co);
+  var cust=S.customers.find(function(c){return normCo(c.name)===key;});
+  if(!cust){cust={id:uid('c'),name:co,type:CTYPES.indexOf(cat)>=0?cat:'其他',industry:'其他',endUserType:'',owner:'Jason',phone:card.phone||'',website:card.website||'',address:card.address||'',note:'',source:'名片簿'};upsert('customers',cust);nc++;}
+  var cid=String(card.id||'');
+  var k=S.contacts.find(function(x){return (cid&&x.cardId===cid)||(x.customerId===cust.id&&card.name&&x.name===card.name);});
+  if(k){var ch=false;['title','phone','mobile','email'].forEach(function(f){var nv=String(card[f]||'').trim();if(nv&&nv!==k[f]){k[f]=nv;ch=true;}});if(cid&&!k.cardId){k.cardId=cid;ch=true;}if(ch){upsert('contacts',k);uk++;}}
+  else{upsert('contacts',{id:uid('k'),customerId:cust.id,name:card.name||'（未具名）',title:card.title||'',dept:'',role:guessRole(card.title),managerId:'',phone:card.phone||'',mobile:card.mobile||'',email:card.email||'',cardId:cid,note:''});nk++;}
+ });
+ closeModal();render();
+ toast('名片同步完成：新增客戶 '+nc+'、新增聯絡人 '+nk+'、更新 '+uk+(skip?'、略過無公司 '+skip:''),'ok');
+}
+
+/* ===================== OCR 確認交期單（Gemini Vision） ===================== */
+function geminiKey(){var v=lsGet(GEMINI_KEY_STORE).trim();var m=v.match(/x-goog-api-key\s*:\s*['"]?([^\s'"\\]+)/i);if(m)v=m[1];return v.replace(/^['"]+|['"]+$/g,'').replace(/\s+/g,'');}
+function geminiModel(){var m=lsGet(CRM_MODEL_STORE);return MODELS.some(function(x){return x[0]===m;})?m:DEFAULT_MODEL;}
+var OCR={img:null,mime:'image/jpeg',items:[],doc:''};
+var OCR_PROMPT=['You read supplier / factory delivery confirmation documents for an electronic components distributor (original factory lead-time replies, PO acknowledgements, packing lists, shipping notices, bills of lading, air waybills).',
+'Return STRICT JSON only: { "docNo": "", "supplier": "", "items": [ { "partNo": "", "factoryDate": "YYYY-MM-DD", "transportMode": "船期|陸運|空運|", "qty": 0, "note": "" } ] }',
+'Rules:','- One item per part number / line. "partNo" is the manufacturer part number exactly as printed (keep dashes and suffixes).',
+'- "factoryDate": the confirmed factory delivery / ship / ETD / 交期 date, normalized to YYYY-MM-DD. If only month is shown use the 1st. If unknown use "".',
+'- "transportMode": 船期 for sea/ocean/vessel/海運/船; 陸運 for truck/land/road/陸運/卡車; 空運 for air/flight/AWB/空運/快遞 courier; "" if not stated.',
+'- "qty": confirmed quantity as a number (no commas). 0 if unknown.','- "note": PO number, invoice / B/L / AWB number or short remark for that line.',
+'- Never invent values; leave "" when not printed.'].join('\n');
+function openOcr(){
+ var key=geminiKey();
+ var h='';
+ if(navigator.onLine===false)h+='<div class="warn-box" style="margin-bottom:12px">目前離線，OCR 需連網才能使用 Gemini 辨識。</div>';
+ if(!key)h+='<div class="warn-box" style="margin-bottom:12px">尚未設定 Gemini API Key。請到 <a href="#" data-act="settings">設定</a> 貼上（與名片簿相同的 Key；同一網站會自動共用）。</div>';
+ h+='<div class="info-box">拍攝或上傳「原廠交期回覆單／PO 確認／出貨單／提單」，AI 會擷取品番、原廠交期、運輸方式、數量與單號，確認後可自動新增或更新產銷追蹤表並標示「OCR 已確認 ✓」。</div>';
+ h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><label class="btn acc" style="flex:1">'+ic('camera')+'拍照<input type="file" id="ocrCam" accept="image/*" capture="environment" hidden></label><label class="btn" style="flex:1">'+ic('image')+'選擇圖片<input type="file" id="ocrFile" accept="image/*" hidden></label></div>';
+ h+='<div id="ocrPrev"></div><div class="fg mt"><div class="f"><label>辨識模型</label><select id="ocrModel">'+MODELS.map(function(m){return '<option value="'+m[0]+'"'+(m[0]===geminiModel()?' selected':'')+'>'+esc(m[1])+'</option>';}).join('')+'</select></div><div class="f"><label>新增列預設 End User</label><select id="ocrEu">'+custOpts().map(function(c){return '<option value="'+c[0]+'">'+esc(c[1])+'</option>';}).join('')+'</select></div></div>';
+ h+='<div id="ocrOut" class="mt"></div>';
+ OCR={img:null,mime:'image/jpeg',items:[],doc:''};
+ openModal('📷 OCR 確認交期單',h,'<button class="btn" data-act="modal-close">取消</button><button class="btn pri" id="ocrRun" data-act="ocr-run" disabled>開始辨識</button>',true);
+}
+function fileToJpeg(file){return new Promise(function(res,rej){var url=URL.createObjectURL(file);var im=new Image();im.onload=function(){var mx=1800,w=im.naturalWidth,h=im.naturalHeight,s=Math.min(1,mx/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.88));};im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('無法讀取圖片，請改用 JPG／PNG'));};im.src=url;});}
+async function onOcrFile(file){if(!file)return;try{var d=await fileToJpeg(file);OCR.img=d.split(',')[1];$('ocrPrev').innerHTML='<img class="ocr-prev" src="'+d+'" alt="交期單預覽">';$('ocrRun').disabled=false;}catch(e){toast(e.message,'err');}}
+function mapTransport(s){s=String(s||'');if(/船|海|sea|ocean|vessel/i.test(s))return '船期';if(/陸|卡車|truck|land|road/i.test(s))return '陸運';if(/空|air|awb|flight|快遞|courier|express/i.test(s))return '空運';return '';}
+function normDate(s){s=String(s||'').trim();var m=s.match(/(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);m=s.match(/(\d{4})[\/\-.年](\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-01';return '';}
+async function runOcr(){
+ if(navigator.onLine===false){toast('目前離線，需連網才能 OCR 辨識','warn');return;}
+ var key=geminiKey();if(!key){toast('請先在設定貼上 Gemini API Key','warn');return;}
+ if(!OCR.img)return;
+ var model=$('ocrModel').value;lsSet(CRM_MODEL_STORE,model);
+ var tries=[model].concat(MODELS.map(function(m){return m[0];}).filter(function(m){return m!==model&&m!=='gemini-2.5-flash';}));
+ $('ocrRun').disabled=true;$('ocrOut').innerHTML='<div class="empty">✨ Gemini 辨識中（'+esc(model)+'）…</div>';
+ var out=null,lastErr='';
+ for(var i=0;i<tries.length&&!out;i++){
+  try{
+   var resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(tries[i])+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:OCR_PROMPT},{inline_data:{mime_type:'image/jpeg',data:OCR.img}}]}],generationConfig:{responseMimeType:'application/json',temperature:0}})});
+   var txt=await resp.text();
+   if(!resp.ok){var dm='';try{dm=JSON.parse(txt).error.message;}catch(e){}lastErr='HTTP '+resp.status+(dm?'：'+dm:'');if(resp.status===404||resp.status===400&&/model/i.test(dm))continue;if(resp.status===400&&/api key/i.test(dm)){lastErr='Gemini API Key 無效，請到設定重新貼上';break;}if(resp.status===429||resp.status>=500)continue;break;}
+   var data=JSON.parse(txt),cand=data.candidates&&data.candidates[0];
+   var t=cand&&cand.content&&cand.content.parts?cand.content.parts.map(function(p){return p.text||'';}).join(''):'';
+   t=t.trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');
+   var a=t.indexOf('{'),b=t.lastIndexOf('}');out=JSON.parse(a>=0?t.slice(a,b+1):t);out._model=tries[i];
+  }catch(e){lastErr=(e&&e.message)||String(e);out=null;}
+ }
+ $('ocrRun').disabled=false;
+ if(!out){$('ocrOut').innerHTML='<div class="warn-box">OCR 辨識失敗：'+esc(lastErr)+'</div>';return;}
+ var items=Array.isArray(out.items)?out.items:[out];
+ OCR.doc=[out.docNo,out.supplier].filter(Boolean).join(' · ');
+ OCR.items=items.map(function(it){return {partNo:String(it.partNo||'').trim().toUpperCase(),factoryDate:normDate(it.factoryDate),transport:mapTransport(it.transportMode),qty:num(it.qty),note:String(it.note||'').trim()};});
+ if(!OCR.items.length){$('ocrOut').innerHTML='<div class="warn-box">沒有辨識到任何品番，請換一張更清晰的照片。</div>';return;}
+ renderOcrItems(out._model);
+}
+function renderOcrItems(model){
+ var h='<div class="sec-t">辨識結果（'+esc(model||'')+(OCR.doc?' · '+esc(OCR.doc):'')+'）— 請確認後套用</div>';
+ OCR.items.forEach(function(it,i){
+  var matches=S.tracking.filter(function(t){return String(t.partNo).toUpperCase()===it.partNo;});
+  var others=S.tracking.filter(function(t){return String(t.partNo).toUpperCase()!==it.partNo;});
+  var opts='<option value="new"'+(matches.length?'':' selected')+'>＋ 新增一列產銷追蹤</option>'+matches.map(function(t,j){return '<option value="'+t.id+'"'+(j===0?' selected':'')+'>★ 更新：'+esc(custName(t.endUserId))+' · '+esc(t.partNo)+' · '+esc(t.planMonth||'')+'</option>';}).join('')+others.map(function(t){return '<option value="'+t.id+'">更新：'+esc(custName(t.endUserId))+' · '+esc(t.partNo)+'</option>';}).join('');
+  h+='<div class="ocr-item"><label class="f chk" style="margin-bottom:8px"><input type="checkbox" id="oi_use_'+i+'" checked> <b>第 '+(i+1)+' 筆</b> '+(matches.length?pill('找到 '+matches.length+' 筆相同品番','g'):pill('產銷表無此品番','y'))+'</label><div class="fg">'+
+   '<div class="f"><label>品番</label><input id="oi_pn_'+i+'" value="'+esc(it.partNo)+'"></div>'+
+   '<div class="f"><label>原廠交期</label><input type="date" id="oi_fd_'+i+'" value="'+esc(it.factoryDate)+'"></div>'+
+   '<div class="f"><label>運輸方式</label><select id="oi_tr_'+i+'">'+['','船期','陸運','空運'].map(function(x){return '<option value="'+x+'"'+(x===it.transport?' selected':'')+'>'+(x||'（未辨識）')+'</option>';}).join('')+'</select></div>'+
+   '<div class="f"><label>數量</label><input inputmode="decimal" id="oi_q_'+i+'" value="'+(it.qty||'')+'"></div>'+
+   '<div class="f"><label>單號／摘要</label><input id="oi_n_'+i+'" value="'+esc(it.note)+'"></div>'+
+   '<div class="f"><label>套用方式</label><select id="oi_t_'+i+'">'+opts+'</select></div></div></div>';
+ });
+ h+='<button class="btn pri" data-act="ocr-apply" style="width:100%;min-height:46px">'+ic('check')+'套用到產銷追蹤表（標示 OCR 已確認 ✓）</button>';
+ $('ocrOut').innerHTML=h;
+}
+function applyOcr(){
+ var eu=$('ocrEu')?$('ocrEu').value:'',n=0,u=0;
+ OCR.items.forEach(function(_,i){
+  if(!$('oi_use_'+i).checked)return;
+  var pn=$('oi_pn_'+i).value.trim().toUpperCase(),fd=$('oi_fd_'+i).value,tr=$('oi_tr_'+i).value,q=numOrNull($('oi_q_'+i).value),note=$('oi_n_'+i).value.trim(),tg=$('oi_t_'+i).value;
+  var ocr={confirmed:true,at:today(),note:[OCR.doc,note].filter(Boolean).join(' · ')};
+  if(tg==='new'){var days=TRANSPORT[tr||'船期'];upsert('tracking',{id:uid('t'),endUserId:eu,partNo:pn,forecast:q,planMonth:thisMonth(),factoryDate:fd,transport:tr||'船期',transportDays:days,estShip:addDays(fd,days),estShipManual:false,actualMonth:'',actualShip:null,stock:null,note:'由 OCR 建立',ocr:ocr});n++;}
+  else{var t=byId('tracking',tg);if(!t)return;t=Object.assign({},t);if(fd)t.factoryDate=fd;if(tr&&tr!==t.transport){t.transport=tr;t.transportDays=TRANSPORT[tr];}if(!t.estShipManual)t.estShip=addDays(t.factoryDate,t.transportDays==null?TRANSPORT[t.transport]:t.transportDays);if(q&&!num(t.forecast))t.forecast=q;t.ocr=ocr;upsert('tracking',t);u++;}
+ });
+ closeModal();if(R.view!=='tracking')go('tracking');else render();
+ toast('OCR 套用完成：新增 '+n+' 筆、更新確認 '+u+' 筆','ok');
+}
+
+/* ===================== Settings ===================== */
+function openSettings(){
+ var tok=ghToken(),key=geminiKey();
+ var h='<div class="sec-t">☁️ 雲端同步（GitHub 私人資料倉）</div>';
+ h+='<div class="info-box" style="margin-bottom:12px">與名片簿使用<b>同一組 GitHub Token 與 Repo</b>（同一網站 jasonchu327.github.io 會自動共用，名片簿已設定就不用再貼）。CRM 資料存於 <b>'+esc(ghRepo())+' / '+esc(crmPath())+'</b>，名片讀取 <b>'+esc(cardsPath())+'</b>。'+(tok?'<br>✅ 已偵測到 Token':'<br>⚠️ 尚未設定 Token')+'</div>';
+ h+='<div class="fg"><div class="f"><label>GitHub Repo（帳號/Repo）</label><input id="sRepo" value="'+esc(ghRepo())+'" placeholder="'+GH_DEFAULT_REPO+'" autocapitalize="off"></div>';
+ h+='<div class="f"><label>CRM 資料檔路徑</label><input id="sPath" value="'+esc(crmPath())+'" autocapitalize="off"></div>';
+ h+='<div class="f full"><label>GitHub Token（github_pat_ 開頭，需此 Repo 的 Contents：Read and write）</label><div style="display:flex;gap:6px"><input type="password" id="sTok" value="'+esc(tok)+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上 GitHub Token" style="flex:1"><button class="btn" data-act="toggle-pw" data-id="sTok">顯示</button></div></div>';
+ h+='<div class="f"><label>名片簿資料檔路徑</label><input id="sCards" value="'+esc(cardsPath())+'" autocapitalize="off"></div>';
+ h+='<div class="f chk" style="align-self:end"><input type="checkbox" id="sAuto"'+(autoSyncOn()?' checked':'')+'><label for="sAuto">編輯後自動雲端同步</label></div></div>';
+ h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" data-act="save-gh">儲存雲端設定</button><button class="btn" data-act="save-gh-sync">'+ic('sync')+'儲存並立即同步</button></div>';
+ h+='<div class="sec-t" style="margin-top:22px">✨ Gemini AI 視覺辨識（OCR 交期單）</div>';
+ h+='<div class="fg"><div class="f full"><label>Gemini API Key（以 x-goog-api-key 標頭送出，僅存在本機）'+(key?' ✅ 已設定':'')+'</label><div style="display:flex;gap:6px"><input type="password" id="sKey" value="'+esc(key)+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上 Gemini API Key" style="flex:1"><button class="btn" data-act="toggle-pw" data-id="sKey">顯示</button></div></div>';
+ h+='<div class="f"><label>預設辨識模型</label><select id="sModel">'+MODELS.map(function(m){return '<option value="'+m[0]+'"'+(m[0]===geminiModel()?' selected':'')+'>'+esc(m[1])+'</option>';}).join('')+'</select></div></div>';
+ h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" data-act="save-key">儲存 Gemini 設定</button><button class="btn danger" data-act="clear-key">清除 Key</button></div>';
+ h+='<div class="sec-t" style="margin-top:22px">🗂 資料管理</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
+ h+='<button class="btn" data-act="export-json">'+ic('download')+'匯出 JSON 備份</button><label class="btn">'+ic('upload')+'匯入 JSON 備份<input type="file" id="importJson" accept="application/json,.json" hidden></label>';
+ h+=(hasSample()?'<button class="btn acc" data-act="clear-sample">清空範例資料</button>':'<button class="btn" data-act="load-sample">載入範例資料</button>')+'<button class="btn danger" data-act="wipe">清除本機全部資料</button></div>';
+ h+='<div class="hint mt">本機資料：客戶 '+S.customers.length+'、聯絡人 '+S.contacts.length+'、拜訪 '+S.visits.length+'、產銷 '+S.tracking.length+'、品番 '+S.pricing.length+'、Request '+S.requests.length+'、訂單 '+S.orders.length+'。範例資料不會上傳雲端。</div>';
+ h+='<div class="hint mt">HOWTEH CRM V1 · <a href="'+BCB_URL+'" target="_blank" rel="noopener">名片簿 ↗</a> · <a href="https://github.com/JasonChu327/howteh-crm" target="_blank" rel="noopener">GitHub</a></div>';
+ openModal('設定',h,'<button class="btn" data-act="modal-close">關閉</button>');
+}
+function saveGh(){
+ var repo=$('sRepo').value.trim()||GH_DEFAULT_REPO;
+ if(repo.replace(/^https?:\/\/github\.com\//i,'').split('/').filter(Boolean).length!==2){toast('Repo 格式請填「帳號/Repo」','warn');return false;}
+ lsSet(GH_REPO_STORE,repo);lsSet(CRM_PATH_STORE,$('sPath').value.trim()||DEFAULT_CRM_PATH);lsSet(GH_CARDS_PATH_STORE,$('sCards').value.trim()||DEFAULT_CARDS_PATH);
+ var t=normalizeGhToken($('sTok').value);if(t)lsSet(GH_TOKEN_STORE,t);else lsDel(GH_TOKEN_STORE);
+ lsSet(CRM_AUTOSYNC,$('sAuto').checked?'1':'0');setSyncUi('ok');toast('已儲存雲端設定','ok');return true;
+}
+function exportJson(){var blob=new Blob([JSON.stringify(Object.assign({exportedAt:new Date().toISOString()},cloudPayload(),{collections:(function(){var c={};COLS.forEach(function(k){c[k]=S[k];});return c;})()}),null,1)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HOWTEH_CRM_backup_'+stamp()+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);toast('已匯出 JSON 備份','ok');}
+function importJsonFile(file){var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);var n=normData(d);if(!COLS.some(function(c){return n[c].length;}))throw new Error('檔案內沒有 CRM 資料');S=mergeData(S,{deleted:n.deleted,collections:(function(){var c={};COLS.forEach(function(k){c[k]=n[k];});return c;})()});persist();scheduleSync();closeModal();render();toast('已匯入並合併 JSON 備份','ok');}catch(e){toast('匯入失敗：'+e.message,'err');}};r.readAsText(file);}
+function clearSample(){if(!confirm('確定清空所有範例資料？（你自己新增或從名片簿同步的資料會保留）'))return;COLS.forEach(function(c){S[c]=S[c].filter(function(r){return !r.sample;});});S.sampleDismissed=false;persist();R.cust=null;R.custDetail=false;closeModal();render();toast('已清空範例資料，可按「從名片簿同步客戶」匯入正式資料','ok');}
+
+/* ===================== Global search ===================== */
+function gsearch(q){
+ q=String(q||'').trim();var box=$('gres');if(!q){box.className='gres';box.innerHTML='';return;}
+ var res=[];
+ S.customers.forEach(function(c){if(match(q,[c.name,c.endUserType,c.industry]))res.push(['客戶',c.name,c.industry||'','cust',c.id]);});
+ S.contacts.forEach(function(k){if(match(q,[k.name,k.title,k.email,k.phone,k.mobile]))res.push(['聯絡人',k.name+(k.title?' · '+k.title:''),custName(k.customerId),'contact',k.customerId]);});
+ var seen={};S.pricing.concat(S.tracking).forEach(function(p){if(p.partNo&&!seen[p.partNo]&&match(q,[p.partNo,p.spec,p.brand])){seen[p.partNo]=1;res.push(['品番',p.partNo,p.spec||'','part',p.partNo]);}});
+ S.orders.forEach(function(o){if(match(q,[o.orderNo]))res.push(['訂單',o.orderNo,custName(o.customerId)+' · '+o.partNo,'order',o.orderNo]);});
+ box.innerHTML=res.length?res.slice(0,14).map(function(r){return '<div class="gi" data-act="gpick" data-k="'+r[3]+'" data-id="'+esc(r[4])+'"><span class="gk">'+r[0]+'</span><div><div>'+esc(r[1])+'</div><div class="hint">'+esc(r[2])+'</div></div></div>';}).join(''):'<div class="gi muted">找不到「'+esc(q)+'」</div>';
+ box.className='gres show';
+}
+function gpick(k,id){$('gres').className='gres';$('gq').value='';document.body.classList.remove('msearch');
+ if(k==='cust')go('customers',{cust:id,tab:'overview'});else if(k==='contact')go('customers',{cust:id,tab:'org'});else if(k==='part'){R.f['pr.q']=id;R.f['trk.q']=id;go(byPart(S.pricing,id)?'pricing':'tracking');}else if(k==='order')go('orders',{q:''}),R.f['ord.q']=id,render();}
+
+/* ===================== Events ===================== */
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-act]');
+ if(!el){if(!e.target.closest('.gsearch'))$('gres').className='gres';return;}
+ var a=el.getAttribute('data-act'),id=el.getAttribute('data-id'),t=el.getAttribute('data-t');
+ if(a==='mback'){if(e.target===el)closeModal();return;}
+ if(el.tagName==='A'&&a!=='settings')return;
+ e.preventDefault();
+ switch(a){
+  case 'nav':if(id==='customers'&&isMobile())R.custDetail=false;closeModal();go(id);break;
+  case 'open-cust':closeModal();R.cust=id;R.custDetail=true;R.custTab=el.getAttribute('data-tab')||(R.view==='customers'?R.custTab:'overview');if(R.view!=='customers')go('customers',{cust:id});else{render();if(isMobile())window.scrollTo(0,0);}break;
+  case 'cust-tab':R.custTab=id;render();break;
+  case 'cust-back':R.custDetail=false;render();break;
+  case 'new':var p=el.getAttribute('data-p');var pre={};if(p){if(t==='contacts'||t==='visits')pre.customerId=p;}else if(R.view==='customers'&&R.cust&&(t==='visits'||t==='contacts'))pre.customerId=R.cust;if(t==='visits'&&!pre.customerId&&S.customers[0])pre.customerId=custOpts()[0][0];if(t==='contacts'&&!pre.customerId&&S.customers[0])pre.customerId=custOpts()[0][0];openForm(t,null,pre);break;
+  case 'edit':openForm(t,id);break;
+  case 'del':delRec(t,id);break;
+  case 'form-save':saveForm();break;
+  case 'modal-close':closeModal();break;
+  case 'margin-by':R.marginBy=id;render();break;
+  case 'sync':syncNow(true);break;
+  case 'settings':closeModal();openSettings();break;
+  case 'cardsync':closeModal();openCardSync();break;
+  case 'cards-local':previewCards(localCards(),'本機名片簿');break;
+  case 'cards-cloud':loadCloudCards();break;
+  case 'cards-import':importCards();break;
+  case 'ocr':closeModal();openOcr();break;
+  case 'ocr-run':runOcr();break;
+  case 'ocr-apply':applyOcr();break;
+  case 'clear-sample':clearSample();break;
+  case 'dismiss-sample':S.sampleDismissed=true;persist();render();break;
+  case 'load-sample':var sd=sampleData();COLS.forEach(function(c){S[c]=S[c].filter(function(r){return !r.sample;}).concat(sd[c]);});S.sampleDismissed=false;persist();closeModal();render();toast('已載入範例資料','ok');break;
+  case 'wipe':if(confirm('確定清除此裝置上的全部 CRM 資料？（雲端資料不受影響，下次同步會再下載）')){S=emptyData();S.sampleDismissed=true;persist();lsDel(CRM_LAST_SYNC);closeModal();render();toast('已清除本機資料');}break;
+  case 'toggle-pw':var inp=$(id);inp.type=inp.type==='password'?'text':'password';el.textContent=inp.type==='password'?'顯示':'隱藏';break;
+  case 'save-gh':saveGh();break;
+  case 'save-gh-sync':if(saveGh()){closeModal();syncNow(true);}break;
+  case 'save-key':var k=$('sKey').value.trim();var m=k.match(/x-goog-api-key\s*:\s*['"]?([^\s'"\\]+)/i);if(m)k=m[1];k=k.replace(/^['"]+|['"]+$/g,'').replace(/\s+/g,'');if(k)lsSet(GEMINI_KEY_STORE,k);lsSet(CRM_MODEL_STORE,$('sModel').value);toast(k?'已儲存 Gemini 設定':'已儲存模型設定','ok');break;
+  case 'clear-key':if(confirm('清除 Gemini Key？（名片簿也會一併清除，因為兩者共用）')){lsDel(GEMINI_KEY_STORE);$('sKey').value='';toast('已清除 Gemini Key');}break;
+  case 'export-json':exportJson();break;
+  case 'csv-orders':csvOrders();break;
+  case 'csv-margin':csvMargin();break;
+  case 'csv-tracking':csvTracking();break;
+  case 'csv-pricing':csvPricing();break;
+  case 'rail-toggle':document.body.classList.toggle('collapsed');lsSet(LS_UI,document.body.classList.contains('collapsed')?'c':'');break;
+  case 'toggle-search':document.body.classList.toggle('msearch');if(document.body.classList.contains('msearch'))$('gq').focus();break;
+  case 'gpick':gpick(el.getAttribute('data-k'),id);break;
+  case 'home':go('dashboard');break;
+ }
+});
+document.addEventListener('input',function(e){
+ var t=e.target;
+ if(t.id==='gq'){gsearch(t.value);return;}
+ var fk=t.getAttribute('data-filter');if(fk){R.f[fk]=t.value;render();return;}
+ if(t.closest&&t.closest('#fform')&&t.name&&t.tagName!=='SELECT'&&t.type!=='checkbox')onFormChange(t.name);
+});
+document.addEventListener('change',function(e){
+ var t=e.target;
+ var fs=t.getAttribute('data-fsel');if(fs){R.f[fs]=t.value;render();return;}
+ if(t.closest&&t.closest('#fform')&&t.name&&(t.tagName==='SELECT'||t.type==='checkbox'||t.type==='date'||t.type==='month'))onFormChange(t.name);
+ if(t.id==='ocrCam'||t.id==='ocrFile')onOcrFile(t.files&&t.files[0]);
+ if(t.id==='cardsFile'&&t.files&&t.files[0]){var r=new FileReader();r.onload=function(){try{previewCards(cardsFrom(JSON.parse(r.result)),t.files[0].name);}catch(x){toast('讀取失敗：'+x.message,'err');}};r.readAsText(t.files[0]);}
+ if(t.id==='importJson'&&t.files&&t.files[0])importJsonFile(t.files[0]);
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('modalRoot').innerHTML)closeModal();$('gres').className='gres';}});
+window.addEventListener('online',function(){updateNet();toast('已恢復網路連線','ok');});
+window.addEventListener('offline',function(){updateNet();toast('目前離線，需連網才能雲端同步與 OCR','warn');});
+var lastMobile=null;window.addEventListener('resize',function(){var m=isMobile();if(m!==lastMobile){lastMobile=m;render();}});
+window.addEventListener('storage',function(e){if(e.key===LS_KEY&&e.newValue){try{S=normData(JSON.parse(e.newValue));render();}catch(x){}}});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&ghToken()&&navigator.onLine!==false&&autoSyncOn())syncNow(false);});
+
+/* ===================== Init ===================== */
+function init(){
+ S=loadData();if(!lsGet(LS_KEY))persist();
+ if(lsGet(LS_UI)==='c')document.body.classList.add('collapsed');
+ var h=(location.hash||'').replace('#','');if(VIEWS[h])R.view=h;
+ lastMobile=isMobile();
+ updateNet();setSyncUi('ok');render();
+ if(ghToken()&&navigator.onLine!==false)setTimeout(function(){syncNow(false);},700);
+}
+init();
+window.HOWTEH_CRM={get data(){return S;},version:'1.0.0',clearSample:clearSample,syncNow:syncNow};
+
+})();
+</script>
+</body>
+</html>
