@@ -17,32 +17,69 @@ function ghErrorText(status,body,remain){var msg=body&&body.message?body.message
  if(status===404)return '找不到 Repo 或檔案（404）：請確認 Repo 名稱正確，且 Token 已授權此 Repo 的 Contents 權限。';
  if(status===409||status===422)return '雲端檔案版本衝突（'+status+'），請再按一次同步。';
  return 'GitHub 回應錯誤（'+status+'）'+(msg?'：'+msg:'');}
-var GH_TIMEOUT_MS=30000; // 單一 GitHub 請求超過 30 秒沒有回應就中止，避免一直停在「同步中」
+var GH_TIMEOUT_MS=30000; // 單一 GitHub 請求連續 30 秒沒有任何進度（沒收到回應或資料）就中止；有持續收到資料的慢速傳輸不會被中止
+var GH_STALL_MSG='GitHub 超過 '+Math.round(GH_TIMEOUT_MS/1000)+' 秒沒有回應（連線逾時），請檢查網路後再同步一次。';
+var SYNC_ROUND_MS=120000; // 一整輪同步（含重試）的上限：期間完全沒有進度達 120 秒就結束並顯示失敗，可重新同步
+var syncRun=0,syncCur=0,syncBeat=0,syncCtl=null,syncStalled=false,syncWatch=null;
+function syncAlive(run){return run===syncCur;}
+function syncProgress(){syncBeat=Date.now();}
+function syncAbortNow(){syncStalled=true;if(syncCtl){try{syncCtl.abort();}catch(e){}}}
+function syncStaleErr(){var e=new Error('sync-stale');e.stale=true;return e;}
+function syncGuard(run){if(run!==undefined&&!syncAlive(run))throw syncStaleErr();}
+// 以實際經過時間判斷（iPhone 切到背景時計時器會暫停，回到前景時再檢查一次）
+function syncCheckStall(){
+ if(!syncing||!syncCur)return false;
+ var idle=Date.now()-syncBeat;if(idle<SYNC_ROUND_MS)return false;
+ var run=syncCur;syncCur=0;syncAbortNow();syncing=false;
+ markSyncFail('同步超過 '+Math.round(idle/1000)+' 秒沒有進度，已停止這一輪同步。請檢查網路後再同步一次。');
+ setSyncUi('err');refreshSyncUi();
+ if(syncQueued){syncQueued=false;setTimeout(function(){if(!syncing)syncNow(false);},500);}
+ return true;
+}
 async function ghFetch(url,opts){
- var ctl=typeof AbortController==='function'?new AbortController():null,timedOut=false,timer=null;
+ var run=syncCur,inRound=syncing&&!!syncCur,ctl=typeof AbortController==='function'?new AbortController():null,timedOut=false,timer=null,last=Date.now();
+ if(inRound&&syncStalled)throw new Error(GH_STALL_MSG);
+ if(inRound&&ctl)syncCtl=ctl;
  var o=Object.assign({},opts||{});if(ctl)o.signal=ctl.signal;
- var timeout=new Promise(function(_,rej){timer=setTimeout(function(){timedOut=true;if(ctl)ctl.abort();rej(new Error('timeout'));},GH_TIMEOUT_MS);});
+ var beat=function(){last=Date.now();if(inRound)syncProgress();};
+ var timeout=new Promise(function(_,rej){timer=setInterval(function(){if(Date.now()-last>=GH_TIMEOUT_MS){timedOut=true;if(ctl)ctl.abort();rej(new Error('timeout'));}},1000);});
+ timeout.catch(function(){});
  try{
+  beat();
   var res=await Promise.race([fetch(url,o),timeout]);
-  // 連回應內容也要在時限內讀完
-  var buf=await Promise.race([res.arrayBuffer(),timeout]);
+  beat();
+  // 連回應內容也要讀完；讀取期間有持續收到資料就不算逾時
+  var buf=await Promise.race([readBodyProgress(res,beat),timeout]);
+  if(inRound&&!syncAlive(run))throw syncStaleErr();
   var bodyless=res.status===204||res.status===205||res.status===304;
   return new Response(bodyless?null:buf,{status:res.status,statusText:res.statusText,headers:res.headers});
  }catch(e){
-  if(timedOut)throw new Error('GitHub 超過 '+Math.round(GH_TIMEOUT_MS/1000)+' 秒沒有回應（連線逾時），請檢查網路後再同步一次。');
+  if(e&&e.stale)throw e;
+  if(inRound&&!syncAlive(run))throw syncStaleErr();
+  if(timedOut||(inRound&&syncStalled))throw new Error(GH_STALL_MSG);
   throw new Error('網路連線失敗，無法連上 GitHub（'+((e&&e.message)||e)+'）。');
- }finally{clearTimeout(timer);}
+ }finally{clearInterval(timer);if(inRound&&syncCtl===ctl)syncCtl=null;}
+}
+async function readBodyProgress(res,beat){
+ if(!res.body||typeof res.body.getReader!=='function'){var b=await res.arrayBuffer();beat();return b;}
+ var rd=res.body.getReader(),chunks=[],len=0;
+ while(true){var x=await rd.read();if(x.done)break;beat();if(x.value){chunks.push(x.value);len+=x.value.length;}}
+ var out=new Uint8Array(len),off=0;chunks.forEach(function(c){out.set(c,off);off+=c.length;});
+ return out.buffer;
 }
 async function readErr(res){try{return await res.json();}catch(e){return null;}}
-async function ghGet(path,token){
+async function ghGet(path,token,run){
+ if(path===cardsPath()){var hit=await cardsCacheHit(path,token,run);if(hit)return hit;}
  var res=await ghFetch(contentsUrl(path)+'?ref=main&t='+Date.now(),{method:'GET',headers:ghHeaders(token),cache:'no-store'});
  if(res.status===404)return {exists:false,sha:null,data:null};
  if(!res.ok)throw new Error(ghErrorText(res.status,await readErr(res),res.headers.get('x-ratelimit-remaining')));
  var meta=await res.json();if(Array.isArray(meta))throw new Error('檔案路徑指向資料夾，請填檔案名稱');
- var text='';
+ var text='',fromBlob=false;
  if(meta.encoding==='base64'&&meta.content)text=base64ToUtf8(meta.content);
- else if(meta.size>0){var r=repoParts();var b=await ghFetch('https://api.github.com/repos/'+encodeURIComponent(r[0])+'/'+encodeURIComponent(r[1])+'/git/blobs/'+meta.sha,{method:'GET',headers:ghHeaders(token),cache:'no-store'});if(!b.ok)throw new Error(ghErrorText(b.status,await readErr(b),b.headers.get('x-ratelimit-remaining')));var blob=await b.json();text=blob.encoding==='base64'?base64ToUtf8(blob.content):String(blob.content||'');}
+ else if(meta.size>0){var r=repoParts();var b=await ghFetch('https://api.github.com/repos/'+encodeURIComponent(r[0])+'/'+encodeURIComponent(r[1])+'/git/blobs/'+meta.sha,{method:'GET',headers:ghHeaders(token),cache:'no-store'});if(!b.ok)throw new Error(ghErrorText(b.status,await readErr(b),b.headers.get('x-ratelimit-remaining')));var blob=await b.json();text=blob.encoding==='base64'?base64ToUtf8(blob.content):String(blob.content||'');fromBlob=true;}
  var data=null;if(text.trim()){try{data=JSON.parse(text);}catch(e){throw new Error('雲端檔案不是有效的 JSON。');}}
+ syncGuard(run);
+ if(path===cardsPath()&&!fromBlob&&meta.sha)cardsCachePut(path,meta.sha,text);
  return {exists:true,sha:meta.sha,data:data};
 }
 async function ghPut(path,token,payload,sha,msg){
@@ -73,36 +110,42 @@ async function syncNow(manual){
  if(navigator.onLine===false){toast('目前離線，無法連上 GitHub 同步。請連上網路後再試。','warn');updateNet();return;}
  var tok=ghToken();
  if(!tok){if(manual){toast('尚未設定 GitHub Token，請在設定中貼上（與名片簿相同的 Token）','warn');openSettings();}return;}
- if(syncing){syncQueued=true;return;}
- syncing=true;setSyncUi('busy');updateNet();
+ if(syncing){syncCheckStall();if(syncing){syncQueued=true;return;}}
+ syncing=true;var run=++syncRun;syncCur=run;syncStalled=false;syncProgress();if(!syncWatch)syncWatch=setInterval(syncCheckStall,5000);setSyncUi('busy');updateNet();
  try{
   var path=crmPath(),done=false,cardErr=null,cardRc=null,cardN={nk:0,uk:0,created:0,pushed:0};
-  var rev0=editRev;
+  var rev0=editRev;syncProgress();
   for(var i=0;i<4&&!done;i++){
    if(i)await new Promise(function(r){setTimeout(r,350*i+Math.floor(Math.random()*250));});
+   syncGuard(run);
    var f=await ghGet(path,tok);
+   syncGuard(run);
    var remote=f.data&&typeof f.data==='object'?f.data:null;
    S=mergeData(S,remote);dedupeLinks();saveLocal();
    // 先和名片簿（cards.json）雙向比對，再上傳 CRM；名片簿失敗不影響 CRM 備份，但會明確顯示失敗原因
-   cardErr=null;try{cardRc=await cardSyncCloud(tok);['nk','uk'].forEach(function(x){cardN[x]+=cardRc.st[x];});cardN.created+=cardRc.created;cardN.pushed+=cardRc.pushed;}catch(ce){cardErr=ce;}
+   cardErr=null;try{cardRc=await cardSyncCloud(tok,run);syncGuard(run);['nk','uk'].forEach(function(x){cardN[x]+=cardRc.st[x];});cardN.created+=cardRc.created;cardN.pushed+=cardRc.pushed;}catch(ce){cardErr=ce;}
    var p=cloudPayload();
    var rp=remote?{deleted:remote.deleted||{},collections:(remote.collections&&typeof remote.collections==='object')?remote.collections:remote}:null;
    if(rp){var rpc={};COLS.forEach(function(c){rpc[c]=Array.isArray(rp.collections[c])?rp.collections[c]:[];});rp={deleted:rp.deleted,collections:rpc};}
    if(rp&&sig(rp)===sig(p)){done=true;break;}
+   syncGuard(run);
    var res=await ghPut(path,tok,p,f.sha,'Sync HOWTEH CRM ('+COLS.map(function(c){return p.collections[c].length;}).reduce(function(a,b){return a+b;},0)+' records)');
+   syncGuard(run);
    if(res.ok){done=true;break;}
    if(res.status===409||res.status===422)continue;
    throw new Error(ghErrorText(res.status,await readErr(res),res.headers.get('x-ratelimit-remaining')));
   }
+  syncGuard(run);
   if(!done)throw new Error('雲端版本衝突，請稍後再同步一次。');
   var editedDuring=editRev!==rev0;dirty=editedDuring;lsSet(CRM_LAST_SYNC,String(Date.now()));markSyncOk();setSyncUi('ok');render();
   if(editedDuring&&autoSyncOn()){clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
+  else clearTimeout(syncTimer); // 這一輪已包含先前排程的變更（例如開啟時匯入名片），不再多跑一輪
   if(cardErr)throw new Error('CRM 資料已備份，但名片簿同步失敗：'+((cardErr&&cardErr.message)||cardErr));
   if(manual)toast('雲端同步完成（'+ghRepo()+' / '+path+'）','ok');
   cardSyncToast(cardN);
   if(FROM_CARD)locateFromCard(false);
- }catch(e){markSyncFail((e&&e.message)||e);setSyncUi('err');toast('雲端同步失敗：'+syncFailMsg,'err');}
- finally{syncing=false;setSyncUi(syncFailMsg&&syncFailCfg===syncCfg()?'err':'ok');if(syncQueued){syncQueued=false;setTimeout(function(){syncNow(false);},500);}}
+ }catch(e){if(syncAlive(run)&&!(e&&e.stale)){markSyncFail((e&&e.message)||e);setSyncUi('err');toast('雲端同步失敗：'+syncFailMsg,'err');if(editRev===rev0)clearTimeout(syncTimer);}}
+ finally{if(syncAlive(run)){syncCur=0;syncing=false;setSyncUi(syncFailMsg&&syncFailCfg===syncCfg()?'err':'ok');if(syncQueued){syncQueued=false;if(editRev!==rev0&&dirty&&navigator.onLine!==false)setTimeout(function(){syncNow(false);},500);}}}
 }
 
 /* ===================== 名片簿 → CRM 客戶同步 ===================== */

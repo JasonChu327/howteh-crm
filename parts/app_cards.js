@@ -288,11 +288,13 @@ function writeLocalCards(changed,insert){
  }catch(e){return false;} // 空間不足等情況：原本的名片與照片維持不動
 }
 /* 雲端：讀取 cards.json → 與本機名片合併 → 比對 CRM → 有差異才寫回；409／422 會重新讀取再合併 */
-async function cardSyncCloud(tok){
+async function cardSyncCloud(tok,run){
  var path=cardsPath();
  for(var i=0;i<4;i++){
   if(i)await new Promise(function(r){setTimeout(r,350*i+Math.floor(Math.random()*250));});
-  var f=await ghGet(path,tok),data=f.data,isObj=!!data&&typeof data==='object'&&!Array.isArray(data);
+  syncGuard(run);
+  var f=await ghGet(path,tok,run),data=f.data,isObj=!!data&&typeof data==='object'&&!Array.isArray(data);
+  syncGuard(run);
   var remote=data?cardsFrom(data):[],del={},cd=isObj&&data.deleted&&typeof data.deleted==='object'?data.deleted:{},ld=localTombs();
   [cd,ld].forEach(function(m){Object.keys(m).forEach(function(id){del[id]=Math.max(del[id]||0,Number(m[id])||0);});});
   var rows=[],at={};
@@ -306,7 +308,10 @@ async function cardSyncCloud(tok){
   if(rc.dirty)saveLocal();
   if(dirtyCloud){
    var payload=Object.assign({version:1},isObj?data:{},{updatedAt:new Date().toISOString(),count:list.length,cards:list,deleted:cd});
+   syncGuard(run);
    var res=await ghPut(path,tok,payload,f.sha,'Sync business cards ('+list.length+') from HOWTEH CRM');
+   syncGuard(run);
+   if(res.ok){try{var pj=await res.clone().json();syncGuard(run);if(pj&&pj.content&&pj.content.sha)cardsCachePut(path,pj.content.sha,JSON.stringify(payload,null,1)+'\n');}catch(pe){if(pe&&pe.stale)throw pe;}}
    if(res.status===409||res.status===422)continue;
    if(!res.ok)throw new Error(ghErrorText(res.status,await readErr(res),res.headers.get('x-ratelimit-remaining')));
   }
@@ -359,4 +364,47 @@ function prepareLinkedSave(type,v){
   return c;
  }
  return v;
+}
+
+/* ---------- cards.json 未變更時不重新下載：先查雲端 SHA，相同就用本機快取（快取另存 IndexedDB，不動名片資料） ---------- */
+var CARDS_MEM=null;
+function cardsCacheId(path){return ghRepo().toLowerCase()+'/'+path;}
+function idbOpen(){return new Promise(function(res){try{if(!window.indexedDB)return res(null);var q=indexedDB.open('howteh_sync_cache',1);q.onupgradeneeded=function(){try{q.result.createObjectStore('f');}catch(e){}};q.onsuccess=function(){res(q.result);};q.onerror=function(){res(null);};q.onblocked=function(){res(null);};}catch(e){res(null);}});}
+async function cardsCacheGet(path){
+ var id=cardsCacheId(path);if(CARDS_MEM&&CARDS_MEM.id===id)return CARDS_MEM;
+ var db=await idbOpen();if(!db)return null;
+ return new Promise(function(res){try{var tx=db.transaction('f','readonly'),rq=tx.objectStore('f').get(id);rq.onsuccess=function(){var v=rq.result;res(v&&v.sha&&typeof v.text==='string'?{id:id,sha:v.sha,text:v.text}:null);};rq.onerror=function(){res(null);};}catch(e){res(null);}});
+}
+function cardsCachePut(path,sha,text){
+ var id=cardsCacheId(path);CARDS_MEM={id:id,sha:sha,text:text};
+ idbOpen().then(function(db){if(!db)return;try{db.transaction('f','readwrite').objectStore('f').put({sha:sha,text:text},id);}catch(e){}});
+}
+async function gitBlobSha(text){
+ try{if(!window.crypto||!crypto.subtle||!crypto.subtle.digest)return '';
+  var body=new TextEncoder().encode(text),head=new TextEncoder().encode('blob '+body.length+'\0'),all=new Uint8Array(head.length+body.length);all.set(head);all.set(body,head.length);
+  var h=new Uint8Array(await crypto.subtle.digest('SHA-1',all)),s='';for(var i=0;i<h.length;i++)s+=(h[i]<16?'0':'')+h[i].toString(16);return s;
+ }catch(e){return '';}
+}
+async function cloudFileSha(path,token){
+ var r=repoParts(),parts=path.split('/').filter(Boolean),name=parts.pop(),dir=parts.join('/');
+ var url='https://api.github.com/repos/'+encodeURIComponent(r[0])+'/'+encodeURIComponent(r[1])+'/contents/'+(dir?dir.split('/').map(encodeURIComponent).join('/')+'/':'')+'?ref=main&t='+Date.now();
+ var res=await ghFetch(url,{method:'GET',headers:ghHeaders(token),cache:'no-store'});
+ if(res.status===404)return {exists:false,sha:null};
+ if(!res.ok)return null;
+ var arr=await res.json();if(!Array.isArray(arr))return null;
+ for(var i=0;i<arr.length;i++)if(arr[i]&&arr[i].name===name&&arr[i].type==='file')return {exists:true,sha:arr[i].sha,size:arr[i].size};
+ if(arr.length>=1000)return null; // 目錄列表可能被截斷，改為完整讀取
+ return {exists:false,sha:null};
+}
+async function cardsCacheHit(path,token,run){
+ try{
+  var c=await cardsCacheGet(path);if(!c)return null;
+  var cs=await cloudFileSha(path,token);if(!cs||!cs.exists||cs.sha!==c.sha)return null;
+  if(cs.size>1048576)return null; // 超過 1MB 的檔案內容不是直接取得，照原方式讀
+  var h=await gitBlobSha(c.text);if(!h||h!==c.sha)return null; // 快取內容必須與雲端 SHA 完全相符
+  var data=null;if(c.text.trim()){try{data=JSON.parse(c.text);}catch(e){return null;}}
+  syncGuard(run);
+  CARDS_MEM=c;
+  return {exists:true,sha:c.sha,data:data,cached:true};
+ }catch(e){if(e&&e.stale)throw e;return null;}
 }
