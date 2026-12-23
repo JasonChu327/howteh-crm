@@ -361,6 +361,42 @@ body.collapsed .ri.rhide{display:flex}
 .cloud-hint{display:flex;gap:8px;align-items:flex-start;background:#FFF6E5;border:1px solid #F3D7A1;color:#6B4A00;border-radius:10px;padding:9px 12px;margin:0 0 12px;font-size:13px;line-height:1.5}
 .cloud-hint a{color:var(--teal);font-weight:700;cursor:pointer}
 .card-link{color:var(--teal);font-weight:600;text-decoration:none;white-space:nowrap}
+/* GitHub 同步狀態按鈕（取代原本只看網路的「雲端連線中」） */
+button.net{border:0;cursor:pointer;font-family:inherit;font-weight:600;line-height:1;-webkit-tap-highlight-color:transparent}
+button.net:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.net.st-ok{background:rgba(46,125,50,.18);color:#8BD18F}
+.net.st-never,.net.st-dirty,.net.st-sample,.net.st-busy{background:rgba(214,158,46,.22);color:#F2C66D}
+.net.st-fail,.net.st-offline{background:rgba(199,70,52,.22);color:#FF9C8E}
+.net.st-nocfg{background:rgba(255,255,255,.12);color:#D9D3CB}
+.net.st-busy::before{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media (max-width:899px){
+ .net .nt{display:inline}
+ .net::after{content:none}
+ button.net{min-height:40px;height:40px;padding:0 9px;border-radius:20px;font-size:12px;max-width:46vw;overflow:hidden}
+ button.net .nt{overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:374px){
+ .net{display:inline-flex}
+ .brand .logo{display:none}
+ .brand-t{font-size:13px}
+ button.net{padding:0 7px;font-size:11px;gap:4px}
+ .topbar{padding-left:8px}
+}
+@media (max-width:480px){
+ .brand-t{display:none}
+ .topbar{padding-left:10px}
+ .top-actions{gap:3px}
+ .top-actions .icon-btn{width:32px}
+ .tbtn.bcb-link{padding:0 7px}
+ button.net{padding:0 8px}
+}
+@media (max-width:340px){
+ .topbar{gap:4px;padding-left:8px;padding-right:6px}
+ .tbtn.bcb-link .tl-m{display:none}
+ .tbtn.bcb-link{padding:0 6px}
+ button.net{padding:0 6px;font-size:11px;gap:4px}
+}
 </style>
 </head>
 <body>
@@ -369,7 +405,7 @@ body.collapsed .ri.rhide{display:flex}
  <div class="brand" data-act="home"><span class="logo">H</span><span class="brand-t">HOWTEH CRM</span><span class="brand-s">· Oracle Redwood</span></div>
  <div class="gsearch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gq" type="search" placeholder="搜尋客戶、聯絡人、品番、訂單…" autocomplete="off"><div id="gres" class="gres"></div></div>
  <div class="top-actions">
-  <span id="net" class="net on"></span>
+  <button type="button" id="net" class="net" data-act="net-status" aria-live="polite"></button>
   <button class="icon-btn m-only" data-act="toggle-search" aria-label="搜尋"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
   <a class="tbtn bcb-link" id="openBcbLink" href="../business-card-book/" title="開啟名片簿"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2M14 10h4M14 13h4"/></svg><span class="tl">名片簿</span><span class="tl-m">名片簿</span></a>
   <button class="tbtn" id="btnSync" data-act="sync" title="雲端同步"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 01-15.5 6.2M3 12a9 9 0 0115.5-6.2"/><path d="M21 4v5h-5M3 20v-5h5"/></svg><span class="tl">同步</span></button>
@@ -805,7 +841,52 @@ function calcRequest(v,ch){
 /* ===================== Toast & network ===================== */
 var toastT=null;
 function toast(msg,kind){var t=$('toast');t.textContent=msg;t.className='toast show '+(kind||'');clearTimeout(toastT);toastT=setTimeout(function(){t.className='toast';},kind==='err'?6000:3000);}
-function updateNet(){var on=navigator.onLine!==false,n=$('net');n.className='net '+(on?'on':'off');n.innerHTML='<span class="nt">'+(on?'雲端連線中':'目前離線，需連網同步')+'</span>';n.setAttribute('data-s',on?'連線中':'離線');if(on&&ghToken()&&dirty)scheduleSync();}
+/* ---------- GitHub 雲端同步狀態（只在 GitHub 真正確認同步成功後才顯示「已同步」） ---------- */
+var CRM_SYNC_OK_KEY='crm_sync_ok_v3'; // 另存的小紀錄：{at:最後成功時間, cfg:Repo＋路徑＋Token 的不可逆指紋}，不含 Token 本身
+var syncFailMsg='',syncFailCfg='';
+function syncHash(str){var h1=0x811c9dc5,h2=0x01000193^0x5bd1e995;for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);h1^=c;h1=Math.imul(h1,0x01000193);h2^=c+i;h2=Math.imul(h2,0x5bd1e995);}return (h1>>>0).toString(36)+'.'+(h2>>>0).toString(36)+'.'+str.length.toString(36);}
+function syncCfg(){var t=ghToken();if(!t)return '';return syncHash(ghRepo().toLowerCase()+'\n'+crmPath()+'\n'+t);}
+function lastSyncOk(){try{var o=JSON.parse(lsGet(CRM_SYNC_OK_KEY)||'null');var cfg=syncCfg();if(!o||!cfg||o.cfg!==cfg||!(Number(o.at)>0))return 0;return Number(o.at);}catch(e){return 0;}}
+function markSyncOk(){var cfg=syncCfg();if(cfg)lsSet(CRM_SYNC_OK_KEY,JSON.stringify({at:Date.now(),cfg:cfg}));syncFailMsg='';syncFailCfg='';}
+function markSyncFail(msg){syncFailMsg=String(msg||'未知錯誤');syncFailCfg=syncCfg();}
+function clearSyncOk(){lsDel(CRM_SYNC_OK_KEY);syncFailMsg='';syncFailCfg='';}
+function fmtSyncTime(t){var d=new Date(t),n=new Date();var hm=pad(d.getHours())+':'+pad(d.getMinutes());return d.toDateString()===n.toDateString()?hm:pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+hm;}
+function sampleOnly(){return typeof hasSample==='function'&&hasSample()&&realCount()===0;}
+function cloudState(){
+ if(navigator.onLine===false)return {k:'offline',t:'離線',s:'離線'};
+ if(!ghToken())return {k:'nocfg',t:'未設定 GitHub',s:'未設定'};
+ if(syncing)return {k:'busy',t:'同步中…',s:'同步中'};
+ if(syncFailMsg&&syncFailCfg===syncCfg())return {k:'fail',t:'同步失敗',s:'失敗'};
+ var last=lastSyncOk();
+ if(dirty)return {k:'dirty',t:'尚未同步',s:'未同步',last:last};
+ if(sampleOnly())return {k:'sample',t:'尚未同步',s:'未同步',last:last};
+ if(last){var tm=fmtSyncTime(last);return {k:'ok',t:'已同步 '+tm,s:tm,last:last};}
+ return {k:'never',t:'尚未同步',s:'未同步'};
+}
+function cloudStateHint(st){
+ var last=st.last?'（上次成功同步：'+fmtSyncTime(st.last)+'）':'';
+ switch(st.k){
+  case 'offline':return '目前離線，無法連上 GitHub'+(lastSyncOk()?'；上次成功同步：'+fmtSyncTime(lastSyncOk()):'');
+  case 'nocfg':return '尚未設定 GitHub Token，資料只存在這個瀏覽器。點一下開啟設定';
+  case 'busy':return '正在與 GitHub 同步…';
+  case 'fail':return '同步失敗：'+syncFailMsg+' 點一下重新同步';
+  case 'dirty':return '有修改尚未同步到 GitHub'+last+'。點一下立即同步';
+  case 'sample':return '目前只有範例資料，範例資料不會上傳雲端'+last+'。點一下立即同步';
+  case 'ok':return 'CRM 資料已於 '+fmtSyncTime(st.last)+' 成功同步到 GitHub（'+ghRepo()+' / '+crmPath()+'）。點一下重新同步';
+ }
+ return 'CRM 資料尚未成功同步到 GitHub，目前只存在這個瀏覽器。點一下立即同步';
+}
+function updateNet(){var n=$('net');if(!n)return;var st=cloudState(),hint=cloudStateHint(st);
+ n.className='net st-'+st.k;n.innerHTML='<span class="nt">'+esc(st.t)+'</span>';n.setAttribute('data-s',st.s);n.setAttribute('data-k',st.k);
+ n.title=hint;n.setAttribute('aria-label','GitHub 同步狀態：'+st.t+'。'+hint);
+}
+async function onNetTap(){
+ if(!ghToken()){toast(navigator.onLine===false?'尚未設定 GitHub Token，且目前離線；資料只存在這個瀏覽器。請連網後在設定貼上 Token。':'尚未設定 GitHub Token，資料只存在這個瀏覽器。請在設定貼上 Token。','warn');openSettings();return;}
+ if(navigator.onLine===false){toast('目前離線，無法連上 GitHub 同步。請連上網路後再點一次。','warn');updateNet();return;}
+ if(syncing){toast('正在同步中，請稍候…');return;}
+ await syncNow(true);
+}
+function refreshSyncUi(){updateNet();setSyncUi(syncing?'busy':(syncFailMsg&&syncFailCfg===syncCfg()?'err':'ok'));}
 
 /* ===================== GitHub Cloud Sync（與名片簿相同 PAT 慣例） ===================== */
 function normalizeGhToken(v){v=String(v||'').trim();var m=v.match(/(?:authorization\s*:\s*)?(?:bearer|token)\s+([^\s'"]+)/i);if(m)v=m[1];return v.replace(/^['"]+|['"]+$/g,'').replace(/\s+/g,'');}
@@ -825,7 +906,22 @@ function ghErrorText(status,body,remain){var msg=body&&body.message?body.message
  if(status===404)return '找不到 Repo 或檔案（404）：請確認 Repo 名稱正確，且 Token 已授權此 Repo 的 Contents 權限。';
  if(status===409||status===422)return '雲端檔案版本衝突（'+status+'），請再按一次同步。';
  return 'GitHub 回應錯誤（'+status+'）'+(msg?'：'+msg:'');}
-async function ghFetch(url,opts){try{return await fetch(url,opts);}catch(e){throw new Error('網路連線失敗，無法連上 GitHub（'+((e&&e.message)||e)+'）。');}}
+var GH_TIMEOUT_MS=30000; // 單一 GitHub 請求超過 30 秒沒有回應就中止，避免一直停在「同步中」
+async function ghFetch(url,opts){
+ var ctl=typeof AbortController==='function'?new AbortController():null,timedOut=false,timer=null;
+ var o=Object.assign({},opts||{});if(ctl)o.signal=ctl.signal;
+ var timeout=new Promise(function(_,rej){timer=setTimeout(function(){timedOut=true;if(ctl)ctl.abort();rej(new Error('timeout'));},GH_TIMEOUT_MS);});
+ try{
+  var res=await Promise.race([fetch(url,o),timeout]);
+  // 連回應內容也要在時限內讀完
+  var buf=await Promise.race([res.arrayBuffer(),timeout]);
+  var bodyless=res.status===204||res.status===205||res.status===304;
+  return new Response(bodyless?null:buf,{status:res.status,statusText:res.statusText,headers:res.headers});
+ }catch(e){
+  if(timedOut)throw new Error('GitHub 超過 '+Math.round(GH_TIMEOUT_MS/1000)+' 秒沒有回應（連線逾時），請檢查網路後再同步一次。');
+  throw new Error('網路連線失敗，無法連上 GitHub（'+((e&&e.message)||e)+'）。');
+ }finally{clearTimeout(timer);}
+}
 async function readErr(res){try{return await res.json();}catch(e){return null;}}
 async function ghGet(path,token){
  var res=await ghFetch(contentsUrl(path)+'?ref=main&t='+Date.now(),{method:'GET',headers:ghHeaders(token),cache:'no-store'});
@@ -860,13 +956,13 @@ function mergeData(local,remote){
 function sig(p){return JSON.stringify({d:p.deleted||{},c:p.collections||{}});}
 var syncing=false,syncQueued=false,syncTimer=null,dirty=false;
 function scheduleSync(){dirty=true;editRev++;setSyncUi(syncing?'busy':'ok');if(!ghToken()||!autoSyncOn())return;clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
-function setSyncUi(st){var b=$('btnSync');if(!b)return;b.classList.toggle('spin',st==='busy');var last=Number(lsGet(CRM_LAST_SYNC))||0;var d=last?new Date(last):null;var txt=st==='err'?'同步失敗':(d?'已同步 '+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()):(ghToken()?'尚未同步':'未設定雲端'));if(dirty&&st!=='err')txt=(st==='busy'?'同步中':'尚未同步')+(d?'（上次 '+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+'）':'');$('syncTime').textContent=txt;$('syncTime').classList.toggle('dirty',!!dirty);}
+function setSyncUi(st){var b=$('btnSync');if(!b)return;b.classList.toggle('spin',st==='busy');var cs=cloudState(),last=lastSyncOk();var lt=last?fmtSyncTime(last):'';var txt;if(cs.k==='offline')txt='離線';else if(cs.k==='nocfg')txt='未設定 GitHub';else if(cs.k==='busy')txt='同步中…';else if(cs.k==='fail')txt='同步失敗';else if(cs.k==='ok')txt=cs.t;else txt='尚未同步'+(lt?'（上次 '+lt+'）':'');$('syncTime').textContent=txt;$('syncTime').title=cloudStateHint(cs);$('syncTime').classList.toggle('dirty',cs.k!=='ok');updateNet();}
 async function syncNow(manual){
- if(navigator.onLine===false){toast('目前離線，需連網才能雲端同步','warn');return;}
+ if(navigator.onLine===false){toast('目前離線，無法連上 GitHub 同步。請連上網路後再試。','warn');updateNet();return;}
  var tok=ghToken();
  if(!tok){if(manual){toast('尚未設定 GitHub Token，請在設定中貼上（與名片簿相同的 Token）','warn');openSettings();}return;}
  if(syncing){syncQueued=true;return;}
- syncing=true;setSyncUi('busy');
+ syncing=true;setSyncUi('busy');updateNet();
  try{
   var path=crmPath(),done=false;
   var rev0=editRev;
@@ -885,12 +981,12 @@ async function syncNow(manual){
    throw new Error(ghErrorText(res.status,await readErr(res),res.headers.get('x-ratelimit-remaining')));
   }
   if(!done)throw new Error('雲端版本衝突，請稍後再同步一次。');
-  var editedDuring=editRev!==rev0;dirty=editedDuring;lsSet(CRM_LAST_SYNC,String(Date.now()));setSyncUi('ok');render();
+  var editedDuring=editRev!==rev0;dirty=editedDuring;lsSet(CRM_LAST_SYNC,String(Date.now()));markSyncOk();setSyncUi('ok');render();
   if(editedDuring&&autoSyncOn()){clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
   if(manual)toast('雲端同步完成（'+ghRepo()+' / '+path+'）','ok');
   autoCardSync({cloud:true});
- }catch(e){setSyncUi('err');toast('雲端同步失敗：'+((e&&e.message)||e),'err');}
- finally{syncing=false;if(syncQueued){syncQueued=false;setTimeout(function(){syncNow(false);},500);}}
+ }catch(e){markSyncFail((e&&e.message)||e);setSyncUi('err');toast('雲端同步失敗：'+syncFailMsg,'err');}
+ finally{syncing=false;setSyncUi(syncFailMsg&&syncFailCfg===syncCfg()?'err':'ok');if(syncQueued){syncQueued=false;setTimeout(function(){syncNow(false);},500);}}
 }
 
 /* ===================== 名片簿 → CRM 客戶同步 ===================== */
@@ -1070,7 +1166,7 @@ function applyOcr(){
 function openSettings(){
  var tok=ghToken(),key=geminiKey();
  var h='<div class="sec-t">☁️ 雲端同步（GitHub 私人資料倉）</div>';
- h+='<div class="info-box" style="margin-bottom:12px">與名片簿使用<b>同一組 GitHub Token 與 Repo</b>（同一網站 jasonchu327.github.io 會自動共用，名片簿已設定就不用再貼）。<b>只要在名片簿或 CRM 任一邊貼上 Token 一次，兩個 App 都會自動雲端備份</b>（<code>cards.json</code>＋<code>crm-data.json</code>）。CRM 資料存於 <b>'+esc(ghRepo())+' / '+esc(crmPath())+'</b>，名片讀取 <b>'+esc(cardsPath())+'</b>。'+(tok?'<br>✅ 已偵測到 Token':'<br>⚠️ 尚未設定 Token')+'</div>';
+ h+='<div class="info-box" style="margin-bottom:12px">與名片簿使用<b>同一組 GitHub Token 與 Repo</b>（同一網站 jasonchu327.github.io 會自動共用，名片簿已設定就不用再貼）。貼上 Token 後，CRM 會在同步成功時把資料存到 <code>crm-data.json</code>；<b>是否已備份請看上方狀態標示，顯示「已同步」才代表 GitHub 已確認</b>。CRM 資料存於 <b>'+esc(ghRepo())+' / '+esc(crmPath())+'</b>，名片讀取 <b>'+esc(cardsPath())+'</b>。'+'<br>目前狀態：<b id="ghState">'+esc(cloudState().t)+'</b> — '+esc(cloudStateHint(cloudState()))+'</div>';
  h+='<div class="fg"><div class="f"><label>GitHub Repo（帳號/Repo）</label><input id="sRepo" value="'+esc(ghRepo())+'" placeholder="'+GH_DEFAULT_REPO+'" autocapitalize="off"></div>';
  h+='<div class="f"><label>CRM 資料檔路徑</label><input id="sPath" value="'+esc(crmPath())+'" autocapitalize="off"></div>';
  h+='<div class="f full"><label>GitHub Token（github_pat_ 開頭，需此 Repo 的 Contents：Read and write）</label><div style="display:flex;gap:6px"><input type="password" id="sTok" value="'+esc(tok)+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上 GitHub Token" style="flex:1"><button class="btn" data-act="toggle-pw" data-id="sTok">顯示</button></div></div>';
@@ -1122,6 +1218,7 @@ document.addEventListener('click',function(e){
   case 'margin-by':R.marginBy=id;render();break;
   case 'sync':syncNow(true);break;
   case 'settings':closeModal();openSettings();break;
+  case 'net-status':onNetTap();break;
   case 'cardsync':closeModal();openCardSync();break;
   case 'cards-local':previewCards(localCards(),'本機名片簿');break;
   case 'cards-cloud':loadCloudCards();break;
@@ -1132,7 +1229,7 @@ document.addEventListener('click',function(e){
   case 'clear-sample':clearSample();break;
   case 'dismiss-sample':S.sampleDismissed=true;persist();render();break;
   case 'load-sample':var sd=sampleData();COLS.forEach(function(c){S[c]=S[c].filter(function(r){return !r.sample;}).concat(sd[c]);});S.sampleDismissed=false;persist();closeModal();render();toast('已載入範例資料','ok');break;
-  case 'wipe':if(confirm('確定清除此裝置上的全部 CRM 資料？（雲端資料不受影響，下次同步會再下載）')){S=emptyData();S.sampleDismissed=true;persist();lsDel(CRM_LAST_SYNC);closeModal();render();toast('已清除本機資料');}break;
+  case 'wipe':if(confirm('確定清除此裝置上的全部 CRM 資料？（雲端資料不受影響，下次同步會再下載）')){S=emptyData();S.sampleDismissed=true;persist();lsDel(CRM_LAST_SYNC);clearSyncOk();closeModal();render();toast('已清除本機資料');}break;
   case 'toggle-pw':var inp=$(id);inp.type=inp.type==='password'?'text':'password';el.textContent=inp.type==='password'?'顯示':'隱藏';break;
   case 'save-gh':saveGh();break;
   case 'save-gh-sync':if(saveGh()){closeModal();syncNow(true);}break;
@@ -1164,10 +1261,10 @@ document.addEventListener('change',function(e){
  if(t.id==='importJson'&&t.files&&t.files[0])importJsonFile(t.files[0]);
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('modalRoot').innerHTML)closeModal();$('gres').className='gres';}});
-window.addEventListener('online',function(){updateNet();toast('已恢復網路連線','ok');});
-window.addEventListener('offline',function(){updateNet();toast('目前離線，需連網才能雲端同步與 OCR','warn');});
+window.addEventListener('online',function(){refreshSyncUi();toast('已恢復網路連線','ok');if(ghToken()&&dirty)scheduleSync();});
+window.addEventListener('offline',function(){refreshSyncUi();toast('目前離線，需連網才能雲端同步與 OCR','warn');});
 var lastMobile=null;window.addEventListener('resize',function(){var m=isMobile();if(m!==lastMobile){lastMobile=m;render();}});
-window.addEventListener('storage',function(e){if(e.key===BCB_LOCAL_KEY){setTimeout(function(){autoCardSync({cloud:false});},50);return;}if(e.key===GH_TOKEN_STORE){render();if(e.newValue)setTimeout(function(){syncNow(false);},300);return;}if(e.key===LS_KEY&&e.newValue){try{S=normData(JSON.parse(e.newValue));render();}catch(x){}}});
+window.addEventListener('storage',function(e){if(e.key===GH_REPO_STORE||e.key===CRM_PATH_STORE){refreshSyncUi();return;}if(e.key===BCB_LOCAL_KEY){setTimeout(function(){autoCardSync({cloud:false});},50);return;}if(e.key===GH_TOKEN_STORE){syncFailMsg='';refreshSyncUi();render();if(e.newValue)setTimeout(function(){syncNow(false);},300);return;}if(e.key===LS_KEY&&e.newValue){try{S=normData(JSON.parse(e.newValue));render();}catch(x){}}});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&ghToken()&&navigator.onLine!==false&&autoSyncOn())syncNow(false);});
 
 /* ===================== Init ===================== */
@@ -1256,7 +1353,7 @@ function locateFromCard(final){
 function handleFromCard(){if(!FROM_CARD)return;locateFromCard(false);setTimeout(function(){locateFromCard(true);},900);}
 function cloudHintHtml(){
  if(ghToken())return '';
- return '<div class="cloud-hint" id="cloudHint"><span>☁️</span><span><b>尚未設定 GitHub Token，目前資料只存在這個瀏覽器</b>（清除瀏覽器資料就會不見）。在 <a href="../business-card-book/">名片簿</a> 或 <a role="button" data-act="settings">CRM 設定</a> 任一邊貼上 Token 一次，兩個 App 都會自動雲端備份（私人庫 JasonChu327/business-card-data：cards.json＋crm-data.json）。</span></div>';
+ return '<div class="cloud-hint" id="cloudHint"><span>☁️</span><span><b>尚未設定 GitHub Token，目前資料只存在這個瀏覽器</b>（清除瀏覽器資料就會不見）。在 <a href="../business-card-book/">名片簿</a> 或 <a role="button" data-act="settings">CRM 設定</a> 任一邊貼上 Token 一次，兩個 App 才能雲端同步（同步成功才會備份；私人庫 JasonChu327/business-card-data：cards.json＋crm-data.json）。</span></div>';
 }
 
 /* =====================================================================
@@ -1465,6 +1562,7 @@ function render(){
  renderRail();
  VIEW_FN=VIEW_FN||{dashboard:vDashboard,customers:vCustomers,visits:vVisits,tracking:vTracking,requests:vRequests,orders:vOrders,shipments:vShipments,inventory:vInventory,pricing:vPricing,budget:vBudget,margin:vMargin};
  $('main').innerHTML=cloudHintHtml()+sampleBanner()+VIEW_FN[R.view]();
+ updateNet();
  if(aid&&$(aid)&&aid!=='gq'){var el=$(aid);el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss);}catch(e){}}
 }
 function table(cols,rows,o){

@@ -136,4 +136,49 @@ function delRec(type,id){
 /* ===================== Toast & network ===================== */
 var toastT=null;
 function toast(msg,kind){var t=$('toast');t.textContent=msg;t.className='toast show '+(kind||'');clearTimeout(toastT);toastT=setTimeout(function(){t.className='toast';},kind==='err'?6000:3000);}
-function updateNet(){var on=navigator.onLine!==false,n=$('net');n.className='net '+(on?'on':'off');n.innerHTML='<span class="nt">'+(on?'雲端連線中':'目前離線，需連網同步')+'</span>';n.setAttribute('data-s',on?'連線中':'離線');if(on&&ghToken()&&dirty)scheduleSync();}
+/* ---------- GitHub 雲端同步狀態（只在 GitHub 真正確認同步成功後才顯示「已同步」） ---------- */
+var CRM_SYNC_OK_KEY='crm_sync_ok_v3'; // 另存的小紀錄：{at:最後成功時間, cfg:Repo＋路徑＋Token 的不可逆指紋}，不含 Token 本身
+var syncFailMsg='',syncFailCfg='';
+function syncHash(str){var h1=0x811c9dc5,h2=0x01000193^0x5bd1e995;for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);h1^=c;h1=Math.imul(h1,0x01000193);h2^=c+i;h2=Math.imul(h2,0x5bd1e995);}return (h1>>>0).toString(36)+'.'+(h2>>>0).toString(36)+'.'+str.length.toString(36);}
+function syncCfg(){var t=ghToken();if(!t)return '';return syncHash(ghRepo().toLowerCase()+'\n'+crmPath()+'\n'+t);}
+function lastSyncOk(){try{var o=JSON.parse(lsGet(CRM_SYNC_OK_KEY)||'null');var cfg=syncCfg();if(!o||!cfg||o.cfg!==cfg||!(Number(o.at)>0))return 0;return Number(o.at);}catch(e){return 0;}}
+function markSyncOk(){var cfg=syncCfg();if(cfg)lsSet(CRM_SYNC_OK_KEY,JSON.stringify({at:Date.now(),cfg:cfg}));syncFailMsg='';syncFailCfg='';}
+function markSyncFail(msg){syncFailMsg=String(msg||'未知錯誤');syncFailCfg=syncCfg();}
+function clearSyncOk(){lsDel(CRM_SYNC_OK_KEY);syncFailMsg='';syncFailCfg='';}
+function fmtSyncTime(t){var d=new Date(t),n=new Date();var hm=pad(d.getHours())+':'+pad(d.getMinutes());return d.toDateString()===n.toDateString()?hm:pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+hm;}
+function sampleOnly(){return typeof hasSample==='function'&&hasSample()&&realCount()===0;}
+function cloudState(){
+ if(navigator.onLine===false)return {k:'offline',t:'離線',s:'離線'};
+ if(!ghToken())return {k:'nocfg',t:'未設定 GitHub',s:'未設定'};
+ if(syncing)return {k:'busy',t:'同步中…',s:'同步中'};
+ if(syncFailMsg&&syncFailCfg===syncCfg())return {k:'fail',t:'同步失敗',s:'失敗'};
+ var last=lastSyncOk();
+ if(dirty)return {k:'dirty',t:'尚未同步',s:'未同步',last:last};
+ if(sampleOnly())return {k:'sample',t:'尚未同步',s:'未同步',last:last};
+ if(last){var tm=fmtSyncTime(last);return {k:'ok',t:'已同步 '+tm,s:tm,last:last};}
+ return {k:'never',t:'尚未同步',s:'未同步'};
+}
+function cloudStateHint(st){
+ var last=st.last?'（上次成功同步：'+fmtSyncTime(st.last)+'）':'';
+ switch(st.k){
+  case 'offline':return '目前離線，無法連上 GitHub'+(lastSyncOk()?'；上次成功同步：'+fmtSyncTime(lastSyncOk()):'');
+  case 'nocfg':return '尚未設定 GitHub Token，資料只存在這個瀏覽器。點一下開啟設定';
+  case 'busy':return '正在與 GitHub 同步…';
+  case 'fail':return '同步失敗：'+syncFailMsg+' 點一下重新同步';
+  case 'dirty':return '有修改尚未同步到 GitHub'+last+'。點一下立即同步';
+  case 'sample':return '目前只有範例資料，範例資料不會上傳雲端'+last+'。點一下立即同步';
+  case 'ok':return 'CRM 資料已於 '+fmtSyncTime(st.last)+' 成功同步到 GitHub（'+ghRepo()+' / '+crmPath()+'）。點一下重新同步';
+ }
+ return 'CRM 資料尚未成功同步到 GitHub，目前只存在這個瀏覽器。點一下立即同步';
+}
+function updateNet(){var n=$('net');if(!n)return;var st=cloudState(),hint=cloudStateHint(st);
+ n.className='net st-'+st.k;n.innerHTML='<span class="nt">'+esc(st.t)+'</span>';n.setAttribute('data-s',st.s);n.setAttribute('data-k',st.k);
+ n.title=hint;n.setAttribute('aria-label','GitHub 同步狀態：'+st.t+'。'+hint);
+}
+async function onNetTap(){
+ if(!ghToken()){toast(navigator.onLine===false?'尚未設定 GitHub Token，且目前離線；資料只存在這個瀏覽器。請連網後在設定貼上 Token。':'尚未設定 GitHub Token，資料只存在這個瀏覽器。請在設定貼上 Token。','warn');openSettings();return;}
+ if(navigator.onLine===false){toast('目前離線，無法連上 GitHub 同步。請連上網路後再點一次。','warn');updateNet();return;}
+ if(syncing){toast('正在同步中，請稍候…');return;}
+ await syncNow(true);
+}
+function refreshSyncUi(){updateNet();setSyncUi(syncing?'busy':(syncFailMsg&&syncFailCfg===syncCfg()?'err':'ok'));}

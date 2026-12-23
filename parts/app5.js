@@ -17,7 +17,22 @@ function ghErrorText(status,body,remain){var msg=body&&body.message?body.message
  if(status===404)return '找不到 Repo 或檔案（404）：請確認 Repo 名稱正確，且 Token 已授權此 Repo 的 Contents 權限。';
  if(status===409||status===422)return '雲端檔案版本衝突（'+status+'），請再按一次同步。';
  return 'GitHub 回應錯誤（'+status+'）'+(msg?'：'+msg:'');}
-async function ghFetch(url,opts){try{return await fetch(url,opts);}catch(e){throw new Error('網路連線失敗，無法連上 GitHub（'+((e&&e.message)||e)+'）。');}}
+var GH_TIMEOUT_MS=30000; // 單一 GitHub 請求超過 30 秒沒有回應就中止，避免一直停在「同步中」
+async function ghFetch(url,opts){
+ var ctl=typeof AbortController==='function'?new AbortController():null,timedOut=false,timer=null;
+ var o=Object.assign({},opts||{});if(ctl)o.signal=ctl.signal;
+ var timeout=new Promise(function(_,rej){timer=setTimeout(function(){timedOut=true;if(ctl)ctl.abort();rej(new Error('timeout'));},GH_TIMEOUT_MS);});
+ try{
+  var res=await Promise.race([fetch(url,o),timeout]);
+  // 連回應內容也要在時限內讀完
+  var buf=await Promise.race([res.arrayBuffer(),timeout]);
+  var bodyless=res.status===204||res.status===205||res.status===304;
+  return new Response(bodyless?null:buf,{status:res.status,statusText:res.statusText,headers:res.headers});
+ }catch(e){
+  if(timedOut)throw new Error('GitHub 超過 '+Math.round(GH_TIMEOUT_MS/1000)+' 秒沒有回應（連線逾時），請檢查網路後再同步一次。');
+  throw new Error('網路連線失敗，無法連上 GitHub（'+((e&&e.message)||e)+'）。');
+ }finally{clearTimeout(timer);}
+}
 async function readErr(res){try{return await res.json();}catch(e){return null;}}
 async function ghGet(path,token){
  var res=await ghFetch(contentsUrl(path)+'?ref=main&t='+Date.now(),{method:'GET',headers:ghHeaders(token),cache:'no-store'});
@@ -53,13 +68,13 @@ function cloudPayload(){var col={};COLS.forEach(function(c){col[c]=S[c].filter(f
 function sig(p){return JSON.stringify({d:p.deleted||{},c:p.collections||{}});}
 var syncing=false,syncQueued=false,syncTimer=null,dirty=false;
 function scheduleSync(){dirty=true;editRev++;setSyncUi(syncing?'busy':'ok');if(!ghToken()||!autoSyncOn())return;clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
-function setSyncUi(st){var b=$('btnSync');if(!b)return;b.classList.toggle('spin',st==='busy');var last=Number(lsGet(CRM_LAST_SYNC))||0;var d=last?new Date(last):null;var txt=st==='err'?'同步失敗':(d?'已同步 '+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()):(ghToken()?'尚未同步':'未設定雲端'));if(dirty&&st!=='err')txt=(st==='busy'?'同步中':'尚未同步')+(d?'（上次 '+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+'）':'');$('syncTime').textContent=txt;$('syncTime').classList.toggle('dirty',!!dirty);}
+function setSyncUi(st){var b=$('btnSync');if(!b)return;b.classList.toggle('spin',st==='busy');var cs=cloudState(),last=lastSyncOk();var lt=last?fmtSyncTime(last):'';var txt;if(cs.k==='offline')txt='離線';else if(cs.k==='nocfg')txt='未設定 GitHub';else if(cs.k==='busy')txt='同步中…';else if(cs.k==='fail')txt='同步失敗';else if(cs.k==='ok')txt=cs.t;else txt='尚未同步'+(lt?'（上次 '+lt+'）':'');$('syncTime').textContent=txt;$('syncTime').title=cloudStateHint(cs);$('syncTime').classList.toggle('dirty',cs.k!=='ok');updateNet();}
 async function syncNow(manual){
- if(navigator.onLine===false){toast('目前離線，需連網才能雲端同步','warn');return;}
+ if(navigator.onLine===false){toast('目前離線，無法連上 GitHub 同步。請連上網路後再試。','warn');updateNet();return;}
  var tok=ghToken();
  if(!tok){if(manual){toast('尚未設定 GitHub Token，請在設定中貼上（與名片簿相同的 Token）','warn');openSettings();}return;}
  if(syncing){syncQueued=true;return;}
- syncing=true;setSyncUi('busy');
+ syncing=true;setSyncUi('busy');updateNet();
  try{
   var path=crmPath(),done=false;
   var rev0=editRev;
@@ -78,12 +93,12 @@ async function syncNow(manual){
    throw new Error(ghErrorText(res.status,await readErr(res),res.headers.get('x-ratelimit-remaining')));
   }
   if(!done)throw new Error('雲端版本衝突，請稍後再同步一次。');
-  var editedDuring=editRev!==rev0;dirty=editedDuring;lsSet(CRM_LAST_SYNC,String(Date.now()));setSyncUi('ok');render();
+  var editedDuring=editRev!==rev0;dirty=editedDuring;lsSet(CRM_LAST_SYNC,String(Date.now()));markSyncOk();setSyncUi('ok');render();
   if(editedDuring&&autoSyncOn()){clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
   if(manual)toast('雲端同步完成（'+ghRepo()+' / '+path+'）','ok');
   autoCardSync({cloud:true});
- }catch(e){setSyncUi('err');toast('雲端同步失敗：'+((e&&e.message)||e),'err');}
- finally{syncing=false;if(syncQueued){syncQueued=false;setTimeout(function(){syncNow(false);},500);}}
+ }catch(e){markSyncFail((e&&e.message)||e);setSyncUi('err');toast('雲端同步失敗：'+syncFailMsg,'err');}
+ finally{syncing=false;setSyncUi(syncFailMsg&&syncFailCfg===syncCfg()?'err':'ok');if(syncQueued){syncQueued=false;setTimeout(function(){syncNow(false);},500);}}
 }
 
 /* ===================== 名片簿 → CRM 客戶同步 ===================== */
