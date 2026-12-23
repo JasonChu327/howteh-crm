@@ -199,6 +199,7 @@ function saveForm(){
  var type=FORM_CTX.type,F=FORMS[type],v=readForm();
  for(var j=0;j<F.fields.length;j++){var nf=F.fields[j];if(nf.type!=='number')continue;var nel=$('fform').elements[nf.k];if(!nel)continue;var raw=String(nel.value==null?'':nel.value).trim();var bad=!!(nel.validity&&nel.validity.badInput)||(raw!==''&&!isFinite(Number(raw.replace(/,/g,''))));if(bad){toast('「'+nf.l+'」不是有效的數字，請重新輸入','warn');try{nel.focus();}catch(e){}return;}if((type==='orders'||type==='shipments'||type==='requests')&&raw!==''&&Number(raw.replace(/,/g,''))<0){toast('「'+nf.l+'」不可為負數，請輸入 0 或正數','warn');try{nel.focus();}catch(e){}return;}}
  for(var i=0;i<F.fields.length;i++){var f=F.fields[i];if(f.req&&(v[f.k]==null||v[f.k]==='')){toast('請填寫「'+f.l+'」','warn');var el=$('fld_'+f.k);if(el)el.focus();return;}}
+ if(dupCheckBeforeSave())return;
  var msg='已儲存'+F.t,links=[];
  if(type==='tracking'){var d=v.transportDays==null?(TRANSPORT[v.transport]||0):v.transportDays;v.transportDays=d;if(!v.estShipManual)v.estShip=addDays(v.factoryDate,d);}
  if(type==='budgets'){var okp=v.periodType==='年'?/^\d{4}$/.test(v.period):(v.periodType==='季'?/^\d{4}-?Q[1-4]$/i.test(v.period):/^\d{4}-\d{2}$/.test(v.period));if(!okp){toast('期間格式不正確（月 YYYY-MM／季 YYYY-Q1／年 YYYY）','warn');return;}v.period=String(v.period).toUpperCase();if(v.dim!=='全公司'&&!v.target){toast('請選擇目標對象','warn');return;}if(v.dim==='全公司')v.target='';}
@@ -318,6 +319,144 @@ function saveLocal(){
   return false;
  }
 }
+
+
+/* ---------- 12/23 修正：範例資料與正式資料並存時的提示與清除（只移除範例，保留使用者修改過或被正式資料使用的範例） ---------- */
+var COL_LABEL={customers:'客戶',contacts:'聯絡人',visits:'拜訪紀錄',tracking:'產銷追蹤',pricing:'成本賣價',requests:'Request',orders:'訂單',shipments:'出貨',inventoryTx:'進出貨紀錄',budgets:'預算',stockSettings:'安全庫存設定'};
+function sampleCount(){return COLS.reduce(function(a,c){return a+S[c].filter(function(r){return r.sample;}).length;},0);}
+function sampleBanner(){
+ if(!hasSample()||S.sampleDismissed)return '';
+ if(realCount()>0){
+  var n=sampleCount();
+  return '<div class="banner" id="sampleBanner"><span>💡 目前同時顯示範例資料與正式資料：其中 <b>'+n+'</b> 筆是範例資料，其餘 '+realCount()+' 筆是正式資料。可清除範例資料，正式資料會保留。</span><div class="acts"><button class="btn sm" data-act="cardsync">'+ic('card')+'從名片簿同步</button><button class="btn sm acc" data-act="clear-sample">清除範例資料</button><button class="btn sm ghost" data-act="dismiss-sample" title="隱藏提示">✕</button></div></div>';
+ }
+ return '<div class="banner" id="sampleBanner"><span>💡 目前顯示範例資料，可隨時一鍵清空並從名片簿同步正式資料</span><div class="acts"><button class="btn sm" data-act="cardsync">'+ic('card')+'從名片簿同步</button><button class="btn sm acc" data-act="clear-sample">清空範例資料</button><button class="btn sm ghost" data-act="dismiss-sample" title="隱藏提示">✕</button></div></div>';
+}
+function sampleCanon(o){
+ var c={};Object.keys(o).sort().forEach(function(k){if(k==='updatedAt'||k==='_ch')return;c[k]=o[k];});
+ return JSON.stringify(c);
+}
+function sampleTemplates(){
+ // 以各範例紀錄的 updatedAt 當作可能的產生時間，重新產生範例資料作為比對基準（涵蓋跨日、跨月）
+ var cands={},out=[];
+ COLS.forEach(function(c){S[c].forEach(function(r){if(r.sample&&Number(r.updatedAt)>0)cands[Number(r.updatedAt)]=1;});});
+ cands[Date.now()]=1;
+ var RD=Date,prev=S;
+ Object.keys(cands).forEach(function(ts){
+  ts=Number(ts);
+  var F=function(){var a=[].slice.call(arguments);if(!a.length)return new RD(ts);return new (Function.prototype.bind.apply(RD,[null].concat(a)))();};
+  F.prototype=RD.prototype;F.now=function(){return ts;};F.parse=RD.parse;F.UTC=RD.UTC;
+  try{Date=F;var d=sampleData(),m={};COLS.forEach(function(c){(d[c]||[]).forEach(function(r){m[c+'|'+r.id]=sampleCanon(r);});});out.push(m);}catch(e){}
+  finally{Date=RD;S=prev;}
+ });
+ return out;
+}
+function sampleRefs(col,r){
+ var ids=[];
+ ['customerId','endUserId','contactId','managerId','orderId','trackingId','shipmentId'].forEach(function(f){if(r[f]&&typeof r[f]==='string'&&r[f].indexOf('__')!==0)ids.push(r[f]);});
+ if(col==='budgets'&&r.dim==='指定客戶'&&r.target)ids.push(r.target);
+ return ids;
+}
+function samplePlan(){
+ var idx={},samples=[];
+ COLS.forEach(function(c){S[c].forEach(function(r){idx[r.id]={col:c,r:r};if(r.sample)samples.push({col:c,r:r});});});
+ var tpls=sampleTemplates(),keep={};
+ function mark(id,why){var x=idx[id];if(!x||!x.r.sample)return false;if(!keep[id]){keep[id]={why:why,col:x.col};return true;}return false;}
+ // 1. 使用者修改過的範例（內容與原始範例不同）
+ samples.forEach(function(s){var k=s.col+'|'+s.r.id,cn=sampleCanon(s.r);if(!tpls.some(function(m){return m[k]===cn;}))mark(s.r.id,'edited');});
+ // 2. 正式資料直接關聯的範例（正式資料指向範例，或範例指向正式資料）
+ var realParts={};
+ COLS.forEach(function(c){S[c].forEach(function(r){if(!r.sample&&r.partNo)realParts[pkey(r.partNo)]=1;});});
+ COLS.forEach(function(c){S[c].forEach(function(r){
+  if(r.sample){sampleRefs(c,r).forEach(function(id){var x=idx[id];if(x&&!x.r.sample)mark(r.id,'linked');});}
+  else sampleRefs(c,r).forEach(function(id){mark(id,'linked');});
+ });});
+ S.pricing.forEach(function(p){if(p.sample&&realParts[pkey(p.partNo)])mark(p.id,'linked');});
+ S.stockSettings.forEach(function(p){if(p.sample&&realParts[pkey(p.partNo)])mark(p.id,'linked');});
+ // 3. 會改變正式資料計算結果的範例：正式訂單底下的範例出貨、正式產銷追蹤所連動的範例訂單
+ S.shipments.forEach(function(s){if(!s.sample)return;var o=idx[s.orderId];if(o&&!o.r.sample)mark(s.id,'linked');});
+ S.orders.forEach(function(o){if(!o.sample)return;var t=o.trackingId&&idx[o.trackingId];if(t&&!t.r.sample)mark(o.id,'linked');});
+ // 4. 遞移：保留的範例所關聯的範例、關聯到保留範例的範例、保留訂單的出貨、保留出貨的自動扣庫紀錄、保留產銷追蹤連動的訂單
+ var again=true;
+ while(again){again=false;
+  Object.keys(keep).forEach(function(id){var x=idx[id];sampleRefs(x.col,x.r).forEach(function(t){if(mark(t,'dep'))again=true;});});
+  samples.forEach(function(s){
+   if(keep[s.r.id])return;
+   if(sampleRefs(s.col,s.r).some(function(t){return keep[t];})){mark(s.r.id,'dep');again=true;return;}
+   if(s.col==='shipments'&&keep[s.r.orderId]){mark(s.r.id,'dep');again=true;return;}
+   if(s.col==='inventoryTx'&&s.r.shipmentId&&keep[s.r.shipmentId]){mark(s.r.id,'dep');again=true;return;}
+   if(s.col==='orders'&&s.r.trackingId&&keep[s.r.trackingId]){mark(s.r.id,'dep');again=true;return;}
+  });
+ }
+ var rm={},kp={},why={edited:0,linked:0,dep:0},rmN=0,kpN=0;
+ COLS.forEach(function(c){rm[c]=0;kp[c]=0;});
+ samples.forEach(function(s){if(keep[s.r.id]){kp[s.col]++;kpN++;why[keep[s.r.id].why]++;}else{rm[s.col]++;rmN++;}});
+ return {keep:keep,rm:rm,kp:kp,why:why,rmN:rmN,kpN:kpN,total:samples.length};
+}
+function sampleListText(cnt){return COLS.filter(function(c){return cnt[c];}).map(function(c){return COL_LABEL[c]+' '+cnt[c];}).join('、');}
+function clearSample(){
+ if(!hasSample()){toast('目前沒有範例資料');return;}
+ var plan=samplePlan();
+ if(!plan.rmN){
+  alert('目前的 '+plan.total+' 筆範例資料都已被修改，或被正式資料使用／與保留的範例相關，為避免遺失資料或產生失效的關聯，這次不清除任何資料。');
+  return;
+ }
+ var msg='確定清除範例資料？\n\n將清除 '+plan.rmN+' 筆範例資料：\n'+COLS.filter(function(c){return plan.rm[c];}).map(function(c){return '・'+COL_LABEL[c]+' '+plan.rm[c]+' 筆';}).join('\n');
+ msg+='\n\n你自己新增、修改、匯入或從名片簿同步的正式資料（'+realCount()+' 筆）全部保留。';
+ if(plan.kpN){
+  var ws=[];if(plan.why.edited)ws.push('已被修改 '+plan.why.edited+' 筆');if(plan.why.linked)ws.push('被正式資料使用或與正式資料關聯 '+plan.why.linked+' 筆');if(plan.why.dep)ws.push('與上述保留的範例相關 '+plan.why.dep+' 筆');
+  msg+='\n另有 '+plan.kpN+' 筆範例資料會保留（'+ws.join('；')+'）：'+sampleListText(plan.kp)+'。';
+ }
+ msg+='\n\n範例資料不會上傳雲端，清除只影響這台裝置。';
+ if(!confirm(msg))return;
+ plan=samplePlan();
+ COLS.forEach(function(c){S[c]=S[c].filter(function(r){return !(r.sample&&!plan.keep[r.id]);});});
+ S.sampleDismissed=false;persist();R.cust=null;R.custDetail=false;closeModal();relinkAll();saveLocal();render();
+ toast('已清除 '+plan.rmN+' 筆範例資料，正式資料已保留'+(plan.kpN?'；另保留 '+plan.kpN+' 筆已修改或被正式資料使用的範例資料':''),'ok');
+}
+
+/* ---------- 12/23 修正：新增／更名客戶時的同名提醒（仍可儲存） ---------- */
+function normCustDup(s){return String(s==null?'':s).normalize('NFKC').replace(/\s+/g,' ').trim().toLowerCase();}
+function dupCustMatches(name,selfId){
+ var k=normCustDup(name);if(!k)return [];
+ return S.customers.filter(function(c){return c.id!==selfId&&normCustDup(c.name)===k;});
+}
+function dupCustDesc(c){
+ var n=S.contacts.filter(function(k){return k.customerId===c.id;}).length,bits=[];
+ if(c.type)bits.push(c.type);if(c.industry)bits.push(c.industry);if(c.owner)bits.push('業務 '+c.owner);if(c.phone)bits.push('電話 '+c.phone);
+ bits.push('聯絡人 '+n+' 位');
+ return '「'+c.name+'」'+(c.sample?'（範例資料）':'')+'：'+bits.join('・');
+}
+var DUP_OK=null;
+function hideDupWarn(){var w=$('dupWarn');if(w)w.remove();}
+function showDupWarn(list,isRename){
+ hideDupWarn();
+ var form=$('fform');if(!form)return;
+ var d=document.createElement('div');d.id='dupWarn';d.className='banner';d.setAttribute('role','alert');d.style.display='block';d.style.marginBottom='12px';
+ var h='<div>⚠️ 已有同名客戶'+(isRename?'，更名後會與下列客戶同名':'')+'，請確認是否重複：</div><ul style="margin:6px 0 8px 18px;padding:0">'+list.map(function(c){return '<li>'+esc(dupCustDesc(c))+'</li>';}).join('')+'</ul>';
+ if(list.some(function(c){return c.sample;}))h+='<div class="small" style="margin-bottom:6px">標示「範例資料」的是系統範例客戶。</div>';
+ h+='<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sm" data-act="dup-back">返回修改</button>'+list.map(function(c,i){return '<button type="button" class="btn sm" data-act="dup-open" data-id="'+esc(c.id)+'">開啟既有客戶'+(list.length>1?' '+(i+1):'')+'</button>';}).join('')+'<button type="button" class="btn sm acc" data-act="dup-save">仍要儲存</button></div>';
+ d.innerHTML=h;form.parentNode.insertBefore(d,form);
+ try{d.scrollIntoView({block:'nearest'});}catch(e){}
+}
+function dupCheckBeforeSave(){
+ if(!FORM_CTX||FORM_CTX.type!=='customers'||DUP_OK===FORM_CTX)return false;
+ var v=readForm();
+ for(var i=0;i<FORMS.customers.fields.length;i++){var f=FORMS.customers.fields[i];if(f.req&&(v[f.k]==null||v[f.k]===''))return false;}
+ var selfId=FORM_CTX.id||null,isRename=false;
+ if(selfId){var cur=byId('customers',selfId);if(cur&&normCustDup(cur.name)===normCustDup(v.name))return false;isRename=true;}
+ var m=dupCustMatches(v.name,selfId);
+ if(!m.length)return false;
+ showDupWarn(m,isRename);return true;
+}
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-act]');if(!el)return;
+ var a=el.getAttribute('data-act');
+ if(a==='dup-back'){e.preventDefault();hideDupWarn();var n=$('fld_name');if(n)try{n.focus();}catch(x){}return;}
+ if(a==='dup-open'){e.preventDefault();var id=el.getAttribute('data-id');closeModal();R.cust=id;R.custDetail=true;R.custTab='overview';if(R.view!=='customers')go('customers',{cust:id});else render();window.scrollTo(0,0);return;}
+ if(a==='dup-save'){e.preventDefault();hideDupWarn();DUP_OK=FORM_CTX;try{saveForm();}finally{DUP_OK=null;}return;}
+});
+document.addEventListener('input',function(e){if(e.target&&e.target.name==='name'&&FORM_CTX&&FORM_CTX.type==='customers')hideDupWarn();});
 
 /* ---------- 啟動 ---------- */
 init();
