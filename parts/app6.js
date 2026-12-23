@@ -3,7 +3,7 @@
 function openSettings(){
  var tok=ghToken(),key=geminiKey();
  var h='<div class="sec-t">☁️ 雲端同步（GitHub 私人資料倉）</div>';
- h+='<div class="info-box" style="margin-bottom:12px">與名片簿使用<b>同一組 GitHub Token 與 Repo</b>（同一網站 jasonchu327.github.io 會自動共用，名片簿已設定就不用再貼）。CRM 資料存於 <b>'+esc(ghRepo())+' / '+esc(crmPath())+'</b>，名片讀取 <b>'+esc(cardsPath())+'</b>。'+(tok?'<br>✅ 已偵測到 Token':'<br>⚠️ 尚未設定 Token')+'</div>';
+ h+='<div class="info-box" style="margin-bottom:12px">與名片簿使用<b>同一組 GitHub Token 與 Repo</b>（同一網站 jasonchu327.github.io 會自動共用，名片簿已設定就不用再貼）。<b>只要在名片簿或 CRM 任一邊貼上 Token 一次，兩個 App 都會自動雲端備份</b>（<code>cards.json</code>＋<code>crm-data.json</code>）。CRM 資料存於 <b>'+esc(ghRepo())+' / '+esc(crmPath())+'</b>，名片讀取 <b>'+esc(cardsPath())+'</b>。'+(tok?'<br>✅ 已偵測到 Token':'<br>⚠️ 尚未設定 Token')+'</div>';
  h+='<div class="fg"><div class="f"><label>GitHub Repo（帳號/Repo）</label><input id="sRepo" value="'+esc(ghRepo())+'" placeholder="'+GH_DEFAULT_REPO+'" autocapitalize="off"></div>';
  h+='<div class="f"><label>CRM 資料檔路徑</label><input id="sPath" value="'+esc(crmPath())+'" autocapitalize="off"></div>';
  h+='<div class="f full"><label>GitHub Token（github_pat_ 開頭，需此 Repo 的 Contents：Read and write）</label><div style="display:flex;gap:6px"><input type="password" id="sTok" value="'+esc(tok)+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上 GitHub Token" style="flex:1"><button class="btn" data-act="toggle-pw" data-id="sTok">顯示</button></div></div>';
@@ -112,7 +112,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('modal
 window.addEventListener('online',function(){updateNet();toast('已恢復網路連線','ok');});
 window.addEventListener('offline',function(){updateNet();toast('目前離線，需連網才能雲端同步與 OCR','warn');});
 var lastMobile=null;window.addEventListener('resize',function(){var m=isMobile();if(m!==lastMobile){lastMobile=m;render();}});
-window.addEventListener('storage',function(e){if(e.key===LS_KEY&&e.newValue){try{S=normData(JSON.parse(e.newValue));render();}catch(x){}}});
+window.addEventListener('storage',function(e){if(e.key===BCB_LOCAL_KEY){setTimeout(function(){autoCardSync({cloud:false});},50);return;}if(e.key===GH_TOKEN_STORE){render();if(e.newValue)setTimeout(function(){syncNow(false);},300);return;}if(e.key===LS_KEY&&e.newValue){try{S=normData(JSON.parse(e.newValue));render();}catch(x){}}});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&ghToken()&&navigator.onLine!==false&&autoSyncOn())syncNow(false);});
 
 /* ===================== Init ===================== */
@@ -122,7 +122,86 @@ function init(){
  var h=(location.hash||'').replace('#','');if(VIEWS[h])R.view=h;
  lastMobile=isMobile();
  updateNet();setSyncUi('ok');render();
+ autoCardSync({cloud:false});
+ handleFromCard();
  if(ghToken()&&navigator.onLine!==false)setTimeout(function(){syncNow(false);},700);
+ else if(FROM_CARD)setTimeout(function(){autoCardSync({cloud:false});},100);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)autoCardSync({cloud:false});});
+}
+
+/* ===================== 名片簿 ⇄ CRM 自動連結 ===================== */
+var FROM_CARD=(function(){try{return new URLSearchParams(location.search).get('fromCard')||'';}catch(e){return '';}})();
+function crmCardGone(cid,card){
+ // 使用者在 CRM 刪掉由這張名片建立的聯絡人／客戶時，delRec 會記下 'card:<cardId>'；之後名片若有更新才會再次自動匯入
+ var t=Number((S.deleted||{})['card:'+cid])||0;
+ if(!t)return false;
+ var u=Number(card&&card.updatedAt)||0;
+ return u<=t;
+}
+var CARD_LINKS_KEY='crm_card_links';
+function cardLinks(){try{var o=JSON.parse(lsGet(CARD_LINKS_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
+function rememberCardLinks(touched){if(!touched||!touched.length)return;var L=cardLinks(),ch=false;touched.forEach(function(t){if(!t.cardId)return;var o=L[t.cardId];if(!o||o.contactId!==t.contactId||o.customerId!==t.customerId){L[t.cardId]={contactId:t.contactId,customerId:t.customerId};ch=true;}});if(ch)lsSet(CARD_LINKS_KEY,JSON.stringify(L));}
+function cardTombFilter(list,deleted){deleted=deleted&&typeof deleted==='object'?deleted:{};return list.filter(function(c){if(!c||typeof c!=='object')return false;var t=Number(deleted[String(c.id)])||0;if(!t)return true;var u=Number(c.updatedAt)||Number(c.createdAt)||0;return u>t;});}
+function mergeCardLists(a,b){var m={},order=[];[a,b].forEach(function(arr){(arr||[]).forEach(function(c){if(!c||typeof c!=='object')return;var id=String(c.id||'');if(!id){order.push(c);return;}var p=m[id];if(!p){m[id]=c;order.push(id);return;}var pu=Number(p.updatedAt)||Number(p.createdAt)||0,cu=Number(c.updatedAt)||Number(c.createdAt)||0;if(cu>=pu)m[id]=c;});});return order.map(function(x){return typeof x==='string'?m[x]:x;});}
+var autoCardBusy=false,autoCardCloudAt=0;
+async function autoCardSync(opts){
+ opts=opts||{};
+ if(autoCardBusy)return;
+ autoCardBusy=true;
+ try{
+  var local=localCards(),cloud=[],cloudDeleted={};
+  if(opts.cloud&&ghToken()&&navigator.onLine!==false&&Date.now()-autoCardCloudAt>1500){
+   autoCardCloudAt=Date.now();
+   try{var f=await ghGet(cardsPath(),ghToken());if(f.exists&&f.data){cloud=cardsFrom(f.data);if(!Array.isArray(f.data)&&f.data.deleted)cloudDeleted=f.data.deleted;}}catch(e){}
+  }
+  var list=cardTombFilter(mergeCardLists(local,cloud),cloudDeleted);
+  if(!list.length)return;
+  var before=JSON.stringify([S.customers.length,S.contacts.length]);
+  var st=applyCards(list,function(cat){return cat!=='同事'||(FROM_CARD&&false);},{auto:true});
+  rememberCardLinks(st.touched);
+  if(st.nk||st.nc||st.uk||st.promoted){render();}
+  if(st.nk>0)toast('已自動從名片簿同步 '+st.nk+' 筆名片至 CRM','ok');
+  if(FROM_CARD)locateFromCard(false);
+ }catch(e){}
+ finally{autoCardBusy=false;}
+}
+function findContactForCard(cid){
+ var k=S.contacts.find(function(x){return String(x.cardId||'')===String(cid);});
+ if(k)return k;
+ var l=cardLinks()[cid];
+ if(l&&l.contactId)return byId('contacts',l.contactId);
+ return null;
+}
+var fromCardDone=false;
+function locateFromCard(final){
+ if(!FROM_CARD||fromCardDone)return;
+ var k=findContactForCard(FROM_CARD);
+ if(k&&byId('customers',k.customerId)){fromCardDone=true;go('customers',{cust:k.customerId,tab:'org'});return;}
+ if(!final)return;
+ // 尚未匯入：可能是「同事」分類或名片在雲端；強制匯入這一張
+ var card=localCards().find(function(c){return String(c.id)===String(FROM_CARD);});
+ if(card){
+  if(!String(card.company||'').trim()){fromCardDone=true;toast('這張名片沒有公司名稱，CRM 無法自動建立客戶，請先在名片簿補上公司。','warn');return;}
+  var st=applyCards([card],function(){return true;},{});rememberCardLinks(st.touched);
+  k=findContactForCard(FROM_CARD);
+  if(k){fromCardDone=true;go('customers',{cust:k.customerId,tab:'org'});if(st.nk)toast('已從名片簿加入 CRM','ok');return;}
+ }
+ if(ghToken()&&navigator.onLine!==false){
+  ghGet(cardsPath(),ghToken()).then(function(f){
+   if(fromCardDone)return;fromCardDone=true;
+   var arr=[];try{arr=f.exists?cardsFrom(f.data):[];}catch(e){}
+   var c2=arr.find(function(c){return c&&String(c.id)===String(FROM_CARD);});
+   if(c2&&String(c2.company||'').trim()){var st2=applyCards([c2],function(){return true;},{});rememberCardLinks(st2.touched);var k2=findContactForCard(FROM_CARD);if(k2){go('customers',{cust:k2.customerId,tab:'org'});return;}}
+   toast('找不到這張名片對應的 CRM 客戶（名片可能已刪除或沒有公司名稱）','warn');
+  }).catch(function(){fromCardDone=true;toast('找不到這張名片對應的 CRM 客戶','warn');});
+  return;
+ }
+ fromCardDone=true;toast('找不到這張名片對應的 CRM 客戶（名片可能已刪除或沒有公司名稱）','warn');
+}
+function handleFromCard(){if(!FROM_CARD)return;locateFromCard(false);setTimeout(function(){locateFromCard(true);},900);}
+function cloudHintHtml(){
+ if(ghToken())return '';
+ return '<div class="cloud-hint" id="cloudHint"><span>☁️</span><span><b>尚未設定 GitHub Token，目前資料只存在這個瀏覽器</b>（清除瀏覽器資料就會不見）。在 <a href="../business-card-book/">名片簿</a> 或 <a role="button" data-act="settings">CRM 設定</a> 任一邊貼上 Token 一次，兩個 App 都會自動雲端備份（私人庫 JasonChu327/business-card-data：cards.json＋crm-data.json）。</span></div>';
 }
 init();
 window.HOWTEH_CRM={get data(){return S;},version:'1.0.0',clearSample:clearSample,syncNow:syncNow};

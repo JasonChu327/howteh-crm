@@ -46,3 +46,8 @@ body.collapsed .ri.rhide{display:flex}
  .photo-thumb{max-height:260px}
  .photo-btns .btn{flex:1 1 40%;min-height:44px}
 }
+.tl-m{display:none}
+@media (max-width:899px){.tbtn.bcb-link .tl-m{display:inline;font-size:12px;font-weight:600}}
+.cloud-hint{display:flex;gap:8px;align-items:flex-start;background:#FFF6E5;border:1px solid #F3D7A1;color:#6B4A00;border-radius:10px;padding:9px 12px;margin:0 0 12px;font-size:13px;line-height:1.5}
+.cloud-hint a{color:var(--teal);font-weight:700;cursor:pointer}
+.card-link{color:var(--teal);font-weight:600;text-decoration:none;white-space:nowrap}

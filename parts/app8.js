@@ -31,7 +31,7 @@ function render(){
  if(!VIEWS[R.view])R.view='dashboard';
  renderRail();
  VIEW_FN=VIEW_FN||{dashboard:vDashboard,customers:vCustomers,visits:vVisits,tracking:vTracking,requests:vRequests,orders:vOrders,shipments:vShipments,inventory:vInventory,pricing:vPricing,budget:vBudget,margin:vMargin};
- $('main').innerHTML=sampleBanner()+VIEW_FN[R.view]();
+ $('main').innerHTML=cloudHintHtml()+sampleBanner()+VIEW_FN[R.view]();
  if(aid&&$(aid)&&aid!=='gq'){var el=$(aid);el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss);}catch(e){}}
 }
 function table(cols,rows,o){

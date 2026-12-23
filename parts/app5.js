@@ -81,6 +81,7 @@ async function syncNow(manual){
   var editedDuring=editRev!==rev0;dirty=editedDuring;lsSet(CRM_LAST_SYNC,String(Date.now()));setSyncUi('ok');render();
   if(editedDuring&&autoSyncOn()){clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
   if(manual)toast('雲端同步完成（'+ghRepo()+' / '+path+'）','ok');
+  autoCardSync({cloud:true});
  }catch(e){setSyncUi('err');toast('雲端同步失敗：'+((e&&e.message)||e),'err');}
  finally{syncing=false;if(syncQueued){syncQueued=false;setTimeout(function(){syncNow(false);},500);}}
 }
@@ -126,14 +127,30 @@ function importCards(){
  var cats=[].slice.call(document.querySelectorAll('.catck')).filter(function(x){return x.checked;}).map(function(x){return x.value;});
  var nc=0,nk=0,uk=0,skip=0,kept=0,promoted=0,seenCard={};
  function promote(r){if(r&&r.sample){delete r.sample;r.updatedAt=Date.now();promoted++;return true;}return false;}
- CARD_BUF.forEach(function(card){
-  var cat=String(card.category||'其他').trim()||'其他';if(cats.indexOf(cat)<0)return;
+ var st=applyCards(CARD_BUF,function(cat){return cats.indexOf(cat)>=0;},{});
+ nc=st.nc;nk=st.nk;uk=st.uk;skip=st.skip;kept=st.kept;promoted=st.promoted;
+ closeModal();render();
+ toast('名片同步完成：新增客戶 '+nc+'、新增聯絡人 '+nk+'、更新 '+uk+(promoted?'、範例轉正式 '+promoted:'')+(kept?'、保留 CRM 手動修改 '+kept:'')+(skip?'、略過無公司 '+skip:''),'ok');
+}
+function applyCards(list,catOk,opts){
+ opts=opts||{};
+ var nc=0,nk=0,uk=0,skip=0,kept=0,promoted=0,seenCard={},touched=[],held=0;
+ function promote(r){if(r&&r.sample){delete r.sample;r.updatedAt=Date.now();promoted++;return true;}return false;}
+ list.forEach(function(card){
+  var cat=String(card.category||'其他').trim()||'其他';if(!catOk(cat))return;
   var co=String(card.company||'').trim();if(!co){skip++;return;}
   var cid=String(card.id||'');
   if(cid){if(seenCard[cid])return;seenCard[cid]=1;}
   var key=normCo(co);
   // 先用名片 ID 找回先前匯入的聯絡人，即使名片上的公司名稱後來改了，也不會重複建立聯絡人或客戶
   var k=cid?S.contacts.find(function(x){return x.cardId===cid;}):null;
+  if(opts.auto&&!k){
+   var nm0=String(card.name||'').trim().toLowerCase();
+   var c0=S.customers.find(function(c){return normCo(c.name)===key;});
+   if(c0&&nm0)k=S.contacts.find(function(x){return x.customerId===c0.id&&!x.cardId&&String(x.name||'').trim().toLowerCase()===nm0;})||null;
+   // 使用者曾在 CRM 刪掉這個名片聯絡人／客戶：自動同步不把它救回來（手動「從名片簿同步」仍可重新匯入）
+   if(!k&&cid&&crmCardGone(cid,card)){held++;return;}
+  }
   var cust=k?byId('customers',k.customerId):null;
   if(!cust)cust=S.customers.find(function(c){return normCo(c.name)===key;});
   if(!cust){cust={id:uid('c'),name:co,type:CTYPES.indexOf(cat)>=0?cat:'其他',industry:'其他',endUserType:'',owner:'Jason',phone:card.phone||'',website:card.website||card.url||'',address:card.address||'',note:'',source:'名片簿'};upsert('customers',cust);nc++;}
@@ -152,10 +169,10 @@ function importCards(){
    if(cu&&cu!==prev){k.cardSyncedAt=cu;ch=true;}
    if(ch){upsert('contacts',k);uk++;}
   }
-  else{var nk2={id:uid('k'),customerId:cust.id,name:nm||'（未具名）',title:card.title||'',dept:'',role:guessRole(card.title),managerId:'',phone:card.phone||'',mobile:card.mobile||'',email:card.email||'',cardId:cid,note:cardNote};if(Number(card.updatedAt)>0)nk2.cardSyncedAt=Number(card.updatedAt);upsert('contacts',nk2);nk++;}
+  else{var nk2={id:uid('k'),customerId:cust.id,name:nm||'（未具名）',title:card.title||'',dept:'',role:guessRole(card.title),managerId:'',phone:card.phone||'',mobile:card.mobile||'',email:card.email||'',cardId:cid,note:cardNote};if(Number(card.updatedAt)>0)nk2.cardSyncedAt=Number(card.updatedAt);upsert('contacts',nk2);nk++;if(cid)delete S.deleted['card:'+cid];}
+  if(k||true){var kk=cid?S.contacts.find(function(x){return x.cardId===cid;}):k;if(kk)touched.push({cardId:cid,contactId:kk.id,customerId:kk.customerId});}
  });
- closeModal();render();
- toast('名片同步完成：新增客戶 '+nc+'、新增聯絡人 '+nk+'、更新 '+uk+(promoted?'、範例轉正式 '+promoted:'')+(kept?'、保留 CRM 手動修改 '+kept:'')+(skip?'、略過無公司 '+skip:''),'ok');
+ return {nc:nc,nk:nk,uk:uk,skip:skip,kept:kept,promoted:promoted,held:held,touched:touched};
 }
 
 /* ===================== OCR 確認交期單（Gemini Vision） ===================== */

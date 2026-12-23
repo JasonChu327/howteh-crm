@@ -237,7 +237,8 @@ function delRec(type,id){
  if(shps.length)msg+='\n（將一併刪除 '+shps.length+' 張關聯出貨單，並回補庫存）';
  if(type==='shipments'&&shipConfirmed(r))msg+='\n（將自動回補庫存並更新訂單已出貨量）';
  if(!confirm(msg))return;
- if(type==='customers'){S.contacts.filter(function(k){return k.customerId===id;}).forEach(function(k){removeRec('contacts',k.id);});S.visits.filter(function(v){return v.customerId===id;}).forEach(function(v){removeRec('visits',v.id);});if(R.cust===id){R.cust=null;R.custDetail=false;}}
+ if(type==='customers'){S.contacts.filter(function(k){return k.customerId===id;}).forEach(function(k){if(k.cardId)S.deleted['card:'+k.cardId]=Date.now();removeRec('contacts',k.id);});S.visits.filter(function(v){return v.customerId===id;}).forEach(function(v){removeRec('visits',v.id);});if(R.cust===id){R.cust=null;R.custDetail=false;}}
+ if(type==='contacts'&&r.cardId)S.deleted['card:'+r.cardId]=Date.now();
  if(type==='contacts'){S.contacts.forEach(function(k){if(k.managerId===id){k.managerId=r.managerId||'';k.updatedAt=Date.now();}});}
  shps.forEach(function(s){removeRec('shipments',s.id);});
  removeRec(type,id);relinkAll();persist();closeModal();render();toast('已刪除','ok');
