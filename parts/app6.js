@@ -117,6 +117,7 @@ window.addEventListener('storage',function(e){if(e.key===GH_REPO_STORE||e.key===
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&ghToken()&&navigator.onLine!==false&&autoSyncOn())syncNow(false);});
 
 /* ===================== Init ===================== */
+window.addEventListener('pageshow',function(e){if(!e.persisted)return;S=loadData();render();autoCardSync();if(ghToken()&&navigator.onLine!==false&&autoSyncOn())syncNow(false);});
 function init(){
  S=loadData();if(!lsGet(LS_KEY))persist();
  if(lsGet(LS_UI)==='c')document.body.classList.add('collapsed');
@@ -136,36 +137,11 @@ function crmCardGone(cid,card){
  // 使用者在 CRM 刪掉由這張名片建立的聯絡人／客戶時，delRec 會記下 'card:<cardId>'；之後名片若有更新才會再次自動匯入
  var t=Number((S.deleted||{})['card:'+cid])||0;
  if(!t)return false;
- var u=Number(card&&card.updatedAt)||0;
- return u<=t;
+ return (Number(card&&card.bookAt)||Number(card&&card.updatedAt)||0)<=t;
 }
 var CARD_LINKS_KEY='crm_card_links';
 function cardLinks(){try{var o=JSON.parse(lsGet(CARD_LINKS_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
 function rememberCardLinks(touched){if(!touched||!touched.length)return;var L=cardLinks(),ch=false;touched.forEach(function(t){if(!t.cardId)return;var o=L[t.cardId];if(!o||o.contactId!==t.contactId||o.customerId!==t.customerId){L[t.cardId]={contactId:t.contactId,customerId:t.customerId};ch=true;}});if(ch)lsSet(CARD_LINKS_KEY,JSON.stringify(L));}
-function cardTombFilter(list,deleted){deleted=deleted&&typeof deleted==='object'?deleted:{};return list.filter(function(c){if(!c||typeof c!=='object')return false;var t=Number(deleted[String(c.id)])||0;if(!t)return true;var u=Number(c.updatedAt)||Number(c.createdAt)||0;return u>t;});}
-function mergeCardLists(a,b){var m={},order=[];[a,b].forEach(function(arr){(arr||[]).forEach(function(c){if(!c||typeof c!=='object')return;var id=String(c.id||'');if(!id){order.push(c);return;}var p=m[id];if(!p){m[id]=c;order.push(id);return;}var pu=Number(p.updatedAt)||Number(p.createdAt)||0,cu=Number(c.updatedAt)||Number(c.createdAt)||0;if(cu>=pu)m[id]=c;});});return order.map(function(x){return typeof x==='string'?m[x]:x;});}
-var autoCardBusy=false,autoCardCloudAt=0;
-async function autoCardSync(opts){
- opts=opts||{};
- if(autoCardBusy)return;
- autoCardBusy=true;
- try{
-  var local=localCards(),cloud=[],cloudDeleted={};
-  if(opts.cloud&&ghToken()&&navigator.onLine!==false&&Date.now()-autoCardCloudAt>1500){
-   autoCardCloudAt=Date.now();
-   try{var f=await ghGet(cardsPath(),ghToken());if(f.exists&&f.data){cloud=cardsFrom(f.data);if(!Array.isArray(f.data)&&f.data.deleted)cloudDeleted=f.data.deleted;}}catch(e){}
-  }
-  var list=cardTombFilter(mergeCardLists(local,cloud),cloudDeleted);
-  if(!list.length)return;
-  var before=JSON.stringify([S.customers.length,S.contacts.length]);
-  var st=applyCards(list,function(cat){return cat!=='同事'||(FROM_CARD&&false);},{auto:true});
-  rememberCardLinks(st.touched);
-  if(st.nk||st.nc||st.uk||st.promoted){render();}
-  if(st.nk>0)toast('已自動從名片簿同步 '+st.nk+' 筆名片至 CRM','ok');
-  if(FROM_CARD)locateFromCard(false);
- }catch(e){}
- finally{autoCardBusy=false;}
-}
 function findContactForCard(cid){
  var k=S.contacts.find(function(x){return String(x.cardId||'')===String(cid);});
  if(k)return k;

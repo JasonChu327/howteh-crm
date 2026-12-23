@@ -16,7 +16,7 @@ var FORMS={
   {k:'customerId',l:'所屬客戶',type:'select',opts:function(){return custOpts();},req:1,full:1},
   {k:'name',l:'姓名',req:1},{k:'title',l:'職稱'},{k:'dept',l:'部門'},{k:'role',l:'角色層級',type:'select',opts:ROLES,def:'其他'},
   {k:'managerId',l:'直屬主管',type:'select',opts:function(v){return [['','（無／最上層）']].concat(contactOpts(v.customerId,v.id));},dep:'customerId',full:1},
-  {k:'phone',l:'電話',type:'tel'},{k:'mobile',l:'手機',type:'tel'},{k:'email',l:'Email',type:'email',full:1},{k:'note',l:'備註',type:'textarea',full:1}]},
+  {k:'phone',l:'電話',type:'tel'},{k:'mobile',l:'手機',type:'tel'},{k:'email',l:'Email',type:'email',full:1},{k:'address',l:'地址（與名片同步）',full:1},{k:'note',l:'備註',type:'textarea',full:1}]},
  visits:{t:'拜訪報告',fields:[
   {k:'customerId',l:'客戶',type:'select',opts:function(){return custOpts();},req:1},{k:'date',l:'拜訪日期',type:'date',def:today,req:1},
   {k:'contactId',l:'拜訪對象',type:'select',opts:function(v){return [['','（未指定）']].concat(contactOpts(v.customerId));},dep:'customerId'},{k:'topic',l:'議題分類',type:'select',opts:TOPICS,def:'新案開發'},

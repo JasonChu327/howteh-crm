@@ -58,7 +58,7 @@ function mergeData(local,remote){
  var rc=remote?(remote.collections||remote):{};
  COLS.forEach(function(c){var m={},order=[];
   (Array.isArray(rc[c])?rc[c]:[]).forEach(function(r){if(r&&r.id){if(!m[r.id])order.push(r.id);m[r.id]=r;}});
-  local[c].forEach(function(r){var x=m[r.id];if(!x){order.push(r.id);m[r.id]=r;}else if((Number(r.updatedAt)||0)>=(Number(x.updatedAt)||0))m[r.id]=r;});
+  local[c].forEach(function(r){var x=m[r.id];if(!x){order.push(r.id);m[r.id]=r;}else if(c==='contacts')m[r.id]=mergeContactPair(r,x);else if((Number(r.updatedAt)||0)>=(Number(x.updatedAt)||0))m[r.id]=r;});
   out[c]=order.map(function(id){return m[id];}).filter(function(r){return !(del[r.id]&&del[r.id]>=(Number(r.updatedAt)||0));});
  });
  var cut=Date.now()-180*86400000;Object.keys(del).forEach(function(k){if(del[k]<cut)delete del[k];});
@@ -76,13 +76,15 @@ async function syncNow(manual){
  if(syncing){syncQueued=true;return;}
  syncing=true;setSyncUi('busy');updateNet();
  try{
-  var path=crmPath(),done=false;
+  var path=crmPath(),done=false,cardErr=null,cardRc=null,cardN={nk:0,uk:0,created:0,pushed:0};
   var rev0=editRev;
   for(var i=0;i<4&&!done;i++){
    if(i)await new Promise(function(r){setTimeout(r,350*i+Math.floor(Math.random()*250));});
    var f=await ghGet(path,tok);
    var remote=f.data&&typeof f.data==='object'?f.data:null;
-   S=mergeData(S,remote);saveLocal();
+   S=mergeData(S,remote);dedupeLinks();saveLocal();
+   // 先和名片簿（cards.json）雙向比對，再上傳 CRM；名片簿失敗不影響 CRM 備份，但會明確顯示失敗原因
+   cardErr=null;try{cardRc=await cardSyncCloud(tok);['nk','uk'].forEach(function(x){cardN[x]+=cardRc.st[x];});cardN.created+=cardRc.created;cardN.pushed+=cardRc.pushed;}catch(ce){cardErr=ce;}
    var p=cloudPayload();
    var rp=remote?{deleted:remote.deleted||{},collections:(remote.collections&&typeof remote.collections==='object')?remote.collections:remote}:null;
    if(rp){var rpc={};COLS.forEach(function(c){rpc[c]=Array.isArray(rp.collections[c])?rp.collections[c]:[];});rp={deleted:rp.deleted,collections:rpc};}
@@ -95,8 +97,10 @@ async function syncNow(manual){
   if(!done)throw new Error('雲端版本衝突，請稍後再同步一次。');
   var editedDuring=editRev!==rev0;dirty=editedDuring;lsSet(CRM_LAST_SYNC,String(Date.now()));markSyncOk();setSyncUi('ok');render();
   if(editedDuring&&autoSyncOn()){clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
+  if(cardErr)throw new Error('CRM 資料已備份，但名片簿同步失敗：'+((cardErr&&cardErr.message)||cardErr));
   if(manual)toast('雲端同步完成（'+ghRepo()+' / '+path+'）','ok');
-  autoCardSync({cloud:true});
+  cardSyncToast(cardN);
+  if(FROM_CARD)locateFromCard(false);
  }catch(e){markSyncFail((e&&e.message)||e);setSyncUi('err');toast('雲端同步失敗：'+syncFailMsg,'err');}
  finally{syncing=false;setSyncUi(syncFailMsg&&syncFailCfg===syncCfg()?'err':'ok');if(syncQueued){syncQueued=false;setTimeout(function(){syncNow(false);},500);}}
 }
@@ -146,48 +150,6 @@ function importCards(){
  nc=st.nc;nk=st.nk;uk=st.uk;skip=st.skip;kept=st.kept;promoted=st.promoted;
  closeModal();render();
  toast('名片同步完成：新增客戶 '+nc+'、新增聯絡人 '+nk+'、更新 '+uk+(promoted?'、範例轉正式 '+promoted:'')+(kept?'、保留 CRM 手動修改 '+kept:'')+(skip?'、略過無公司 '+skip:''),'ok');
-}
-function applyCards(list,catOk,opts){
- opts=opts||{};
- var nc=0,nk=0,uk=0,skip=0,kept=0,promoted=0,seenCard={},touched=[],held=0;
- function promote(r){if(r&&r.sample){delete r.sample;r.updatedAt=Date.now();promoted++;return true;}return false;}
- list.forEach(function(card){
-  var cat=String(card.category||'其他').trim()||'其他';if(!catOk(cat))return;
-  var co=String(card.company||'').trim();if(!co){skip++;return;}
-  var cid=String(card.id||'');
-  if(cid){if(seenCard[cid])return;seenCard[cid]=1;}
-  var key=normCo(co);
-  // 先用名片 ID 找回先前匯入的聯絡人，即使名片上的公司名稱後來改了，也不會重複建立聯絡人或客戶
-  var k=cid?S.contacts.find(function(x){return x.cardId===cid;}):null;
-  if(opts.auto&&!k){
-   var nm0=String(card.name||'').trim().toLowerCase();
-   var c0=S.customers.find(function(c){return normCo(c.name)===key;});
-   if(c0&&nm0)k=S.contacts.find(function(x){return x.customerId===c0.id&&!x.cardId&&String(x.name||'').trim().toLowerCase()===nm0;})||null;
-   // 使用者曾在 CRM 刪掉這個名片聯絡人／客戶：自動同步不把它救回來（手動「從名片簿同步」仍可重新匯入）
-   if(!k&&cid&&crmCardGone(cid,card)){held++;return;}
-  }
-  var cust=k?byId('customers',k.customerId):null;
-  if(!cust)cust=S.customers.find(function(c){return normCo(c.name)===key;});
-  if(!cust){cust={id:uid('c'),name:co,type:CTYPES.indexOf(cat)>=0?cat:'其他',industry:'其他',endUserType:'',owner:'Jason',phone:card.phone||'',website:card.website||card.url||'',address:card.address||'',note:'',source:'名片簿'};upsert('customers',cust);nc++;}
-  else if(promote(cust))upsert('customers',cust);
-  var nm=String(card.name||'').trim();
-  if(!k&&nm)k=S.contacts.find(function(x){return x.customerId===cust.id&&String(x.name||'').trim().toLowerCase()===nm.toLowerCase();});
-  var cardNote=String(card.notes||card.note||'').trim();
-  if(k){
-   var ch=promote(k);
-   // 名片在上次匯入後沒有更新時，不覆蓋使用者在 CRM 內手動修改的職稱／電話／Email
-   var cu=Number(card.updatedAt)||0,prev=Number(k.cardSyncedAt)||0;
-   var stale=!!(cu&&prev&&cu<=prev);
-   ['title','phone','mobile','email'].forEach(function(f){var nv=String(card[f]||'').trim();if(!nv||nv===k[f])return;if(stale&&k[f]){kept++;return;}k[f]=nv;ch=true;});
-   if(cid&&!k.cardId){k.cardId=cid;ch=true;}
-   if(cardNote&&!String(k.note||'').trim()){k.note=cardNote;ch=true;}
-   if(cu&&cu!==prev){k.cardSyncedAt=cu;ch=true;}
-   if(ch){upsert('contacts',k);uk++;}
-  }
-  else{var nk2={id:uid('k'),customerId:cust.id,name:nm||'（未具名）',title:card.title||'',dept:'',role:guessRole(card.title),managerId:'',phone:card.phone||'',mobile:card.mobile||'',email:card.email||'',cardId:cid,note:cardNote};if(Number(card.updatedAt)>0)nk2.cardSyncedAt=Number(card.updatedAt);upsert('contacts',nk2);nk++;if(cid)delete S.deleted['card:'+cid];}
-  if(k||true){var kk=cid?S.contacts.find(function(x){return x.cardId===cid;}):k;if(kk)touched.push({cardId:cid,contactId:kk.id,customerId:kk.customerId});}
- });
- return {nc:nc,nk:nk,uk:uk,skip:skip,kept:kept,promoted:promoted,held:held,touched:touched};
 }
 
 /* ===================== OCR 確認交期單（Gemini Vision） ===================== */

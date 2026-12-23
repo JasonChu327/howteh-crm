@@ -221,7 +221,9 @@ function saveForm(){
   msg='已儲存訂單 '+v.orderNo;links.push('預算／毛利／儀表板已即時更新');
  }
  if(!v.id)v.id=uid(type.slice(0,1));
+ v=prepareLinkedSave(type,v);
  upsert(type,v);relinkAll();persist();
+ if(type==='contacts'||type==='customers')autoCardSync({silent:true});
  closeModal();
  if(type==='customers'){R.cust=v.id;if(R.view!=='customers')go('customers',{cust:v.id,tab:'overview'});else{R.custDetail=true;render();}}else render();
  toast(msg+(links.length?'：'+links.join('、'):''),'ok');

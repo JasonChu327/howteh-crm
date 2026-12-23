@@ -1,10 +1,11 @@
 
 import re
-d='/workspace/howteh-crm/'
+import os
+d=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 P=d+'parts/'
 css=open(P+'style.css',encoding='utf-8').read()+open(P+'style2.css',encoding='utf-8').read()
 old={i:open(P+'app%d.js'%i,encoding='utf-8').read() for i in range(1,7)}
-new=''.join(open(P+'app%d.js'%i,encoding='utf-8').read() for i in (7,8,9))
+new=''.join(open(P+'app%s.js'%i,encoding='utf-8').read() for i in (7,8,'_cards',9))
 names=set(re.findall(r'(?m)^function (\w+)\(',new))
 old[1]=old[1].replace("var COLS=['customers','contacts','visits','tracking','pricing','requests','orders'];","var COLS=['customers','contacts','visits','tracking','pricing','requests','orders','shipments','inventoryTx','budgets','stockSettings'];")
 old[1]=old[1].replace("var ORDER_STATUS=['已接單','部分出貨','已出貨','已結案','取消'];","var ORDER_STATUS=['待確認','備貨中','部分出貨','已出貨','已結案','取消'];")
