@@ -41,3 +41,24 @@ open(P+'_app.js','w',encoding='utf-8').write(js)
 print('overrides',len(names),'removed',len(removed),sorted(set(names)-set(r[0] for r in removed)-{'sampleData'})[:80])
 print(removed)
 print(len(h))
+
+# 自動語法檢查：避免語法錯誤悄悄進入 index.html
+import shutil,subprocess,sys
+if shutil.which('node'):
+    _chk=subprocess.run(['node','--check',P+'_app.js'],capture_output=True,text=True)
+    if _chk.returncode!=0:
+        sys.stderr.write(_chk.stderr)
+        raise SystemExit('node --check 失敗：'+P+'_app.js 有語法錯誤，請修正後重新組建')
+    _m=re.search(r'<script>(.*)</script>',h,re.S)
+    if _m:
+        import tempfile,os
+        _fd,_tmp=tempfile.mkstemp(suffix='.js')
+        with os.fdopen(_fd,'w',encoding='utf-8') as _f:_f.write(_m.group(1))
+        _chk2=subprocess.run(['node','--check',_tmp],capture_output=True,text=True)
+        os.unlink(_tmp)
+        if _chk2.returncode!=0:
+            sys.stderr.write(_chk2.stderr)
+            raise SystemExit('node --check 失敗：index.html 內的 <script> 有語法錯誤')
+    print('node --check ok')
+else:
+    print('node 未安裝，略過語法檢查')

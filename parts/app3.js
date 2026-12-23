@@ -139,7 +139,7 @@ function vMargin(){
  return h;
 }
 /* ===================== CSV ===================== */
-function csvCell(v){v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function csvCell(v){if(typeof v==='number')return isFinite(v)?String(v):'';v=v==null?'':String(v);if(/^[\s]*[=+@\-\t\r]/.test(v)&&!/^\s*-?[\d,]+(\.\d+)?\s*$/.test(v))v="'"+v;return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function downloadCsv(name,rows){
  var txt='\ufeff'+rows.map(function(r){return r.map(csvCell).join(',');}).join('\r\n');
  var blob=new Blob([txt],{type:'text/csv;charset=utf-8'});

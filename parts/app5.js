@@ -52,8 +52,8 @@ function mergeData(local,remote){
 function cloudPayload(){var col={};COLS.forEach(function(c){col[c]=S[c].filter(function(r){return !r.sample;});});return {app:'HOWTEH CRM',version:1,updatedAt:new Date().toISOString(),deleted:S.deleted,collections:col};}
 function sig(p){return JSON.stringify({d:p.deleted||{},c:p.collections||{}});}
 var syncing=false,syncQueued=false,syncTimer=null,dirty=false;
-function scheduleSync(){dirty=true;if(!ghToken()||!autoSyncOn())return;clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
-function setSyncUi(st){var b=$('btnSync');if(!b)return;b.classList.toggle('spin',st==='busy');var last=Number(lsGet(CRM_LAST_SYNC))||0;var d=last?new Date(last):null;$('syncTime').textContent=st==='err'?'同步失敗':(d?'已同步 '+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()):(ghToken()?'尚未同步':'未設定雲端'));}
+function scheduleSync(){dirty=true;editRev++;setSyncUi(syncing?'busy':'ok');if(!ghToken()||!autoSyncOn())return;clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
+function setSyncUi(st){var b=$('btnSync');if(!b)return;b.classList.toggle('spin',st==='busy');var last=Number(lsGet(CRM_LAST_SYNC))||0;var d=last?new Date(last):null;var txt=st==='err'?'同步失敗':(d?'已同步 '+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()):(ghToken()?'尚未同步':'未設定雲端'));if(dirty&&st!=='err')txt=(st==='busy'?'同步中':'尚未同步')+(d?'（上次 '+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+'）':'');$('syncTime').textContent=txt;$('syncTime').classList.toggle('dirty',!!dirty);}
 async function syncNow(manual){
  if(navigator.onLine===false){toast('目前離線，需連網才能雲端同步','warn');return;}
  var tok=ghToken();
@@ -62,13 +62,15 @@ async function syncNow(manual){
  syncing=true;setSyncUi('busy');
  try{
   var path=crmPath(),done=false;
-  for(var i=0;i<3&&!done;i++){
+  var rev0=editRev;
+  for(var i=0;i<4&&!done;i++){
+   if(i)await new Promise(function(r){setTimeout(r,350*i+Math.floor(Math.random()*250));});
    var f=await ghGet(path,tok);
    var remote=f.data&&typeof f.data==='object'?f.data:null;
-   S=mergeData(S,remote);lsSet(LS_KEY,JSON.stringify(S));
+   S=mergeData(S,remote);saveLocal();
    var p=cloudPayload();
-   if(remote&&sig(normData(remote).collections?{}:{})===null){}
-   var rp=remote?{deleted:remote.deleted||{},collections:remote.collections||{}}:null;
+   var rp=remote?{deleted:remote.deleted||{},collections:(remote.collections&&typeof remote.collections==='object')?remote.collections:remote}:null;
+   if(rp){var rpc={};COLS.forEach(function(c){rpc[c]=Array.isArray(rp.collections[c])?rp.collections[c]:[];});rp={deleted:rp.deleted,collections:rpc};}
    if(rp&&sig(rp)===sig(p)){done=true;break;}
    var res=await ghPut(path,tok,p,f.sha,'Sync HOWTEH CRM ('+COLS.map(function(c){return p.collections[c].length;}).reduce(function(a,b){return a+b;},0)+' records)');
    if(res.ok){done=true;break;}
@@ -76,7 +78,8 @@ async function syncNow(manual){
    throw new Error(ghErrorText(res.status,await readErr(res),res.headers.get('x-ratelimit-remaining')));
   }
   if(!done)throw new Error('雲端版本衝突，請稍後再同步一次。');
-  dirty=false;lsSet(CRM_LAST_SYNC,String(Date.now()));setSyncUi('ok');render();
+  var editedDuring=editRev!==rev0;dirty=editedDuring;lsSet(CRM_LAST_SYNC,String(Date.now()));setSyncUi('ok');render();
+  if(editedDuring&&autoSyncOn()){clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
   if(manual)toast('雲端同步完成（'+ghRepo()+' / '+path+'）','ok');
  }catch(e){setSyncUi('err');toast('雲端同步失敗：'+((e&&e.message)||e),'err');}
  finally{syncing=false;if(syncQueued){syncQueued=false;setTimeout(function(){syncNow(false);},500);}}
@@ -121,20 +124,38 @@ function guessRole(t){t=String(t||'').toLowerCase();
  return '其他';}
 function importCards(){
  var cats=[].slice.call(document.querySelectorAll('.catck')).filter(function(x){return x.checked;}).map(function(x){return x.value;});
- var nc=0,nk=0,uk=0,skip=0;
+ var nc=0,nk=0,uk=0,skip=0,kept=0,promoted=0,seenCard={};
+ function promote(r){if(r&&r.sample){delete r.sample;r.updatedAt=Date.now();promoted++;return true;}return false;}
  CARD_BUF.forEach(function(card){
   var cat=String(card.category||'其他').trim()||'其他';if(cats.indexOf(cat)<0)return;
   var co=String(card.company||'').trim();if(!co){skip++;return;}
-  var key=normCo(co);
-  var cust=S.customers.find(function(c){return normCo(c.name)===key;});
-  if(!cust){cust={id:uid('c'),name:co,type:CTYPES.indexOf(cat)>=0?cat:'其他',industry:'其他',endUserType:'',owner:'Jason',phone:card.phone||'',website:card.website||'',address:card.address||'',note:'',source:'名片簿'};upsert('customers',cust);nc++;}
   var cid=String(card.id||'');
-  var k=S.contacts.find(function(x){return (cid&&x.cardId===cid)||(x.customerId===cust.id&&card.name&&x.name===card.name);});
-  if(k){var ch=false;['title','phone','mobile','email'].forEach(function(f){var nv=String(card[f]||'').trim();if(nv&&nv!==k[f]){k[f]=nv;ch=true;}});if(cid&&!k.cardId){k.cardId=cid;ch=true;}if(ch){upsert('contacts',k);uk++;}}
-  else{upsert('contacts',{id:uid('k'),customerId:cust.id,name:card.name||'（未具名）',title:card.title||'',dept:'',role:guessRole(card.title),managerId:'',phone:card.phone||'',mobile:card.mobile||'',email:card.email||'',cardId:cid,note:''});nk++;}
+  if(cid){if(seenCard[cid])return;seenCard[cid]=1;}
+  var key=normCo(co);
+  // 先用名片 ID 找回先前匯入的聯絡人，即使名片上的公司名稱後來改了，也不會重複建立聯絡人或客戶
+  var k=cid?S.contacts.find(function(x){return x.cardId===cid;}):null;
+  var cust=k?byId('customers',k.customerId):null;
+  if(!cust)cust=S.customers.find(function(c){return normCo(c.name)===key;});
+  if(!cust){cust={id:uid('c'),name:co,type:CTYPES.indexOf(cat)>=0?cat:'其他',industry:'其他',endUserType:'',owner:'Jason',phone:card.phone||'',website:card.website||card.url||'',address:card.address||'',note:'',source:'名片簿'};upsert('customers',cust);nc++;}
+  else if(promote(cust))upsert('customers',cust);
+  var nm=String(card.name||'').trim();
+  if(!k&&nm)k=S.contacts.find(function(x){return x.customerId===cust.id&&String(x.name||'').trim().toLowerCase()===nm.toLowerCase();});
+  var cardNote=String(card.notes||card.note||'').trim();
+  if(k){
+   var ch=promote(k);
+   // 名片在上次匯入後沒有更新時，不覆蓋使用者在 CRM 內手動修改的職稱／電話／Email
+   var cu=Number(card.updatedAt)||0,prev=Number(k.cardSyncedAt)||0;
+   var stale=!!(cu&&prev&&cu<=prev);
+   ['title','phone','mobile','email'].forEach(function(f){var nv=String(card[f]||'').trim();if(!nv||nv===k[f])return;if(stale&&k[f]){kept++;return;}k[f]=nv;ch=true;});
+   if(cid&&!k.cardId){k.cardId=cid;ch=true;}
+   if(cardNote&&!String(k.note||'').trim()){k.note=cardNote;ch=true;}
+   if(cu&&cu!==prev){k.cardSyncedAt=cu;ch=true;}
+   if(ch){upsert('contacts',k);uk++;}
+  }
+  else{var nk2={id:uid('k'),customerId:cust.id,name:nm||'（未具名）',title:card.title||'',dept:'',role:guessRole(card.title),managerId:'',phone:card.phone||'',mobile:card.mobile||'',email:card.email||'',cardId:cid,note:cardNote};if(Number(card.updatedAt)>0)nk2.cardSyncedAt=Number(card.updatedAt);upsert('contacts',nk2);nk++;}
  });
  closeModal();render();
- toast('名片同步完成：新增客戶 '+nc+'、新增聯絡人 '+nk+'、更新 '+uk+(skip?'、略過無公司 '+skip:''),'ok');
+ toast('名片同步完成：新增客戶 '+nc+'、新增聯絡人 '+nk+'、更新 '+uk+(promoted?'、範例轉正式 '+promoted:'')+(kept?'、保留 CRM 手動修改 '+kept:'')+(skip?'、略過無公司 '+skip:''),'ok');
 }
 
 /* ===================== OCR 確認交期單（Gemini Vision） ===================== */
@@ -196,7 +217,7 @@ function renderOcrItems(model){
  OCR.items.forEach(function(it,i){
   var matches=S.tracking.filter(function(t){return String(t.partNo).toUpperCase()===it.partNo;});
   var others=S.tracking.filter(function(t){return String(t.partNo).toUpperCase()!==it.partNo;});
-  var opts='<option value="new"'+(matches.length?'':' selected')+'>＋ 新增一列產銷追蹤</option>'+matches.map(function(t,j){return '<option value="'+t.id+'"'+(j===0?' selected':'')+'>★ 更新：'+esc(custName(t.endUserId))+' · '+esc(t.partNo)+' · '+esc(t.planMonth||'')+'</option>';}).join('')+others.map(function(t){return '<option value="'+t.id+'">更新：'+esc(custName(t.endUserId))+' · '+esc(t.partNo)+'</option>';}).join('');
+  var opts='<option value="new"'+(matches.length?'':' selected')+'>＋ 新增一列產銷追蹤</option>'+matches.map(function(t,j){return '<option value="'+esc(t.id)+'"'+(j===0?' selected':'')+'>★ 更新：'+esc(custName(t.endUserId))+' · '+esc(t.partNo)+' · '+esc(t.planMonth||'')+'</option>';}).join('')+others.map(function(t){return '<option value="'+esc(t.id)+'">更新：'+esc(custName(t.endUserId))+' · '+esc(t.partNo)+'</option>';}).join('');
   h+='<div class="ocr-item"><label class="f chk" style="margin-bottom:8px"><input type="checkbox" id="oi_use_'+i+'" checked> <b>第 '+(i+1)+' 筆</b> '+(matches.length?pill('找到 '+matches.length+' 筆相同品番','g'):pill('產銷表無此品番','y'))+'</label><div class="fg">'+
    '<div class="f"><label>品番</label><input id="oi_pn_'+i+'" value="'+esc(it.partNo)+'"></div>'+
    '<div class="f"><label>原廠交期</label><input type="date" id="oi_fd_'+i+'" value="'+esc(it.factoryDate)+'"></div>'+

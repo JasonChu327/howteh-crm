@@ -593,7 +593,7 @@ function vCustomers(){
  var mobileDetail=isMobile()&&R.custDetail&&R.cust;
  var h='';
  if(!mobileDetail)h+=ph('客戶管理','客戶 · 組織架構 · 拜訪報告',acts);
- var left='<div class="panel"><div class="toolbar clist-tb">'+finput('cust.q','搜尋客戶／聯絡人…')+fselect('cust.ind','全部產業',INDUSTRIES)+fselect('cust.own','全部業務',owners)+'</div><div class="clist">'+(list.length?list.map(function(c){var n=S.contacts.filter(function(k){return k.customerId===c.id;}).length;return '<div class="ci'+(c.id===R.cust&&!isMobile()?' on':'')+'" data-act="open-cust" data-id="'+c.id+'"><div class="cn">'+esc(c.name)+'</div><div class="cm">'+pill(c.industry||'未分類','t')+(c.type&&c.type!=='客戶'?pill(c.type,''):'')+'<span>👤 '+n+'</span><span>業務 '+esc(c.owner||'—')+'</span>'+(c.sample?'<span>範例</span>':'')+'</div></div>';}).join(''):'<div class="empty">找不到客戶。<br>可按「從名片簿同步客戶」匯入。</div>')+'</div></div>';
+ var left='<div class="panel"><div class="toolbar clist-tb">'+finput('cust.q','搜尋客戶／聯絡人…')+fselect('cust.ind','全部產業',INDUSTRIES)+fselect('cust.own','全部業務',owners)+'</div><div class="clist">'+(list.length?list.map(function(c){var n=S.contacts.filter(function(k){return k.customerId===c.id;}).length;return '<div class="ci'+(c.id===R.cust&&!isMobile()?' on':'')+'" data-act="open-cust" data-id="'+esc(c.id)+'"><div class="cn">'+esc(c.name)+'</div><div class="cm">'+pill(c.industry||'未分類','t')+(c.type&&c.type!=='客戶'?pill(c.type,''):'')+'<span>👤 '+n+'</span><span>業務 '+esc(c.owner||'—')+'</span>'+(c.sample?'<span>範例</span>':'')+'</div></div>';}).join(''):'<div class="empty">找不到客戶。<br>可按「從名片簿同步客戶」匯入。</div>')+'</div></div>';
  if(isMobile()){h+=mobileDetail?custDetail(byId('customers',R.cust)):left;return h;}
  h+='<div class="split">'+left+'<div>'+(R.cust?custDetail(byId('customers',R.cust)):'<div class="panel empty">請選擇左側客戶</div>')+'</div></div>';
  return h;
@@ -608,16 +608,16 @@ function custDetail(c){
  var fc=trk.reduce(function(a,t){return a+num(t.forecast);},0);
  var tabs=[['overview','概覽'],['org','組織架構（'+kids.length+'）'],['visits','拜訪報告（'+vis.length+'）'],['related','關聯產銷與訂單']];
  var h='<div class="panel">';
- h+='<div class="dh">'+(isMobile()?'<button class="ibtn" data-act="cust-back" title="返回">'+ic('back',22)+'</button>':'')+'<div class="av">'+initials(c.name)+'</div><div style="flex:1;min-width:0"><h2>'+esc(c.name)+'</h2><div class="cm" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+pill(c.type||'客戶','o')+pill(c.industry||'未分類','t')+(c.endUserType?pill(c.endUserType,'b'):'')+'</div></div><div class="acts"><button class="btn sm" data-act="edit" data-t="customers" data-id="'+c.id+'">'+ic('edit')+'編輯</button><button class="btn sm" data-act="new" data-t="visits" data-p="'+c.id+'">'+ic('plus')+'拜訪報告</button><button class="btn sm danger" data-act="del" data-t="customers" data-id="'+c.id+'">'+ic('trash')+'</button></div></div>';
+ h+='<div class="dh">'+(isMobile()?'<button class="ibtn" data-act="cust-back" title="返回">'+ic('back',22)+'</button>':'')+'<div class="av">'+initials(c.name)+'</div><div style="flex:1;min-width:0"><h2>'+esc(c.name)+'</h2><div class="cm" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+pill(c.type||'客戶','o')+pill(c.industry||'未分類','t')+(c.endUserType?pill(c.endUserType,'b'):'')+'</div></div><div class="acts"><button class="btn sm" data-act="edit" data-t="customers" data-id="'+esc(c.id)+'">'+ic('edit')+'編輯</button><button class="btn sm" data-act="new" data-t="visits" data-p="'+esc(c.id)+'">'+ic('plus')+'拜訪報告</button><button class="btn sm danger" data-act="del" data-t="customers" data-id="'+esc(c.id)+'">'+ic('trash')+'</button></div></div>';
  h+='<div class="tabs">'+tabs.map(function(t){return '<button class="'+(R.custTab===t[0]?'on':'')+'" data-act="cust-tab" data-id="'+t[0]+'">'+esc(t[1])+'</button>';}).join('')+'</div><div class="panel-b">';
  if(R.custTab==='overview'){
   h+='<div class="mini-kpis"><span class="mk">聯絡人<b>'+kids.length+'</b></span><span class="mk">拜訪次數<b>'+vis.length+'</b></span><span class="mk">Forecast 總量<b>'+fmt(fc)+'</b></span><span class="mk">營收<b>'+moneyShort(rev)+'</b></span><span class="mk">毛利率<b>'+pct(rev>0?gp/rev:null)+'</b></span></div>';
   h+='<div class="kv">'+[['公司名稱',c.name],['類型',c.type],['產業',c.industry],['End User 屬性',c.endUserType],['負責業務',c.owner],['電話',c.phone],['網站',c.website]].map(function(x){return '<div><div class="k">'+x[0]+'</div><div class="v">'+esc(x[1]||'—')+'</div></div>';}).join('')+'<div class="full"><div class="k">地址</div><div class="v">'+esc(c.address||'—')+'</div></div><div class="full"><div class="k">備註</div><div class="v" style="white-space:pre-wrap">'+esc(c.note||'—')+'</div></div>'+(c.source?'<div class="full"><div class="k">資料來源</div><div class="v">'+esc(c.source)+'</div></div>':'')+'</div>';
  } else if(R.custTab==='org'){
-  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><div class="legend">'+ROLES.map(function(r){return pill(r+' '+kids.filter(function(k){return (k.role||'其他')===r;}).length,ROLE_PILL[r]);}).join('')+'</div><button class="btn sm pri" style="margin-left:auto" data-act="new" data-t="contacts" data-p="'+c.id+'">'+ic('plus')+'新增聯絡人</button></div>';
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><div class="legend">'+ROLES.map(function(r){return pill(r+' '+kids.filter(function(k){return (k.role||'其他')===r;}).length,ROLE_PILL[r]);}).join('')+'</div><button class="btn sm pri" style="margin-left:auto" data-act="new" data-t="contacts" data-p="'+esc(c.id)+'">'+ic('plus')+'新增聯絡人</button></div>';
   h+=orgTree(kids);
  } else if(R.custTab==='visits'){
-  h+='<div style="display:flex;margin-bottom:10px"><button class="btn sm pri" style="margin-left:auto" data-act="new" data-t="visits" data-p="'+c.id+'">'+ic('plus')+'新增拜訪報告</button></div>';
+  h+='<div style="display:flex;margin-bottom:10px"><button class="btn sm pri" style="margin-left:auto" data-act="new" data-t="visits" data-p="'+esc(c.id)+'">'+ic('plus')+'新增拜訪報告</button></div>';
   h+=table([
    {l:'拜訪日期',v:function(v){return esc(v.date)+' '+pill(v.topic||'拜訪','t');}},
    {l:'拜訪對象',v:function(v){return esc(contactName(v.contactId)||v.contactText||'—');}},
@@ -700,7 +700,7 @@ function vPricing(){
 }
 /* ===================== Orders ===================== */
 /* ===================== CSV ===================== */
-function csvCell(v){v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function csvCell(v){if(typeof v==='number')return isFinite(v)?String(v):'';v=v==null?'':String(v);if(/^[\s]*[=+@\-\t\r]/.test(v)&&!/^\s*-?[\d,]+(\.\d+)?\s*$/.test(v))v="'"+v;return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function downloadCsv(name,rows){
  var txt='\ufeff'+rows.map(function(r){return r.map(csvCell).join(',');}).join('\r\n');
  var blob=new Blob([txt],{type:'text/csv;charset=utf-8'});
@@ -854,8 +854,8 @@ function mergeData(local,remote){
 }
 function sig(p){return JSON.stringify({d:p.deleted||{},c:p.collections||{}});}
 var syncing=false,syncQueued=false,syncTimer=null,dirty=false;
-function scheduleSync(){dirty=true;if(!ghToken()||!autoSyncOn())return;clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
-function setSyncUi(st){var b=$('btnSync');if(!b)return;b.classList.toggle('spin',st==='busy');var last=Number(lsGet(CRM_LAST_SYNC))||0;var d=last?new Date(last):null;$('syncTime').textContent=st==='err'?'同步失敗':(d?'已同步 '+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()):(ghToken()?'尚未同步':'未設定雲端'));}
+function scheduleSync(){dirty=true;editRev++;setSyncUi(syncing?'busy':'ok');if(!ghToken()||!autoSyncOn())return;clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
+function setSyncUi(st){var b=$('btnSync');if(!b)return;b.classList.toggle('spin',st==='busy');var last=Number(lsGet(CRM_LAST_SYNC))||0;var d=last?new Date(last):null;var txt=st==='err'?'同步失敗':(d?'已同步 '+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()):(ghToken()?'尚未同步':'未設定雲端'));if(dirty&&st!=='err')txt=(st==='busy'?'同步中':'尚未同步')+(d?'（上次 '+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+'）':'');$('syncTime').textContent=txt;$('syncTime').classList.toggle('dirty',!!dirty);}
 async function syncNow(manual){
  if(navigator.onLine===false){toast('目前離線，需連網才能雲端同步','warn');return;}
  var tok=ghToken();
@@ -864,12 +864,15 @@ async function syncNow(manual){
  syncing=true;setSyncUi('busy');
  try{
   var path=crmPath(),done=false;
-  for(var i=0;i<3&&!done;i++){
+  var rev0=editRev;
+  for(var i=0;i<4&&!done;i++){
+   if(i)await new Promise(function(r){setTimeout(r,350*i+Math.floor(Math.random()*250));});
    var f=await ghGet(path,tok);
    var remote=f.data&&typeof f.data==='object'?f.data:null;
-   S=mergeData(S,remote);lsSet(LS_KEY,JSON.stringify(S));
+   S=mergeData(S,remote);saveLocal();
    var p=cloudPayload();
-   var rp=remote?{deleted:remote.deleted||{},collections:remote.collections||{}}:null;
+   var rp=remote?{deleted:remote.deleted||{},collections:(remote.collections&&typeof remote.collections==='object')?remote.collections:remote}:null;
+   if(rp){var rpc={};COLS.forEach(function(c){rpc[c]=Array.isArray(rp.collections[c])?rp.collections[c]:[];});rp={deleted:rp.deleted,collections:rpc};}
    if(rp&&sig(rp)===sig(p)){done=true;break;}
    var res=await ghPut(path,tok,p,f.sha,'Sync HOWTEH CRM ('+COLS.map(function(c){return p.collections[c].length;}).reduce(function(a,b){return a+b;},0)+' records)');
    if(res.ok){done=true;break;}
@@ -877,7 +880,8 @@ async function syncNow(manual){
    throw new Error(ghErrorText(res.status,await readErr(res),res.headers.get('x-ratelimit-remaining')));
   }
   if(!done)throw new Error('雲端版本衝突，請稍後再同步一次。');
-  dirty=false;lsSet(CRM_LAST_SYNC,String(Date.now()));setSyncUi('ok');render();
+  var editedDuring=editRev!==rev0;dirty=editedDuring;lsSet(CRM_LAST_SYNC,String(Date.now()));setSyncUi('ok');render();
+  if(editedDuring&&autoSyncOn()){clearTimeout(syncTimer);syncTimer=setTimeout(function(){if(navigator.onLine!==false)syncNow(false);},2500);}
   if(manual)toast('雲端同步完成（'+ghRepo()+' / '+path+'）','ok');
  }catch(e){setSyncUi('err');toast('雲端同步失敗：'+((e&&e.message)||e),'err');}
  finally{syncing=false;if(syncQueued){syncQueued=false;setTimeout(function(){syncNow(false);},500);}}
@@ -922,20 +926,38 @@ function guessRole(t){t=String(t||'').toLowerCase();
  return '其他';}
 function importCards(){
  var cats=[].slice.call(document.querySelectorAll('.catck')).filter(function(x){return x.checked;}).map(function(x){return x.value;});
- var nc=0,nk=0,uk=0,skip=0;
+ var nc=0,nk=0,uk=0,skip=0,kept=0,promoted=0,seenCard={};
+ function promote(r){if(r&&r.sample){delete r.sample;r.updatedAt=Date.now();promoted++;return true;}return false;}
  CARD_BUF.forEach(function(card){
   var cat=String(card.category||'其他').trim()||'其他';if(cats.indexOf(cat)<0)return;
   var co=String(card.company||'').trim();if(!co){skip++;return;}
-  var key=normCo(co);
-  var cust=S.customers.find(function(c){return normCo(c.name)===key;});
-  if(!cust){cust={id:uid('c'),name:co,type:CTYPES.indexOf(cat)>=0?cat:'其他',industry:'其他',endUserType:'',owner:'Jason',phone:card.phone||'',website:card.website||'',address:card.address||'',note:'',source:'名片簿'};upsert('customers',cust);nc++;}
   var cid=String(card.id||'');
-  var k=S.contacts.find(function(x){return (cid&&x.cardId===cid)||(x.customerId===cust.id&&card.name&&x.name===card.name);});
-  if(k){var ch=false;['title','phone','mobile','email'].forEach(function(f){var nv=String(card[f]||'').trim();if(nv&&nv!==k[f]){k[f]=nv;ch=true;}});if(cid&&!k.cardId){k.cardId=cid;ch=true;}if(ch){upsert('contacts',k);uk++;}}
-  else{upsert('contacts',{id:uid('k'),customerId:cust.id,name:card.name||'（未具名）',title:card.title||'',dept:'',role:guessRole(card.title),managerId:'',phone:card.phone||'',mobile:card.mobile||'',email:card.email||'',cardId:cid,note:''});nk++;}
+  if(cid){if(seenCard[cid])return;seenCard[cid]=1;}
+  var key=normCo(co);
+  // 先用名片 ID 找回先前匯入的聯絡人，即使名片上的公司名稱後來改了，也不會重複建立聯絡人或客戶
+  var k=cid?S.contacts.find(function(x){return x.cardId===cid;}):null;
+  var cust=k?byId('customers',k.customerId):null;
+  if(!cust)cust=S.customers.find(function(c){return normCo(c.name)===key;});
+  if(!cust){cust={id:uid('c'),name:co,type:CTYPES.indexOf(cat)>=0?cat:'其他',industry:'其他',endUserType:'',owner:'Jason',phone:card.phone||'',website:card.website||card.url||'',address:card.address||'',note:'',source:'名片簿'};upsert('customers',cust);nc++;}
+  else if(promote(cust))upsert('customers',cust);
+  var nm=String(card.name||'').trim();
+  if(!k&&nm)k=S.contacts.find(function(x){return x.customerId===cust.id&&String(x.name||'').trim().toLowerCase()===nm.toLowerCase();});
+  var cardNote=String(card.notes||card.note||'').trim();
+  if(k){
+   var ch=promote(k);
+   // 名片在上次匯入後沒有更新時，不覆蓋使用者在 CRM 內手動修改的職稱／電話／Email
+   var cu=Number(card.updatedAt)||0,prev=Number(k.cardSyncedAt)||0;
+   var stale=!!(cu&&prev&&cu<=prev);
+   ['title','phone','mobile','email'].forEach(function(f){var nv=String(card[f]||'').trim();if(!nv||nv===k[f])return;if(stale&&k[f]){kept++;return;}k[f]=nv;ch=true;});
+   if(cid&&!k.cardId){k.cardId=cid;ch=true;}
+   if(cardNote&&!String(k.note||'').trim()){k.note=cardNote;ch=true;}
+   if(cu&&cu!==prev){k.cardSyncedAt=cu;ch=true;}
+   if(ch){upsert('contacts',k);uk++;}
+  }
+  else{var nk2={id:uid('k'),customerId:cust.id,name:nm||'（未具名）',title:card.title||'',dept:'',role:guessRole(card.title),managerId:'',phone:card.phone||'',mobile:card.mobile||'',email:card.email||'',cardId:cid,note:cardNote};if(Number(card.updatedAt)>0)nk2.cardSyncedAt=Number(card.updatedAt);upsert('contacts',nk2);nk++;}
  });
  closeModal();render();
- toast('名片同步完成：新增客戶 '+nc+'、新增聯絡人 '+nk+'、更新 '+uk+(skip?'、略過無公司 '+skip:''),'ok');
+ toast('名片同步完成：新增客戶 '+nc+'、新增聯絡人 '+nk+'、更新 '+uk+(promoted?'、範例轉正式 '+promoted:'')+(kept?'、保留 CRM 手動修改 '+kept:'')+(skip?'、略過無公司 '+skip:''),'ok');
 }
 
 /* ===================== OCR 確認交期單（Gemini Vision） ===================== */
@@ -997,7 +1019,7 @@ function renderOcrItems(model){
  OCR.items.forEach(function(it,i){
   var matches=S.tracking.filter(function(t){return String(t.partNo).toUpperCase()===it.partNo;});
   var others=S.tracking.filter(function(t){return String(t.partNo).toUpperCase()!==it.partNo;});
-  var opts='<option value="new"'+(matches.length?'':' selected')+'>＋ 新增一列產銷追蹤</option>'+matches.map(function(t,j){return '<option value="'+t.id+'"'+(j===0?' selected':'')+'>★ 更新：'+esc(custName(t.endUserId))+' · '+esc(t.partNo)+' · '+esc(t.planMonth||'')+'</option>';}).join('')+others.map(function(t){return '<option value="'+t.id+'">更新：'+esc(custName(t.endUserId))+' · '+esc(t.partNo)+'</option>';}).join('');
+  var opts='<option value="new"'+(matches.length?'':' selected')+'>＋ 新增一列產銷追蹤</option>'+matches.map(function(t,j){return '<option value="'+esc(t.id)+'"'+(j===0?' selected':'')+'>★ 更新：'+esc(custName(t.endUserId))+' · '+esc(t.partNo)+' · '+esc(t.planMonth||'')+'</option>';}).join('')+others.map(function(t){return '<option value="'+esc(t.id)+'">更新：'+esc(custName(t.endUserId))+' · '+esc(t.partNo)+'</option>';}).join('');
   h+='<div class="ocr-item"><label class="f chk" style="margin-bottom:8px"><input type="checkbox" id="oi_use_'+i+'" checked> <b>第 '+(i+1)+' 筆</b> '+(matches.length?pill('找到 '+matches.length+' 筆相同品番','g'):pill('產銷表無此品番','y'))+'</label><div class="fg">'+
    '<div class="f"><label>品番</label><input id="oi_pn_'+i+'" value="'+esc(it.partNo)+'"></div>'+
    '<div class="f"><label>原廠交期</label><input type="date" id="oi_fd_'+i+'" value="'+esc(it.factoryDate)+'"></div>'+
@@ -1040,8 +1062,8 @@ function openSettings(){
  h+='<div class="sec-t" style="margin-top:22px">🗂 資料管理</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
  h+='<button class="btn" data-act="export-json">'+ic('download')+'匯出 JSON 備份</button><label class="btn">'+ic('upload')+'匯入 JSON 備份<input type="file" id="importJson" accept="application/json,.json" hidden></label>';
  h+=(hasSample()?'<button class="btn acc" data-act="clear-sample">清空範例資料</button>':'<button class="btn" data-act="load-sample">載入範例資料</button>')+'<button class="btn danger" data-act="wipe">清除本機全部資料</button></div>';
- h+='<div class="hint mt">本機資料：客戶 '+S.customers.length+'、聯絡人 '+S.contacts.length+'、拜訪 '+S.visits.length+'、產銷 '+S.tracking.length+'、品番 '+S.pricing.length+'、Request '+S.requests.length+'、訂單 '+S.orders.length+'。範例資料不會上傳雲端。</div>';
- h+='<div class="hint mt">HOWTEH CRM V1 · <a href="'+BCB_URL+'" target="_blank" rel="noopener">名片簿 ↗</a> · <a href="https://github.com/JasonChu327/howteh-crm" target="_blank" rel="noopener">GitHub</a></div>';
+ h+='<div class="hint mt">本機資料：客戶 '+S.customers.length+'、聯絡人 '+S.contacts.length+'、拜訪 '+S.visits.length+'、產銷 '+S.tracking.length+'、品番 '+S.pricing.length+'、Request '+S.requests.length+'、訂單 '+S.orders.length+'、出貨 '+S.shipments.length+'、進出貨紀錄 '+S.inventoryTx.length+'、預算 '+S.budgets.length+'、安全庫存設定 '+S.stockSettings.length+'。範例資料不會上傳雲端。</div>';
+ h+='<div class="hint mt">HOWTEH CRM V2 · <a href="'+BCB_URL+'" target="_blank" rel="noopener">名片簿 ↗</a> · <a href="https://github.com/JasonChu327/howteh-crm" target="_blank" rel="noopener">GitHub</a></div>';
  openModal('設定',h,'<button class="btn" data-act="modal-close">關閉</button>');
 }
 function saveGh(){
@@ -1184,7 +1206,7 @@ function prog(r){var w=Math.max(0,Math.min(100,(r||0)*100));var c=r==null?'':(r>
 function emptyData(){var d={version:2,updatedAt:0,deleted:{},sampleDismissed:false};COLS.forEach(function(c){d[c]=[];});return d;}
 function normData(x){var e=emptyData();e.version=1;if(!x||typeof x!=='object')return e;var src=x.collections&&typeof x.collections==='object'?x.collections:x;COLS.forEach(function(c){e[c]=Array.isArray(src[c])?src[c].filter(function(r){return r&&r.id;}):[];});e.deleted=(x.deleted&&typeof x.deleted==='object')?x.deleted:{};e.updatedAt=Number(x.updatedAt)||0;e.sampleDismissed=!!x.sampleDismissed;e.version=Number(x.version)||1;return e;}
 function loadData(){var t=lsGet(LS_KEY);if(t){try{var d=normData(JSON.parse(t));if(d.version<2){if(COLS.some(function(c){return d[c].some(function(r){return r.sample;});})){var sd=sampleData();COLS.forEach(function(c){d[c]=d[c].filter(function(r){return !r.sample;}).concat(sd[c]);});}d.version=2;}return d;}catch(e){}}return sampleData();}
-function persist(){S.updatedAt=Date.now();S.version=2;INV_C=null;lsSet(LS_KEY,JSON.stringify(S));}
+function persist(){S.updatedAt=Date.now();S.version=2;INV_C=null;saveLocal();}
 function cloudPayload(){var col={};COLS.forEach(function(c){col[c]=S[c].filter(function(r){return !r.sample;});});return {app:'HOWTEH CRM',version:2,updatedAt:new Date().toISOString(),deleted:S.deleted,collections:col};}
 
 /* ---------- 全模組連動引擎 ---------- */
@@ -1336,7 +1358,7 @@ function render(){
  var ae=document.activeElement,aid=ae&&ae.id,ss=null;
  try{if(ae&&ae.selectionStart!=null)ss=ae.selectionStart;}catch(e){}
  INV_C=null;
- if(relinkAll()){lsSet(LS_KEY,JSON.stringify(S));scheduleSync();}
+ if(relinkAll()){saveLocal();scheduleSync();}
  INV_C=null;
  if(!VIEWS[R.view])R.view='dashboard';
  renderRail();
@@ -1383,8 +1405,8 @@ function vDashboard(){
  var fu=S.visits.filter(function(v){return v.followUp&&!v.done;}).sort(function(a,b){return a.followUp<b.followUp?-1:1;}).slice(0,6);
  h+='<div class="grid2">';
  h+='<div class="panel"><div class="panel-h"><h3>出貨待辦</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="shipments">出貨系統 →</button></div></div><div class="list">';
- var sl=pend.map(function(s){return '<div class="li" data-act="edit" data-t="shipments" data-id="'+s.id+'"><div><div class="lt">'+esc(s.shipNo)+' '+pill('待出貨','y')+'</div><div class="ls">'+esc(custName(s.customerId))+' · '+esc(s.partNo)+' · '+fmt(num(s.qty))+' · '+esc(s.shipDate||'')+'</div></div><div class="lr"><button class="btn sm pri" data-act="ship-confirm" data-id="'+s.id+'">確認出貨</button></div></div>';});
- openO.filter(function(o){return !pend.some(function(s){return s.orderId===o.id;});}).slice(0,6).forEach(function(o){var c=orderCalc(o);sl.push('<div class="li" data-act="edit" data-t="orders" data-id="'+o.id+'"><div><div class="lt">'+esc(o.orderNo)+' '+pill(o.status,ORDER_PILL[o.status])+'</div><div class="ls">'+esc(custName(o.customerId))+' · '+esc(o.partNo)+' · 未交 '+fmt(c.remain)+(o.dueDate?' · 交期 '+esc(o.dueDate):'')+'</div></div><div class="lr"><button class="btn sm" data-act="to-ship" data-id="'+o.id+'">轉出貨單</button></div></div>');});
+ var sl=pend.map(function(s){return '<div class="li" data-act="edit" data-t="shipments" data-id="'+esc(s.id)+'"><div><div class="lt">'+esc(s.shipNo)+' '+pill('待出貨','y')+'</div><div class="ls">'+esc(custName(s.customerId))+' · '+esc(s.partNo)+' · '+fmt(num(s.qty))+' · '+esc(s.shipDate||'')+'</div></div><div class="lr"><button class="btn sm pri" data-act="ship-confirm" data-id="'+esc(s.id)+'">確認出貨</button></div></div>';});
+ openO.filter(function(o){return !pend.some(function(s){return s.orderId===o.id;});}).slice(0,6).forEach(function(o){var c=orderCalc(o);sl.push('<div class="li" data-act="edit" data-t="orders" data-id="'+esc(o.id)+'"><div><div class="lt">'+esc(o.orderNo)+' '+pill(o.status,ORDER_PILL[o.status])+'</div><div class="ls">'+esc(custName(o.customerId))+' · '+esc(o.partNo)+' · 未交 '+fmt(c.remain)+(o.dueDate?' · 交期 '+esc(o.dueDate):'')+'</div></div><div class="lr"><button class="btn sm" data-act="to-ship" data-id="'+esc(o.id)+'">轉出貨單</button></div></div>');});
  h+=(sl.length?sl.join(''):'<div class="empty">目前沒有待出貨 👍</div>')+'</div></div>';
  h+='<div class="panel"><div class="panel-h"><h3>快速操作</h3></div><div class="qa">'+
   '<button class="a" data-act="new-order-ocr"><span class="qi">'+ic('camera')+'</span>拍照／上傳訂單</button>'+
@@ -1397,12 +1419,12 @@ function vDashboard(){
   '<button data-act="new" data-t="customers"><span class="qi">'+ic('users')+'</span>新增客戶</button></div></div>';
  h+='</div><div class="grid2 mt">';
  var bl=S.budgets.filter(function(b){return inPeriod(cm,b);});
- h+='<div class="panel"><div class="panel-h"><h3>本期預算達成</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="budget">預算系統 →</button></div></div><div class="list">'+(bl.length?bl.map(function(b){var c=budgetCalc(b);return '<div class="li" data-act="edit" data-t="budgets" data-id="'+b.id+'"><div style="flex:1;min-width:0"><div class="lt">'+esc(b.dim)+'・'+(b.dim==='全公司'?'全公司':esc(b.dim==='指定客戶'?custName(b.target):b.target))+' <span class="ls">'+esc(b.periodType+' '+b.period)+'</span></div><div class="ls">實際 '+moneyShort(c.rev)+' / 預算 '+moneyShort(num(b.revenue))+'</div>'+prog(c.rr)+'</div><div class="lr">'+budgetPill(c.st)+'</div></div>';}).join(''):'<div class="empty">本期尚無預算</div>')+'</div></div>';
+ h+='<div class="panel"><div class="panel-h"><h3>本期預算達成</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="budget">預算系統 →</button></div></div><div class="list">'+(bl.length?bl.map(function(b){var c=budgetCalc(b);return '<div class="li" data-act="edit" data-t="budgets" data-id="'+esc(b.id)+'"><div style="flex:1;min-width:0"><div class="lt">'+esc(b.dim)+'・'+(b.dim==='全公司'?'全公司':esc(b.dim==='指定客戶'?custName(b.target):b.target))+' <span class="ls">'+esc(b.periodType+' '+b.period)+'</span></div><div class="ls">實際 '+moneyShort(c.rev)+' / 預算 '+moneyShort(num(b.revenue))+'</div>'+prog(c.rr)+'</div><div class="lr">'+budgetPill(c.st)+'</div></div>';}).join(''):'<div class="empty">本期尚無預算</div>')+'</div></div>';
  h+='<div class="panel"><div class="panel-h"><h3>庫存預警</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="inventory">進銷存 →</button></div></div><div class="list">'+(lows.length?lows.slice(0,8).map(function(r){return '<div class="li" data-act="goto-part" data-id="'+esc(r.partNo)+'"><div><div class="lt">'+esc(r.partNo)+'</div><div class="ls">可用 '+fmt(r.onHand)+' / 安全庫存 '+fmt(r.safety)+(r.openDemand?' · 未交需求 '+fmt(r.openDemand):'')+'</div></div><div class="lr">'+pill(r.status,INV_PILL[r.status])+'</div></div>';}).join(''):'<div class="empty">庫存皆充足 👍</div>')+'</div></div>';
  h+='</div><div class="grid2 mt">';
- h+='<div class="panel"><div class="panel-h"><h3>待追蹤提醒</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="visits">拜訪紀錄 →</button></div></div><div class="list">'+(fu.length?fu.map(function(v){var d=daysBetween(td,v.followUp);var p=d<0?pill('逾期 '+(-d)+' 天','r'):(d===0?pill('今天','y'):pill(d+' 天後','t'));return '<div class="li" data-act="open-cust" data-id="'+v.customerId+'" data-tab="visits"><div><div class="lt">'+esc(custName(v.customerId))+'</div><div class="ls">'+esc(v.nextStep||v.summary||'')+'</div></div><div class="lr">'+p+'<div class="ls">'+esc(v.followUp)+'</div></div></div>';}).join(''):'<div class="empty">目前沒有待追蹤事項 👍</div>')+'</div></div>';
+ h+='<div class="panel"><div class="panel-h"><h3>待追蹤提醒</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="visits">拜訪紀錄 →</button></div></div><div class="list">'+(fu.length?fu.map(function(v){var d=daysBetween(td,v.followUp);var p=d<0?pill('逾期 '+(-d)+' 天','r'):(d===0?pill('今天','y'):pill(d+' 天後','t'));return '<div class="li" data-act="open-cust" data-id="'+esc(v.customerId)+'" data-tab="visits"><div><div class="lt">'+esc(custName(v.customerId))+'</div><div class="ls">'+esc(v.nextStep||v.summary||'')+'</div></div><div class="lr">'+p+'<div class="ls">'+esc(v.followUp)+'</div></div></div>';}).join(''):'<div class="empty">目前沒有待追蹤事項 👍</div>')+'</div></div>';
  var pr=S.requests.filter(function(r){return r.status==='待確認'||r.status==='需催原廠';});
- h+='<div class="panel"><div class="panel-h"><h3>客戶 Request & Check 待處理</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="requests">全部 →</button></div></div><div class="list">'+(pr.length?pr.map(function(r){var c=reqCalc(r);return '<div class="li" data-act="edit" data-t="requests" data-id="'+r.id+'"><div><div class="lt">'+esc(custName(r.customerId))+'</div><div class="ls">'+esc(r.partNo)+' · 需求 '+fmt(num(r.qty))+' · 希望 '+esc(r.wantDate||'—')+'</div></div><div class="lr">'+pill(r.status,REQ_PILL[r.status])+'<div class="ls '+(c.gap<0?'red':'green')+'">'+(c.gap<0?'缺口 ':'餘裕 ')+fmt(Math.abs(c.gap))+'</div></div></div>';}).join(''):'<div class="empty">沒有待處理的 Request</div>')+'</div></div>';
+ h+='<div class="panel"><div class="panel-h"><h3>客戶 Request & Check 待處理</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="requests">全部 →</button></div></div><div class="list">'+(pr.length?pr.map(function(r){var c=reqCalc(r);return '<div class="li" data-act="edit" data-t="requests" data-id="'+esc(r.id)+'"><div><div class="lt">'+esc(custName(r.customerId))+'</div><div class="ls">'+esc(r.partNo)+' · 需求 '+fmt(num(r.qty))+' · 希望 '+esc(r.wantDate||'—')+'</div></div><div class="lr">'+pill(r.status,REQ_PILL[r.status])+'<div class="ls '+(c.gap<0?'red':'green')+'">'+(c.gap<0?'缺口 ':'餘裕 ')+fmt(Math.abs(c.gap))+'</div></div></div>';}).join(''):'<div class="empty">沒有待處理的 Request</div>')+'</div></div>';
  h+='</div>';
  return h;
 }
@@ -1424,7 +1446,7 @@ function vVisits(){
   {l:'下一步待辦',w:1,v:function(v){return esc(v.nextStep||'');}},
   {l:'下次追蹤',v:function(v){return esc(v.followUp||'—');}},
   {l:'狀態',v:function(v){var s=visitStatus(v);return pill(s,VIS_PILL[s]);}}
- ],rows,{type:'visits',empty:'沒有符合條件的拜訪紀錄',extra:function(v){return v.done?'<button class="btn sm ghost" data-act="visit-done" data-id="'+v.id+'">↺ 改回待追蹤</button>':'<button class="btn sm pri" data-act="visit-done" data-id="'+v.id+'">✓ 標記已完成</button>';}})+'</div>';
+ ],rows,{type:'visits',empty:'沒有符合條件的拜訪紀錄',extra:function(v){return v.done?'<button class="btn sm ghost" data-act="visit-done" data-id="'+esc(v.id)+'">↺ 改回待追蹤</button>':'<button class="btn sm pri" data-act="visit-done" data-id="'+esc(v.id)+'">✓ 標記已完成</button>';}})+'</div>';
  return h;
 }
 
@@ -1465,7 +1487,7 @@ function reqTable(rows){
 var ORDER_SEG=[['orders','訂單管理'],['shipments','出貨系統'],['margin','毛利分析']];
 function orderTable(rows){
  return table([
-  {l:'訂單編號',v:function(o){return lo(o)+(o.orderPhoto?' <button class="ph-btn" data-act="photo" data-id="'+o.id+'" title="查看訂單原單">📷 原單</button>':'');}},
+  {l:'訂單編號',v:function(o){return lo(o)+(o.orderPhoto?' <button class="ph-btn" data-act="photo" data-id="'+esc(o.id)+'" title="查看訂單原單">📷 原單</button>':'');}},
   {l:'客戶 PO',v:function(o){return esc(o.poNo||'—');}},
   {l:'客戶',v:function(o){return lc(o.customerId);}},
   {l:'End User',v:function(o){return lc(o.endUserId||o.customerId);}},
@@ -1481,7 +1503,7 @@ function orderTable(rows){
   {l:'營收',num:1,v:function(o){return money(orderCalc(o).rev);}},
   {l:'毛利額',num:1,v:function(o){var c=orderCalc(o);return '<b class="'+(c.gp<0?'red':'')+'">'+money(c.gp)+'</b>';}},
   {l:'毛利率',v:function(o){var g=orderCalc(o).gm;return pill(pct(g),g==null?'':(g>=0.25?'g':(g>=0.15?'y':'r')));}}
- ],rows,{type:'orders',empty:'尚無訂單',extra:function(o){return isOpenOrder(o)?'<button class="btn sm pri" data-act="to-ship" data-id="'+o.id+'">'+ic('truck',14)+' 轉出貨單</button>':'';}});
+ ],rows,{type:'orders',empty:'尚無訂單',extra:function(o){return isOpenOrder(o)?'<button class="btn sm pri" data-act="to-ship" data-id="'+esc(o.id)+'">'+ic('truck',14)+' 轉出貨單</button>':'';}});
 }
 function vOrders(){
  var q=fval('ord.q'),m=fval('ord.m'),st=fval('ord.st');
@@ -1516,7 +1538,7 @@ function vShipments(){
   {l:'預計到貨',v:function(s){return '<b>'+esc(s.eta||'—')+'</b>';}},
   {l:'實際簽收',v:function(s){return esc(s.signedDate||'—');}},
   {l:'狀態',v:function(s){return pill(s.status,SHIP_PILL[s.status])+(shipConfirmed(s)?' <span class="pill t" title="已寫入進銷存">已扣庫</span>':'');}}
- ],rows,{type:'shipments',empty:'尚無出貨單',extra:function(s){return s.status==='待出貨'?'<button class="btn sm pri" data-act="ship-confirm" data-id="'+s.id+'">✓ 確認出貨</button>':(s.status==='運送中'?'<button class="btn sm" data-act="ship-sign" data-id="'+s.id+'">已簽收</button>':'');}})+'</div>';
+ ],rows,{type:'shipments',empty:'尚無出貨單',extra:function(s){return s.status==='待出貨'?'<button class="btn sm pri" data-act="ship-confirm" data-id="'+esc(s.id)+'">✓ 確認出貨</button>':(s.status==='運送中'?'<button class="btn sm" data-act="ship-sign" data-id="'+esc(s.id)+'">已簽收</button>':'');}})+'</div>';
  h+='<div class="hint mt">預計到貨日＝出貨日期＋運輸天數（海運船期 +21、陸運 +7、空運 +4），可手動微調。狀態為「運送中／已簽收」即視為已出貨。</div>';
  return h;
 }
@@ -1556,7 +1578,7 @@ function vInventory(){
    {l:'數量 (+/-)',num:1,v:function(x){var q=num(x.qty);return '<span class="'+(q>=0?'qty-in':'qty-out')+'">'+(q>0?'+':'')+fmt(q)+'</span>';}},
    {l:'單價',num:1,v:function(x){return x.unitPrice==null||x.unitPrice===''?'—':fmtP(num(x.unitPrice));}},
    {l:'關聯客戶/原廠',v:function(x){return esc(x.party||'—');}},
-   {l:'備註',w:1,v:function(x){var s=x.shipmentId?byId('shipments',x.shipmentId):null;return esc(x.note||'')+(s?' <span class="xl" data-act="edit" data-t="shipments" data-id="'+s.id+'">'+esc(s.shipNo)+'</span>':'');}}
+   {l:'備註',w:1,v:function(x){var s=x.shipmentId?byId('shipments',x.shipmentId):null;return esc(x.note||'')+(s?' <span class="xl" data-act="edit" data-t="shipments" data-id="'+esc(s.id)+'">'+esc(s.shipNo)+'</span>':'');}}
   ],rows2,{type:'inventoryTx',empty:'尚無進出貨紀錄',canEdit:function(x){return !x.shipmentId;}})+'</div>';
  }
  return h;
@@ -1675,7 +1697,7 @@ function fieldHtml(f,v){
  var val=v[f.k];if(val==null)val='';
  var id='fld_'+f.k;
  if(f.type==='photo'){
-  return '<div class="f full" data-fk="'+f.k+'"><label>'+esc(f.l)+'（拍照或上傳，可 AI 自動填單）</label><div class="photo-box">'+(val?'<img class="photo-thumb" src="'+val+'" data-act="photo-view-form" alt="訂單原單">':'<div class="photo-empty">尚未附上原單照片（存為壓縮縮圖，方便日後一鍵查看）</div>')+
+  return '<div class="f full" data-fk="'+f.k+'"><label>'+esc(f.l)+'（拍照或上傳，可 AI 自動填單）</label><div class="photo-box">'+(val?'<img class="photo-thumb" src="'+safeImg(val)+'" data-act="photo-view-form" alt="訂單原單">':'<div class="photo-empty">尚未附上原單照片（存為壓縮縮圖，方便日後一鍵查看）</div>')+
    '<div class="photo-btns"><label class="btn acc">'+ic('camera')+'拍照<input type="file" id="ordCam" accept="image/*" capture="environment" hidden></label><label class="btn">'+ic('image')+'上傳圖片<input type="file" id="ordFile" accept="image/*" hidden></label>'+
    '<button class="btn pri" data-act="order-ocr"'+(ORDER_IMG||val?'':' disabled')+'>✨ AI 辨識自動填單</button>'+(val?'<button class="btn danger" data-act="photo-remove">移除照片</button>':'')+'</div><div id="ordOcrMsg" class="hint">'+FORM_MSG+'</div></div></div>';
  }
@@ -1703,7 +1725,7 @@ function openForm(type,id,preset,vOverride,extra){
   '<datalist id="partyList">'+custOpts().map(function(c){return '<option value="'+esc(c[1])+'">';}).concat(brandOpts().map(function(b){return '<option value="'+esc(b)+'">';})).join('')+'</datalist>';
  var title=(rec?'編輯':'新增')+F.t;
  if(type==='inventoryTx'&&rec&&rec.shipmentId)title='出貨自動扣庫紀錄（唯讀）';
- openModal(title,h,(rec?'<button class="btn danger" data-act="del" data-t="'+type+'" data-id="'+rec.id+'" style="margin-right:auto">'+ic('trash')+'刪除</button>':'')+'<button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="form-save">'+(type==='orders'?'儲存並連動':'儲存')+'</button>',type==='orders');
+ openModal(title,h,(rec?'<button class="btn danger" data-act="del" data-t="'+type+'" data-id="'+esc(rec.id)+'" style="margin-right:auto">'+ic('trash')+'刪除</button>':'')+'<button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="form-save">'+(type==='orders'?'儲存並連動':'儲存')+'</button>',type==='orders');
  if(F.calc)F.calc(readForm(),null);
 }
 function calcOrder(v,ch){
@@ -1811,12 +1833,13 @@ async function runOrderOcr(){
   toast('AI 已自動填入訂單欄位','ok');
  }catch(e){FORM_MSG='<span class="red">AI 辨識失敗：'+esc(e.message)+'</span>';if(msg)msg.innerHTML=FORM_MSG;toast('AI 辨識失敗：'+e.message,'err');}
 }
-function lightbox(src,title){closeLightbox();var d=document.createElement('div');d.className='lb';d.id='lb';d.setAttribute('data-act','lb-close');d.innerHTML='<div class="lb-h"><span>'+esc(title||'訂單原單')+'</span><button class="ibtn" data-act="lb-close" aria-label="關閉">'+ic('close',24)+'</button></div><img src="'+src+'" alt="訂單原單照片">';document.body.appendChild(d);}
+function lightbox(src,title){closeLightbox();var d=document.createElement('div');d.className='lb';d.id='lb';d.setAttribute('data-act','lb-close');d.innerHTML='<div class="lb-h"><span>'+esc(title||'訂單原單')+'</span><button class="ibtn" data-act="lb-close" aria-label="關閉">'+ic('close',24)+'</button></div><img src="'+safeImg(src)+'" alt="訂單原單照片">';document.body.appendChild(d);}
 function closeLightbox(){var l=$('lb');if(l)l.remove();}
 
 /* ---------- 儲存（全模組連動） ---------- */
 function saveForm(){
  var type=FORM_CTX.type,F=FORMS[type],v=readForm();
+ for(var j=0;j<F.fields.length;j++){var nf=F.fields[j];if(nf.type!=='number')continue;var nel=$('fform').elements[nf.k];if(!nel)continue;var raw=String(nel.value==null?'':nel.value).trim();var bad=!!(nel.validity&&nel.validity.badInput)||(raw!==''&&!isFinite(Number(raw.replace(/,/g,''))));if(bad){toast('「'+nf.l+'」不是有效的數字，請重新輸入','warn');try{nel.focus();}catch(e){}return;}if((type==='orders'||type==='shipments'||type==='requests')&&raw!==''&&Number(raw.replace(/,/g,''))<0){toast('「'+nf.l+'」不可為負數，請輸入 0 或正數','warn');try{nel.focus();}catch(e){}return;}}
  for(var i=0;i<F.fields.length;i++){var f=F.fields[i];if(f.req&&(v[f.k]==null||v[f.k]==='')){toast('請填寫「'+f.l+'」','warn');var el=$('fld_'+f.k);if(el)el.focus();return;}}
  var msg='已儲存'+F.t,links=[];
  if(type==='tracking'){var d=v.transportDays==null?(TRANSPORT[v.transport]||0):v.transportDays;v.transportDays=d;if(!v.estShipManual)v.estShip=addDays(v.factoryDate,d);}
@@ -1920,6 +1943,20 @@ document.addEventListener('change',function(e){
  if(sp){var k=pkey(sp),ex=byId('stockSettings','ss_'+k);upsert('stockSettings',Object.assign({},ex||{id:'ss_'+k,partNo:k},{safety:numOrNull(t.value)||0}));render();toast('已更新 '+k+' 安全庫存','ok');}
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLightbox();});
+
+/* ---------- 安全性／本機儲存／同步版本號（V2 優化） ---------- */
+var editRev=0; // 每次本機資料異動 +1；同步期間若有新異動，結束後會保留「尚未同步」並重新排程
+function safeImg(s){s=String(s==null?'':s);return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)?esc(s):'';}
+var saveWarnAt=0;
+function saveLocal(){
+ try{localStorage.setItem(LS_KEY,JSON.stringify(S));return true;}
+ catch(e){
+  var quota=!!e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014);
+  var now=Date.now();
+  if(now-saveWarnAt>4000){saveWarnAt=now;var wmsg=quota?'⚠️ 本機儲存空間已滿，這次變更尚未寫入此裝置！請立刻到「設定」匯出 JSON 備份，並移除較大的訂單原單照片或清除不需要的資料後再儲存。':'⚠️ 本機儲存失敗，這次變更尚未寫入此裝置：'+((e&&e.message)||e)+'。請到「設定」匯出 JSON 備份。';setTimeout(function(){toast(wmsg,'err');},60);}
+  return false;
+ }
+}
 
 /* ---------- 啟動 ---------- */
 init();

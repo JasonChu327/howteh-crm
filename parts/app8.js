@@ -26,7 +26,7 @@ function render(){
  var ae=document.activeElement,aid=ae&&ae.id,ss=null;
  try{if(ae&&ae.selectionStart!=null)ss=ae.selectionStart;}catch(e){}
  INV_C=null;
- if(relinkAll()){lsSet(LS_KEY,JSON.stringify(S));scheduleSync();}
+ if(relinkAll()){saveLocal();scheduleSync();}
  INV_C=null;
  if(!VIEWS[R.view])R.view='dashboard';
  renderRail();
@@ -73,8 +73,8 @@ function vDashboard(){
  var fu=S.visits.filter(function(v){return v.followUp&&!v.done;}).sort(function(a,b){return a.followUp<b.followUp?-1:1;}).slice(0,6);
  h+='<div class="grid2">';
  h+='<div class="panel"><div class="panel-h"><h3>出貨待辦</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="shipments">出貨系統 →</button></div></div><div class="list">';
- var sl=pend.map(function(s){return '<div class="li" data-act="edit" data-t="shipments" data-id="'+s.id+'"><div><div class="lt">'+esc(s.shipNo)+' '+pill('待出貨','y')+'</div><div class="ls">'+esc(custName(s.customerId))+' · '+esc(s.partNo)+' · '+fmt(num(s.qty))+' · '+esc(s.shipDate||'')+'</div></div><div class="lr"><button class="btn sm pri" data-act="ship-confirm" data-id="'+s.id+'">確認出貨</button></div></div>';});
- openO.filter(function(o){return !pend.some(function(s){return s.orderId===o.id;});}).slice(0,6).forEach(function(o){var c=orderCalc(o);sl.push('<div class="li" data-act="edit" data-t="orders" data-id="'+o.id+'"><div><div class="lt">'+esc(o.orderNo)+' '+pill(o.status,ORDER_PILL[o.status])+'</div><div class="ls">'+esc(custName(o.customerId))+' · '+esc(o.partNo)+' · 未交 '+fmt(c.remain)+(o.dueDate?' · 交期 '+esc(o.dueDate):'')+'</div></div><div class="lr"><button class="btn sm" data-act="to-ship" data-id="'+o.id+'">轉出貨單</button></div></div>');});
+ var sl=pend.map(function(s){return '<div class="li" data-act="edit" data-t="shipments" data-id="'+esc(s.id)+'"><div><div class="lt">'+esc(s.shipNo)+' '+pill('待出貨','y')+'</div><div class="ls">'+esc(custName(s.customerId))+' · '+esc(s.partNo)+' · '+fmt(num(s.qty))+' · '+esc(s.shipDate||'')+'</div></div><div class="lr"><button class="btn sm pri" data-act="ship-confirm" data-id="'+esc(s.id)+'">確認出貨</button></div></div>';});
+ openO.filter(function(o){return !pend.some(function(s){return s.orderId===o.id;});}).slice(0,6).forEach(function(o){var c=orderCalc(o);sl.push('<div class="li" data-act="edit" data-t="orders" data-id="'+esc(o.id)+'"><div><div class="lt">'+esc(o.orderNo)+' '+pill(o.status,ORDER_PILL[o.status])+'</div><div class="ls">'+esc(custName(o.customerId))+' · '+esc(o.partNo)+' · 未交 '+fmt(c.remain)+(o.dueDate?' · 交期 '+esc(o.dueDate):'')+'</div></div><div class="lr"><button class="btn sm" data-act="to-ship" data-id="'+esc(o.id)+'">轉出貨單</button></div></div>');});
  h+=(sl.length?sl.join(''):'<div class="empty">目前沒有待出貨 👍</div>')+'</div></div>';
  h+='<div class="panel"><div class="panel-h"><h3>快速操作</h3></div><div class="qa">'+
   '<button class="a" data-act="new-order-ocr"><span class="qi">'+ic('camera')+'</span>拍照／上傳訂單</button>'+
@@ -87,12 +87,12 @@ function vDashboard(){
   '<button data-act="new" data-t="customers"><span class="qi">'+ic('users')+'</span>新增客戶</button></div></div>';
  h+='</div><div class="grid2 mt">';
  var bl=S.budgets.filter(function(b){return inPeriod(cm,b);});
- h+='<div class="panel"><div class="panel-h"><h3>本期預算達成</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="budget">預算系統 →</button></div></div><div class="list">'+(bl.length?bl.map(function(b){var c=budgetCalc(b);return '<div class="li" data-act="edit" data-t="budgets" data-id="'+b.id+'"><div style="flex:1;min-width:0"><div class="lt">'+esc(b.dim)+'・'+(b.dim==='全公司'?'全公司':esc(b.dim==='指定客戶'?custName(b.target):b.target))+' <span class="ls">'+esc(b.periodType+' '+b.period)+'</span></div><div class="ls">實際 '+moneyShort(c.rev)+' / 預算 '+moneyShort(num(b.revenue))+'</div>'+prog(c.rr)+'</div><div class="lr">'+budgetPill(c.st)+'</div></div>';}).join(''):'<div class="empty">本期尚無預算</div>')+'</div></div>';
+ h+='<div class="panel"><div class="panel-h"><h3>本期預算達成</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="budget">預算系統 →</button></div></div><div class="list">'+(bl.length?bl.map(function(b){var c=budgetCalc(b);return '<div class="li" data-act="edit" data-t="budgets" data-id="'+esc(b.id)+'"><div style="flex:1;min-width:0"><div class="lt">'+esc(b.dim)+'・'+(b.dim==='全公司'?'全公司':esc(b.dim==='指定客戶'?custName(b.target):b.target))+' <span class="ls">'+esc(b.periodType+' '+b.period)+'</span></div><div class="ls">實際 '+moneyShort(c.rev)+' / 預算 '+moneyShort(num(b.revenue))+'</div>'+prog(c.rr)+'</div><div class="lr">'+budgetPill(c.st)+'</div></div>';}).join(''):'<div class="empty">本期尚無預算</div>')+'</div></div>';
  h+='<div class="panel"><div class="panel-h"><h3>庫存預警</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="inventory">進銷存 →</button></div></div><div class="list">'+(lows.length?lows.slice(0,8).map(function(r){return '<div class="li" data-act="goto-part" data-id="'+esc(r.partNo)+'"><div><div class="lt">'+esc(r.partNo)+'</div><div class="ls">可用 '+fmt(r.onHand)+' / 安全庫存 '+fmt(r.safety)+(r.openDemand?' · 未交需求 '+fmt(r.openDemand):'')+'</div></div><div class="lr">'+pill(r.status,INV_PILL[r.status])+'</div></div>';}).join(''):'<div class="empty">庫存皆充足 👍</div>')+'</div></div>';
  h+='</div><div class="grid2 mt">';
- h+='<div class="panel"><div class="panel-h"><h3>待追蹤提醒</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="visits">拜訪紀錄 →</button></div></div><div class="list">'+(fu.length?fu.map(function(v){var d=daysBetween(td,v.followUp);var p=d<0?pill('逾期 '+(-d)+' 天','r'):(d===0?pill('今天','y'):pill(d+' 天後','t'));return '<div class="li" data-act="open-cust" data-id="'+v.customerId+'" data-tab="visits"><div><div class="lt">'+esc(custName(v.customerId))+'</div><div class="ls">'+esc(v.nextStep||v.summary||'')+'</div></div><div class="lr">'+p+'<div class="ls">'+esc(v.followUp)+'</div></div></div>';}).join(''):'<div class="empty">目前沒有待追蹤事項 👍</div>')+'</div></div>';
+ h+='<div class="panel"><div class="panel-h"><h3>待追蹤提醒</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="visits">拜訪紀錄 →</button></div></div><div class="list">'+(fu.length?fu.map(function(v){var d=daysBetween(td,v.followUp);var p=d<0?pill('逾期 '+(-d)+' 天','r'):(d===0?pill('今天','y'):pill(d+' 天後','t'));return '<div class="li" data-act="open-cust" data-id="'+esc(v.customerId)+'" data-tab="visits"><div><div class="lt">'+esc(custName(v.customerId))+'</div><div class="ls">'+esc(v.nextStep||v.summary||'')+'</div></div><div class="lr">'+p+'<div class="ls">'+esc(v.followUp)+'</div></div></div>';}).join(''):'<div class="empty">目前沒有待追蹤事項 👍</div>')+'</div></div>';
  var pr=S.requests.filter(function(r){return r.status==='待確認'||r.status==='需催原廠';});
- h+='<div class="panel"><div class="panel-h"><h3>客戶 Request & Check 待處理</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="requests">全部 →</button></div></div><div class="list">'+(pr.length?pr.map(function(r){var c=reqCalc(r);return '<div class="li" data-act="edit" data-t="requests" data-id="'+r.id+'"><div><div class="lt">'+esc(custName(r.customerId))+'</div><div class="ls">'+esc(r.partNo)+' · 需求 '+fmt(num(r.qty))+' · 希望 '+esc(r.wantDate||'—')+'</div></div><div class="lr">'+pill(r.status,REQ_PILL[r.status])+'<div class="ls '+(c.gap<0?'red':'green')+'">'+(c.gap<0?'缺口 ':'餘裕 ')+fmt(Math.abs(c.gap))+'</div></div></div>';}).join(''):'<div class="empty">沒有待處理的 Request</div>')+'</div></div>';
+ h+='<div class="panel"><div class="panel-h"><h3>客戶 Request & Check 待處理</h3><div class="acts"><button class="btn sm ghost" data-act="nav" data-id="requests">全部 →</button></div></div><div class="list">'+(pr.length?pr.map(function(r){var c=reqCalc(r);return '<div class="li" data-act="edit" data-t="requests" data-id="'+esc(r.id)+'"><div><div class="lt">'+esc(custName(r.customerId))+'</div><div class="ls">'+esc(r.partNo)+' · 需求 '+fmt(num(r.qty))+' · 希望 '+esc(r.wantDate||'—')+'</div></div><div class="lr">'+pill(r.status,REQ_PILL[r.status])+'<div class="ls '+(c.gap<0?'red':'green')+'">'+(c.gap<0?'缺口 ':'餘裕 ')+fmt(Math.abs(c.gap))+'</div></div></div>';}).join(''):'<div class="empty">沒有待處理的 Request</div>')+'</div></div>';
  h+='</div>';
  return h;
 }
@@ -114,7 +114,7 @@ function vVisits(){
   {l:'下一步待辦',w:1,v:function(v){return esc(v.nextStep||'');}},
   {l:'下次追蹤',v:function(v){return esc(v.followUp||'—');}},
   {l:'狀態',v:function(v){var s=visitStatus(v);return pill(s,VIS_PILL[s]);}}
- ],rows,{type:'visits',empty:'沒有符合條件的拜訪紀錄',extra:function(v){return v.done?'<button class="btn sm ghost" data-act="visit-done" data-id="'+v.id+'">↺ 改回待追蹤</button>':'<button class="btn sm pri" data-act="visit-done" data-id="'+v.id+'">✓ 標記已完成</button>';}})+'</div>';
+ ],rows,{type:'visits',empty:'沒有符合條件的拜訪紀錄',extra:function(v){return v.done?'<button class="btn sm ghost" data-act="visit-done" data-id="'+esc(v.id)+'">↺ 改回待追蹤</button>':'<button class="btn sm pri" data-act="visit-done" data-id="'+esc(v.id)+'">✓ 標記已完成</button>';}})+'</div>';
  return h;
 }
 
@@ -155,7 +155,7 @@ function reqTable(rows){
 var ORDER_SEG=[['orders','訂單管理'],['shipments','出貨系統'],['margin','毛利分析']];
 function orderTable(rows){
  return table([
-  {l:'訂單編號',v:function(o){return lo(o)+(o.orderPhoto?' <button class="ph-btn" data-act="photo" data-id="'+o.id+'" title="查看訂單原單">📷 原單</button>':'');}},
+  {l:'訂單編號',v:function(o){return lo(o)+(o.orderPhoto?' <button class="ph-btn" data-act="photo" data-id="'+esc(o.id)+'" title="查看訂單原單">📷 原單</button>':'');}},
   {l:'客戶 PO',v:function(o){return esc(o.poNo||'—');}},
   {l:'客戶',v:function(o){return lc(o.customerId);}},
   {l:'End User',v:function(o){return lc(o.endUserId||o.customerId);}},
@@ -171,7 +171,7 @@ function orderTable(rows){
   {l:'營收',num:1,v:function(o){return money(orderCalc(o).rev);}},
   {l:'毛利額',num:1,v:function(o){var c=orderCalc(o);return '<b class="'+(c.gp<0?'red':'')+'">'+money(c.gp)+'</b>';}},
   {l:'毛利率',v:function(o){var g=orderCalc(o).gm;return pill(pct(g),g==null?'':(g>=0.25?'g':(g>=0.15?'y':'r')));}}
- ],rows,{type:'orders',empty:'尚無訂單',extra:function(o){return isOpenOrder(o)?'<button class="btn sm pri" data-act="to-ship" data-id="'+o.id+'">'+ic('truck',14)+' 轉出貨單</button>':'';}});
+ ],rows,{type:'orders',empty:'尚無訂單',extra:function(o){return isOpenOrder(o)?'<button class="btn sm pri" data-act="to-ship" data-id="'+esc(o.id)+'">'+ic('truck',14)+' 轉出貨單</button>':'';}});
 }
 function vOrders(){
  var q=fval('ord.q'),m=fval('ord.m'),st=fval('ord.st');
@@ -206,7 +206,7 @@ function vShipments(){
   {l:'預計到貨',v:function(s){return '<b>'+esc(s.eta||'—')+'</b>';}},
   {l:'實際簽收',v:function(s){return esc(s.signedDate||'—');}},
   {l:'狀態',v:function(s){return pill(s.status,SHIP_PILL[s.status])+(shipConfirmed(s)?' <span class="pill t" title="已寫入進銷存">已扣庫</span>':'');}}
- ],rows,{type:'shipments',empty:'尚無出貨單',extra:function(s){return s.status==='待出貨'?'<button class="btn sm pri" data-act="ship-confirm" data-id="'+s.id+'">✓ 確認出貨</button>':(s.status==='運送中'?'<button class="btn sm" data-act="ship-sign" data-id="'+s.id+'">已簽收</button>':'');}})+'</div>';
+ ],rows,{type:'shipments',empty:'尚無出貨單',extra:function(s){return s.status==='待出貨'?'<button class="btn sm pri" data-act="ship-confirm" data-id="'+esc(s.id)+'">✓ 確認出貨</button>':(s.status==='運送中'?'<button class="btn sm" data-act="ship-sign" data-id="'+esc(s.id)+'">已簽收</button>':'');}})+'</div>';
  h+='<div class="hint mt">預計到貨日＝出貨日期＋運輸天數（海運船期 +21、陸運 +7、空運 +4），可手動微調。狀態為「運送中／已簽收」即視為已出貨。</div>';
  return h;
 }
@@ -246,7 +246,7 @@ function vInventory(){
    {l:'數量 (+/-)',num:1,v:function(x){var q=num(x.qty);return '<span class="'+(q>=0?'qty-in':'qty-out')+'">'+(q>0?'+':'')+fmt(q)+'</span>';}},
    {l:'單價',num:1,v:function(x){return x.unitPrice==null||x.unitPrice===''?'—':fmtP(num(x.unitPrice));}},
    {l:'關聯客戶/原廠',v:function(x){return esc(x.party||'—');}},
-   {l:'備註',w:1,v:function(x){var s=x.shipmentId?byId('shipments',x.shipmentId):null;return esc(x.note||'')+(s?' <span class="xl" data-act="edit" data-t="shipments" data-id="'+s.id+'">'+esc(s.shipNo)+'</span>':'');}}
+   {l:'備註',w:1,v:function(x){var s=x.shipmentId?byId('shipments',x.shipmentId):null;return esc(x.note||'')+(s?' <span class="xl" data-act="edit" data-t="shipments" data-id="'+esc(s.id)+'">'+esc(s.shipNo)+'</span>':'');}}
   ],rows2,{type:'inventoryTx',empty:'尚無進出貨紀錄',canEdit:function(x){return !x.shipmentId;}})+'</div>';
  }
  return h;

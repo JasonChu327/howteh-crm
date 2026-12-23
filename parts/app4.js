@@ -68,7 +68,7 @@ function openForm(type,id,preset){
  if(!rec){F.fields.forEach(function(f){if(f.def!=null)v[f.k]=typeof f.def==='function'?f.def():f.def;});Object.assign(v,preset||{});}
  FORM_CTX={type:type,id:id,v:v};
  var h='<form id="fform" class="fg" onsubmit="return false">'+F.fields.map(function(f){return fieldHtml(f,v);}).join('')+(F.calc?'<div class="calc" id="fcalc"></div>':'')+'</form><datalist id="partList">'+partOpts().map(function(p){return '<option value="'+esc(p)+'">';}).join('')+'</datalist>';
- openModal((rec?'編輯':'新增')+F.t,h,(rec?'<button class="btn danger" data-act="del" data-t="'+type+'" data-id="'+rec.id+'" style="margin-right:auto">'+ic('trash')+'刪除</button>':'')+'<button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="form-save">儲存</button>');
+ openModal((rec?'編輯':'新增')+F.t,h,(rec?'<button class="btn danger" data-act="del" data-t="'+type+'" data-id="'+esc(rec.id)+'" style="margin-right:auto">'+ic('trash')+'刪除</button>':'')+'<button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="form-save">儲存</button>');
  if(F.calc)F.calc(readForm(),null);
 }
 function readForm(){

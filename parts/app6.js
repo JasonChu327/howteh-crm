@@ -17,8 +17,8 @@ function openSettings(){
  h+='<div class="sec-t" style="margin-top:22px">🗂 資料管理</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
  h+='<button class="btn" data-act="export-json">'+ic('download')+'匯出 JSON 備份</button><label class="btn">'+ic('upload')+'匯入 JSON 備份<input type="file" id="importJson" accept="application/json,.json" hidden></label>';
  h+=(hasSample()?'<button class="btn acc" data-act="clear-sample">清空範例資料</button>':'<button class="btn" data-act="load-sample">載入範例資料</button>')+'<button class="btn danger" data-act="wipe">清除本機全部資料</button></div>';
- h+='<div class="hint mt">本機資料：客戶 '+S.customers.length+'、聯絡人 '+S.contacts.length+'、拜訪 '+S.visits.length+'、產銷 '+S.tracking.length+'、品番 '+S.pricing.length+'、Request '+S.requests.length+'、訂單 '+S.orders.length+'。範例資料不會上傳雲端。</div>';
- h+='<div class="hint mt">HOWTEH CRM V1 · <a href="'+BCB_URL+'" target="_blank" rel="noopener">名片簿 ↗</a> · <a href="https://github.com/JasonChu327/howteh-crm" target="_blank" rel="noopener">GitHub</a></div>';
+ h+='<div class="hint mt">本機資料：客戶 '+S.customers.length+'、聯絡人 '+S.contacts.length+'、拜訪 '+S.visits.length+'、產銷 '+S.tracking.length+'、品番 '+S.pricing.length+'、Request '+S.requests.length+'、訂單 '+S.orders.length+'、出貨 '+S.shipments.length+'、進出貨紀錄 '+S.inventoryTx.length+'、預算 '+S.budgets.length+'、安全庫存設定 '+S.stockSettings.length+'。範例資料不會上傳雲端。</div>';
+ h+='<div class="hint mt">HOWTEH CRM V2 · <a href="'+BCB_URL+'" target="_blank" rel="noopener">名片簿 ↗</a> · <a href="https://github.com/JasonChu327/howteh-crm" target="_blank" rel="noopener">GitHub</a></div>';
  openModal('設定',h,'<button class="btn" data-act="modal-close">關閉</button>');
 }
 function saveGh(){

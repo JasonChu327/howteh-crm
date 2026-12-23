@@ -55,7 +55,7 @@ function fieldHtml(f,v){
  var val=v[f.k];if(val==null)val='';
  var id='fld_'+f.k;
  if(f.type==='photo'){
-  return '<div class="f full" data-fk="'+f.k+'"><label>'+esc(f.l)+'（拍照或上傳，可 AI 自動填單）</label><div class="photo-box">'+(val?'<img class="photo-thumb" src="'+val+'" data-act="photo-view-form" alt="訂單原單">':'<div class="photo-empty">尚未附上原單照片（存為壓縮縮圖，方便日後一鍵查看）</div>')+
+  return '<div class="f full" data-fk="'+f.k+'"><label>'+esc(f.l)+'（拍照或上傳，可 AI 自動填單）</label><div class="photo-box">'+(val?'<img class="photo-thumb" src="'+safeImg(val)+'" data-act="photo-view-form" alt="訂單原單">':'<div class="photo-empty">尚未附上原單照片（存為壓縮縮圖，方便日後一鍵查看）</div>')+
    '<div class="photo-btns"><label class="btn acc">'+ic('camera')+'拍照<input type="file" id="ordCam" accept="image/*" capture="environment" hidden></label><label class="btn">'+ic('image')+'上傳圖片<input type="file" id="ordFile" accept="image/*" hidden></label>'+
    '<button class="btn pri" data-act="order-ocr"'+(ORDER_IMG||val?'':' disabled')+'>✨ AI 辨識自動填單</button>'+(val?'<button class="btn danger" data-act="photo-remove">移除照片</button>':'')+'</div><div id="ordOcrMsg" class="hint">'+FORM_MSG+'</div></div></div>';
  }
@@ -83,7 +83,7 @@ function openForm(type,id,preset,vOverride,extra){
   '<datalist id="partyList">'+custOpts().map(function(c){return '<option value="'+esc(c[1])+'">';}).concat(brandOpts().map(function(b){return '<option value="'+esc(b)+'">';})).join('')+'</datalist>';
  var title=(rec?'編輯':'新增')+F.t;
  if(type==='inventoryTx'&&rec&&rec.shipmentId)title='出貨自動扣庫紀錄（唯讀）';
- openModal(title,h,(rec?'<button class="btn danger" data-act="del" data-t="'+type+'" data-id="'+rec.id+'" style="margin-right:auto">'+ic('trash')+'刪除</button>':'')+'<button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="form-save">'+(type==='orders'?'儲存並連動':'儲存')+'</button>',type==='orders');
+ openModal(title,h,(rec?'<button class="btn danger" data-act="del" data-t="'+type+'" data-id="'+esc(rec.id)+'" style="margin-right:auto">'+ic('trash')+'刪除</button>':'')+'<button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="form-save">'+(type==='orders'?'儲存並連動':'儲存')+'</button>',type==='orders');
  if(F.calc)F.calc(readForm(),null);
 }
 function calcOrder(v,ch){
@@ -191,12 +191,13 @@ async function runOrderOcr(){
   toast('AI 已自動填入訂單欄位','ok');
  }catch(e){FORM_MSG='<span class="red">AI 辨識失敗：'+esc(e.message)+'</span>';if(msg)msg.innerHTML=FORM_MSG;toast('AI 辨識失敗：'+e.message,'err');}
 }
-function lightbox(src,title){closeLightbox();var d=document.createElement('div');d.className='lb';d.id='lb';d.setAttribute('data-act','lb-close');d.innerHTML='<div class="lb-h"><span>'+esc(title||'訂單原單')+'</span><button class="ibtn" data-act="lb-close" aria-label="關閉">'+ic('close',24)+'</button></div><img src="'+src+'" alt="訂單原單照片">';document.body.appendChild(d);}
+function lightbox(src,title){closeLightbox();var d=document.createElement('div');d.className='lb';d.id='lb';d.setAttribute('data-act','lb-close');d.innerHTML='<div class="lb-h"><span>'+esc(title||'訂單原單')+'</span><button class="ibtn" data-act="lb-close" aria-label="關閉">'+ic('close',24)+'</button></div><img src="'+safeImg(src)+'" alt="訂單原單照片">';document.body.appendChild(d);}
 function closeLightbox(){var l=$('lb');if(l)l.remove();}
 
 /* ---------- 儲存（全模組連動） ---------- */
 function saveForm(){
  var type=FORM_CTX.type,F=FORMS[type],v=readForm();
+ for(var j=0;j<F.fields.length;j++){var nf=F.fields[j];if(nf.type!=='number')continue;var nel=$('fform').elements[nf.k];if(!nel)continue;var raw=String(nel.value==null?'':nel.value).trim();var bad=!!(nel.validity&&nel.validity.badInput)||(raw!==''&&!isFinite(Number(raw.replace(/,/g,''))));if(bad){toast('「'+nf.l+'」不是有效的數字，請重新輸入','warn');try{nel.focus();}catch(e){}return;}if((type==='orders'||type==='shipments'||type==='requests')&&raw!==''&&Number(raw.replace(/,/g,''))<0){toast('「'+nf.l+'」不可為負數，請輸入 0 或正數','warn');try{nel.focus();}catch(e){}return;}}
  for(var i=0;i<F.fields.length;i++){var f=F.fields[i];if(f.req&&(v[f.k]==null||v[f.k]==='')){toast('請填寫「'+f.l+'」','warn');var el=$('fld_'+f.k);if(el)el.focus();return;}}
  var msg='已儲存'+F.t,links=[];
  if(type==='tracking'){var d=v.transportDays==null?(TRANSPORT[v.transport]||0):v.transportDays;v.transportDays=d;if(!v.estShipManual)v.estShip=addDays(v.factoryDate,d);}
@@ -300,6 +301,20 @@ document.addEventListener('change',function(e){
  if(sp){var k=pkey(sp),ex=byId('stockSettings','ss_'+k);upsert('stockSettings',Object.assign({},ex||{id:'ss_'+k,partNo:k},{safety:numOrNull(t.value)||0}));render();toast('已更新 '+k+' 安全庫存','ok');}
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLightbox();});
+
+/* ---------- 安全性／本機儲存／同步版本號（V2 優化） ---------- */
+var editRev=0; // 每次本機資料異動 +1；同步期間若有新異動，結束後會保留「尚未同步」並重新排程
+function safeImg(s){s=String(s==null?'':s);return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)?esc(s):'';}
+var saveWarnAt=0;
+function saveLocal(){
+ try{localStorage.setItem(LS_KEY,JSON.stringify(S));return true;}
+ catch(e){
+  var quota=!!e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014);
+  var now=Date.now();
+  if(now-saveWarnAt>4000){saveWarnAt=now;var wmsg=quota?'⚠️ 本機儲存空間已滿，這次變更尚未寫入此裝置！請立刻到「設定」匯出 JSON 備份，並移除較大的訂單原單照片或清除不需要的資料後再儲存。':'⚠️ 本機儲存失敗，這次變更尚未寫入此裝置：'+((e&&e.message)||e)+'。請到「設定」匯出 JSON 備份。';setTimeout(function(){toast(wmsg,'err');},60);}
+  return false;
+ }
+}
 
 /* ---------- 啟動 ---------- */
 init();

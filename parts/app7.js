@@ -47,7 +47,7 @@ function prog(r){var w=Math.max(0,Math.min(100,(r||0)*100));var c=r==null?'':(r>
 function emptyData(){var d={version:2,updatedAt:0,deleted:{},sampleDismissed:false};COLS.forEach(function(c){d[c]=[];});return d;}
 function normData(x){var e=emptyData();e.version=1;if(!x||typeof x!=='object')return e;var src=x.collections&&typeof x.collections==='object'?x.collections:x;COLS.forEach(function(c){e[c]=Array.isArray(src[c])?src[c].filter(function(r){return r&&r.id;}):[];});e.deleted=(x.deleted&&typeof x.deleted==='object')?x.deleted:{};e.updatedAt=Number(x.updatedAt)||0;e.sampleDismissed=!!x.sampleDismissed;e.version=Number(x.version)||1;return e;}
 function loadData(){var t=lsGet(LS_KEY);if(t){try{var d=normData(JSON.parse(t));if(d.version<2){if(COLS.some(function(c){return d[c].some(function(r){return r.sample;});})){var sd=sampleData();COLS.forEach(function(c){d[c]=d[c].filter(function(r){return !r.sample;}).concat(sd[c]);});}d.version=2;}return d;}catch(e){}}return sampleData();}
-function persist(){S.updatedAt=Date.now();S.version=2;INV_C=null;lsSet(LS_KEY,JSON.stringify(S));}
+function persist(){S.updatedAt=Date.now();S.version=2;INV_C=null;saveLocal();}
 function cloudPayload(){var col={};COLS.forEach(function(c){col[c]=S[c].filter(function(r){return !r.sample;});});return {app:'HOWTEH CRM',version:2,updatedAt:new Date().toISOString(),deleted:S.deleted,collections:col};}
 
 /* ---------- 全模組連動引擎 ---------- */
